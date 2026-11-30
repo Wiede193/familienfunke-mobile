@@ -4,6 +4,7 @@
 export const FAMILY_TOPIC_CATEGORIES=[
  {id:'all',label:'Alle Themen'},
  {id:'money',label:'Geld & Leistungen'},
+ {id:'child-finance',label:'Finanzen für Kinder'},
  {id:'care',label:'Betreuung & Alltag'},
  {id:'relationships',label:'Erziehung & Familie'},
  {id:'wellbeing',label:'Gesund aufwachsen'}
@@ -626,6 +627,94 @@ export const FAMILY_TOPIC_ARTICLES=[
     {
       "title": "Familienportal – Hilfen für junge Volljährige",
       "url": "https://familienportal.de/familienportal/lebenslagen/krise-und-konflikt/krisentelefone-anlaufstellen/hilfen-fuer-junge-volljaehrige-125490"
+    }
+  ]
+},
+{
+  "id": "kinder-sparkonto",
+  "category": "child-finance",
+  "title": "Sparkonto, Tagesgeld und Festgeld für Kinder",
+  "short": "Zinsen, Laufzeit und Zugriff vergleichen.",
+  "overview": "Für kurzfristige Sparziele stehen Bankeinlagen zur Verfügung. Tagesgeld ist meist flexibel, Festgeld bindet Kapital, und beim Sparbuch können Kündigungsregeln gelten. Inflation kann die Kaufkraft aller Varianten mindern.",
+  "steps": [
+    "Sparziel und benötigten Auszahlungstermin bestimmen.",
+    "Zinssatz, Gebühren und Einlagensicherung prüfen.",
+    "Bei Kinderangeboten Betragsgrenzen und Aktionsdauer vergleichen.",
+    "Kontoinhaber und Verfügungsrechte vor Abschluss klären."
+  ],
+  "responsible": "Bank oder Sparkasse; unabhängige Verbraucherberatung.",
+  "documents": "Identitätsnachweise und gegebenenfalls Geburtsurkunde und Sorgerechtsnachweis.",
+  "caveat": "Zinsen können sich ändern; Festgeld ist vor Ablauf häufig nicht verfügbar.",
+  "sources": [
+    {
+      "title": "Verbraucherzentrale – Sparen für Kinder",
+      "url": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/sinnvoll-fuer-kinder-und-enkelkinder-sparen-so-gehts-52686"
+    }
+  ]
+},
+{
+  "id": "kinder-etf",
+  "category": "child-finance",
+  "title": "ETF-Sparplan und Junior-Depot für Kinder",
+  "short": "Langfristige Anlage mit Kursschwankungen.",
+  "overview": "Ein Junior-Depot kann Wertpapiere für ein Kind halten. Breit gestreute Aktienfonds ermöglichen Beteiligung an vielen Unternehmen, aber auch erhebliche Verluste. Ein fester Auszahlungstermin erfordert besondere Planung.",
+  "steps": [
+    "Anlagehorizont und tragbare Verluste bestimmen.",
+    "Depotkosten, Fondskosten und Risikostreuung vergleichen.",
+    "Sparrate so wählen, dass notwendige Familienausgaben gesichert bleiben.",
+    "Vor dem Sparziel den Bedarf an sicher verfügbaren Mitteln überprüfen."
+  ],
+  "responsible": "Depotbank und unabhängige Verbraucherberatung.",
+  "documents": "Identitäts- und Steuerdaten sowie gegebenenfalls Nachweis der gesetzlichen Vertretung.",
+  "caveat": "Aktienrenditen sind nicht garantiert; auch lange Anlagezeiten schließen Verluste nicht aus.",
+  "sources": [
+    {
+      "title": "Finanztip – Geldanlage für Kinder",
+      "url": "https://www.finanztip.de/geldanlage/sparen-fuer-kinder/"
+    }
+  ]
+},
+{
+  "id": "kinder-vermoegen",
+  "category": "child-finance",
+  "title": "Kinderdepot oder Elterndepot: Wem gehört das Geld?",
+  "short": "Eigentum und Volljährigkeit berücksichtigen.",
+  "overview": "Geld im Namen des Kindes gehört grundsätzlich dem Kind. Die Eltern verwalten es im Rahmen ihrer gesetzlichen Befugnisse. Ein Elterndepot bleibt dagegen grundsätzlich Vermögen des jeweiligen Elternteils, bis es wirksam übertragen wird.",
+  "steps": [
+    "Eigentümer vor der Kontoeröffnung festlegen.",
+    "Verfügungsrechte und Regeln bei gemeinsamer Sorge klären.",
+    "Übergabe zum 18. Geburtstag und mögliche Schenkung dokumentieren.",
+    "Auswirkungen auf Steuern, Leistungen und Versicherung individuell prüfen."
+  ],
+  "responsible": "Depotbank, Finanzamt und bei Bedarf Rechts- oder Steuerberatung.",
+  "documents": "Kontovertrag, Sorgerechtsnachweise und gegebenenfalls Schenkungsunterlagen.",
+  "caveat": "Kindervermögen ist kein frei verfügbarer Notgroschen der Eltern; mit Volljährigkeit entscheidet das Kind grundsätzlich selbst.",
+  "sources": [
+    {
+      "title": "Finanztip – Geldanlage für Kinder",
+      "url": "https://www.finanztip.de/geldanlage/sparen-fuer-kinder/"
+    }
+  ]
+},
+{
+  "id": "kinder-vorsorge-vertraege",
+  "category": "child-finance",
+  "title": "Ausbildungsversicherung, Kinderpolice und Bausparen",
+  "short": "Kosten und Bindung kritisch vergleichen.",
+  "overview": "Sparverträge mit zusätzlichem Versicherungsschutz können schwer vergleichbar sein. Abschlusskosten, laufende Gebühren und Nachteile bei vorzeitiger Kündigung können die angesparte Summe mindern. Absicherung und Vermögensaufbau lassen sich getrennt prüfen.",
+  "steps": [
+    "Versicherungsbedarf und Sparziel getrennt aufschreiben.",
+    "Alle Kosten und garantierten Leistungen schriftlich anfordern.",
+    "Kündigung, Beitragsfreistellung und Alternativen vergleichen.",
+    "Vor Abschluss unabhängige Beratung nutzen."
+  ],
+  "responsible": "Verbraucherzentrale oder unabhängige Versicherungsberatung.",
+  "documents": "Produktinformationsblatt, Kostenausweis und Vertragsbedingungen.",
+  "caveat": "Werbeaussagen, Beispielrenditen und garantierte Leistungen dürfen nicht verwechselt werden.",
+  "sources": [
+    {
+      "title": "Verbraucherzentrale – Sparen für Kinder",
+      "url": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/sinnvoll-fuer-kinder-und-enkelkinder-sparen-so-gehts-52686"
     }
   ]
 }
