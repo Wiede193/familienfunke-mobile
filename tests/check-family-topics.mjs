@@ -3,9 +3,9 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const mod=await import('data:text/javascript;base64,'+Buffer.from(read('FamilyTopicsKnowledge.js')).toString('base64'));
 const {FAMILY_TOPIC_CATEGORIES,FAMILY_TOPIC_ARTICLES,findFamilyTopics}=mod;
-assert.equal(FAMILY_TOPIC_CATEGORIES.length,5);
-assert.equal(FAMILY_TOPIC_ARTICLES.length,31);
-assert.equal(new Set(FAMILY_TOPIC_ARTICLES.map(a=>a.id)).size,31);
+assert.equal(FAMILY_TOPIC_CATEGORIES.length,6);
+assert.equal(FAMILY_TOPIC_ARTICLES.length,35);
+assert.equal(new Set(FAMILY_TOPIC_ARTICLES.map(a=>a.id)).size,35);
 for(const item of FAMILY_TOPIC_ARTICLES){
  assert.ok(item.title.length>15,item.id);
  assert.ok(item.overview.length>=120,item.id+' overview');
@@ -54,3 +54,6 @@ assert.match(map,/bb-turm-erlebniscity-oranienburg/);
 assert.match(map,/Freitags und samstags.*ab 16 Jahren/);
 assert.match(map,/Die Kartenmarkierung liegt näherungsweise/);
 console.log('Family topics, official sources, private search and curated family activity focus verified.');
+
+assert.equal(findFamilyTopics('', 'child-finance').length,4);
+assert.ok(findFamilyTopics('Junior-Depot','child-finance').some(a=>a.id==='kinder-etf'));
