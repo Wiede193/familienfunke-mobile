@@ -14,3 +14,22 @@ assert.ok(sql.indexOf('length(p_query)>160')<sql.indexOf('terms:=private.ff_mark
 assert.match(sql,/l\.seller_id = ff_market_photos\.seller_id/);
 assert.doesNotMatch(sql,/l\.seller_id = l\.seller_id/);
 console.log('Sicherheits-Regressionstests: Altendpunkt, Chat-Sperren, Suchlimits, Fotozuordnung.');
+
+const privacy=read('database/ff_privacy_requests_20261201.sql');
+const privacyUI=read('PrivacyRequests.jsx');
+const ops=read('database/ff_admin_ops_status_20261201.sql');
+for(const source of [privacy,ops]){
+ assert.match(source,/private\.ff_admin_mfa_required/);
+ assert.match(source,/s\.role='owner'/);
+ assert.match(source,/auth\.jwt\(\).*aal/);
+ assert.match(source,/FROM PUBLIC,anon,authenticated,service_role/);
+}
+assert.match(privacy,/pg_advisory_xact_lock/);
+assert.match(privacy,/user_id\s*=\s*u/);
+assert.doesNotMatch(privacy,/DELETE\s+FROM\s+auth\.users/i,'Privacy intake must never delete an account');
+assert.match(privacyUI,/eq\('user_id',userId\)/);
+assert.match(privacyUI,/onPress:\(\)=>submit\(action\)/);
+assert.match(privacyUI,/nicht automatisch gelöscht/);
+assert.ok(read('AboutAndHelp.jsx').includes('<PrivacyRequests key={userId} userId={userId}/>'));
+assert.ok(read('App.jsx').includes('<TechnicalHelpScreen key={me} userId={me}'));
+console.log('Privacy intake, account scoping and owner-only status checks passed');
