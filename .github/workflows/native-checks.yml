@@ -95,6 +95,8 @@ jobs:
         run: npm run check:market-auto-review
       - name: Automatische Wiederholung und Moderationsausnahmen prüfen
         run: npm run check:market-review-queue
+      - name: Sicherungs-Schutzregeln ohne Netzwerk prüfen
+        run: node tests/check-local-backup.mjs
       - name: iOS-Bundle erstellen
         run: npx expo export --platform ios --output-dir dist/ios
       - name: Android-Bundle erstellen
