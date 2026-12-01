@@ -30,3 +30,12 @@ const module=readFileSync(new URL('../NetworkResilience.js',import.meta.url),'ut
 assert.ok(module.includes('return await operation();'),'One bounded retry is permitted');
 assert.ok(!module.includes('while ('),'No unbounded retry loops');
 console.log('Connection banner, search retry and single-flight actions wired into app.');
+
+const root=readFileSync(new URL('../index.js',import.meta.url),'utf8');
+const recovery=readFileSync(new URL('../AppRecoveryBoundary.jsx',import.meta.url),'utf8');
+assert.ok(root.includes('<AppRecoveryBoundary><App/></AppRecoveryBoundary>'));
+assert.ok(recovery.includes('getDerivedStateFromError'));
+assert.ok(recovery.includes('FF-UI-01'));
+assert.doesNotMatch(recovery,/fetch\(|\.rpc\(|console\.|error\.stack/,'No telemetry or raw error logging');
+assert.match(app,/if\(!me\|\|!connectionIssue\|\|loading\|\|busy\|\|profileDirty\|\|chatDraftDirty\|\|eventDraftDirty\|\|tab!=='home'\)return/);
+assert.match(app,/if\(state==='active'&&accountRef.current===me\)load\(true\)/);
