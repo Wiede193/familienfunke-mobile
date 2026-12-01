@@ -28,7 +28,7 @@ try{
  const direct=u.hostname==='db.'+r+'.supabase.co'&&['postgres','postgres.'+r].includes(u.username);
  const pool=/^[a-z0-9-]+\.pooler\.supabase\.com$/.test(u.hostname)&&u.username==='postgres.'+r;
  if(!direct&&!pool)throw Error();
- if(u.searchParams.get('sslmode')!=='verify-full'||!u.searchParams.get('sslrootcert'))throw Error();
+ if(u.hash||[...u.searchParams.keys()].some(k=>!['sslmode','sslrootcert'].includes(k))||u.searchParams.getAll('sslmode').length!==1||u.searchParams.getAll('sslrootcert').length!==1||u.searchParams.get('sslmode')!=='verify-full'||!u.searchParams.get('sslrootcert'))throw Error();
 }catch{console.error('Database URL must match project and use TLS verification with root certificate.');process.exit(1);}
 JS
 [[ -d "$FF_BACKUP_ROOT" && -w "$FF_BACKUP_ROOT" ]] || fail 'Local backup directory not writable.'
