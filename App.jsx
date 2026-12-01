@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-ActivityIndicator, Alert, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking,
+ActivityIndicator, Alert, AppState, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking,
 Platform, Pressable, RefreshControl, ScrollView, Modal, useWindowDimensions,
 StatusBar, StyleSheet, Switch, Text, TextInput, View,
 } from 'react-native';
@@ -525,6 +525,15 @@ useEffect(()=>{
   setRenderOwner(me);
 },[me]);
 useEffect(()=>{if(me)load();else{setDb(blankData);setMyProfile(null);setMarketPhotoUrls({});setMarketExtraPhotoUrls({});}},[me,load]);
+// Recover read-only account loading once the user returns to the app.
+// Do not refresh while an action or an unsaved editor is active.
+useEffect(()=>{
+ if(!me||!connectionIssue||loading||busy||profileDirty||chatDraftDirty||eventDraftDirty||tab!=='home')return;
+ const listener=AppState.addEventListener('change',state=>{
+   if(state==='active'&&accountRef.current===me)load(true);
+ });
+ return()=>listener.remove();
+},[me,connectionIssue,loading,busy,profileDirty,chatDraftDirty,eventDraftDirty,tab,load]);
 
 // Seller listings are private and no longer part of the app-start fanout.
 // Fetch just the first 30 when the Basar opens, then page by seller and tuple cursor.
