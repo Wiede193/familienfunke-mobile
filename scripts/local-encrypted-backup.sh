@@ -18,7 +18,7 @@ case "$FF_BACKUP_REF" in
  cycqdhjvbikrlzgliloo) [[ "${FF_BACKUP_PRODUCTION_CONFIRM:-}" == "READ_ONLY_PRODUCTION_BACKUP" ]] || fail 'Production backup needs explicit confirmation.' ;;
  *) fail 'Unknown project.' ;;
 esac
-for cmd in node supabase rclone age tar; do command -v "$cmd" >/dev/null || fail "Missing tool: $cmd"; done
+for cmd in node supabase rclone age tar git; do command -v "$cmd" >/dev/null || fail "Missing tool: $cmd"; done
 # Validate exact project before any remote request. Do not print URL or credentials.
 node --input-type=module - <<'JS'
 const r=process.env.FF_BACKUP_REF;
@@ -34,11 +34,11 @@ JS
 [[ -d "$FF_BACKUP_ROOT" && -w "$FF_BACKUP_ROOT" ]] || fail 'Local backup directory not writable.'
 root="$(cd "$FF_BACKUP_ROOT" && pwd -P)"
 if git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then fail 'Backup directory must be outside Git.'; fi
-work="$(mktemp -d "$root/.ff-work.XXXXXXXX")"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 output="$root/familienfunke-$FF_BACKUP_REF-$stamp.tar.age"
-[[ ! -e "$output" && ! -e "$output.partial" ]] || fail 'Backup already exists.'
-cleanup(){ rm -rf -- "$work"; rm -f -- "$output.partial"; }
+[[ ! -e "$output" ]] || fail 'Backup already exists.'
+work="$(mktemp -d "$root/.ff-work.XXXXXXXX")"
+cleanup(){ rm -rf -- "$work"; }
 trap cleanup EXIT
 # Do not display dump logs; provider errors may contain private identifiers.
 # CLI and S3 clients must be installed locally and version-checked by operator.
@@ -64,7 +64,7 @@ done
 rm -f -- "$work/copy.log" "$work/check.log"
 # Manifest contains no credentials. All object names and data stay inside archive.
 printf 'project=%s\nutc=%s\nstorage_check=download_compare\nconsistency=non_atomic\n' "$FF_BACKUP_REF" "$stamp" >"$work/manifest.txt"
-tar -C "$work" -cf - . | age -r "$FF_BACKUP_AGE_RECIPIENT" -o "$output.partial" || fail 'Encryption failed.'
-[[ -s "$output.partial" ]] || fail 'Empty encrypted archive.'
-mv -- "$output.partial" "$output"
+tar -C "$work" -cf - roles.sql schema.sql data.sql storage manifest.txt | age -r "$FF_BACKUP_AGE_RECIPIENT" -o "$work/archive.age" || fail 'Encryption failed.'
+[[ -s "$work/archive.age" ]] || fail 'Empty encrypted archive.'
+ln -- "$work/archive.age" "$output" || fail 'Backup publication failed or archive already exists.'
 printf 'Encrypted archive created. Restore verification still required.\n'
