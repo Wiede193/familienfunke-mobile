@@ -59,7 +59,7 @@ assert.match(help,/Wie melde ich ein problematisches Angebot/);
 assert.match(help,/Warum ist meine Anzeige noch nicht sichtbar/);
 assert.match(help,/faqDestination\(c,q\)/);
 assert.match(help,/onNavigate\(destination\[0\]\)/);
-assert.match(app,/tab==='help'\?<TechnicalHelpScreen onNavigate=\{selectMenuItem\}/);
+assert.match(app,/tab==='help'\?<TechnicalHelpScreen key=\{me\} userId=\{me\} onNavigate=\{selectMenuItem\}/);
 assert.doesNotMatch(help,/Nach dem Speichern wird alles erneut geprüft/,'FAQ must not incorrectly describe manual review');
 assert.doesNotMatch(help,/kannst du freiwillig bis zu drei verkleinerte Bilder durch KI auswerten lassen/,'FAQ must not promise disabled photo-AI');
 console.log('Menu search, routes, FAQs, shortcuts, and draft preservation verified.');
