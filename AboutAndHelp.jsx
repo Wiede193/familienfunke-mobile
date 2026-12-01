@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {FAMILY_COLORS} from './FamilyTheme';
+import PrivacyRequests from './PrivacyRequests';
 
 const C=FAMILY_COLORS;
 const topics=[
@@ -113,7 +114,7 @@ function faqDestination(category,question){
  }
  return FAQ_DEFAULT_ROUTES[category]||null;
 }
-export function TechnicalHelpScreen({initialCategory='Alle',onNavigate}){
+export function TechnicalHelpScreen({initialCategory='Alle',onNavigate,userId}){
   const [searchFocused,setSearchFocused]=useState(false);
   const [category,setCategory]=useState(initialCategory);
   const [search,setSearch]=useState('');
@@ -122,6 +123,7 @@ export function TechnicalHelpScreen({initialCategory='Alle',onNavigate}){
   const results=useMemo(()=>topics.filter(([c,q,a])=>(category==='Alle'||category===c)&&normalized(c+' '+q+' '+a).includes(normalized(search.trim()))),[category,search]);
   return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
     <Text accessibilityRole="header" style={styles.h}>Hilfe & FAQ</Text>
+    {userId?<PrivacyRequests key={userId} userId={userId}/>:null}
     <Text style={[styles.caption,{marginBottom:17}]}>Schritt für Schritt durch Familienfunke. Suche nach einer Funktion oder wähle ein Thema.</Text>
     <View style={styles.card}>
       <Text style={styles.label}>Wie können wir dir helfen?</Text>
