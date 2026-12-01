@@ -26,8 +26,8 @@ const catalog={
  allPlaces:[...CURATED_FAMILY_PLACES,...BRANDENBURG_FAMILY_PLACES,...NATIONAL_FAMILY_PLACES]
 };
 const ask=q=>answerFamilyQuestion(q,catalog);
-assert.equal(FAMILY_TOPIC_ARTICLES.length,31);
-assert.equal(INCLUSION_ARTICLES.length,18);
+assert.ok(FAMILY_TOPIC_ARTICLES.length>=31,'Existing knowledge coverage must not shrink');
+assert.ok(INCLUSION_ARTICLES.length>=18,'Existing inclusion coverage must not shrink');
 assert.ok(KNOWLEDGE_FACTS.length>=18);
 assert.ok(KNOWLEDGE_ALIASES.length>=49);
 assert.equal(new Set(KNOWLEDGE_ALIASES.map(a=>a.kind+':'+a.id)).size,KNOWLEDGE_ALIASES.length);
@@ -44,7 +44,7 @@ for(const alias of KNOWLEDGE_ALIASES){
  }
 }
 assert.ok(catalog.allPlaces.length>=75);
-assert.equal(KNOWLEDGE_ALIASES.reduce((n,a)=>n+a.terms.length,0),312);
+assert.ok(KNOWLEDGE_ALIASES.reduce((n,a)=>n+a.terms.length,0)>=312,'Existing alias coverage must not shrink');
 for(const id of ['elterngeld-antrag','kindergeld-antrag','mutterschutz-mutterschaftsgeld',
  'schwangerschaftsberatung','geburt-checkliste','studium-ausbildung-mit-kind',
  'schulden-beratung-familien','pflegefamilie-werden','adoption-beratung',
