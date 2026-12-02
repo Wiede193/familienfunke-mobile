@@ -29,7 +29,8 @@
       "extends": "preview",
       "env": {
         "EXPO_PUBLIC_FF_STAGING_ONLY": "1",
-        "EXPO_PUBLIC_SUPABASE_URL": "https://trzficaeaczqpizgydbz.supabase.co"
+        "EXPO_PUBLIC_SUPABASE_URL": "https://trzficaeaczqpizgydbz.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_tikw-QyfEyvDZZteOtTblw_yGkGCuia"
       }
     }
   }
