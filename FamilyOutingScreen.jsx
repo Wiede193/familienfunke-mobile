@@ -68,7 +68,7 @@ export default function FamilyOutingScreen({draft,onSave,onMap,onCalendar}){
  const candidates=form.result?selectOutings(form.origin,CATALOG,form.prefs):[];
  const results=form.result?orderOutings(candidates,form.result.ids):[];
  return <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
-  <View style={s.hero}><Text accessibilityRole="header" style={s.title}>Euer nächster Familienausflug</Text>
+  <View style={s.hero}><Text accessibilityRole="header" style={s.title}>Ausflug planen</Text>
    <Text style={s.text}>Wählt eure Wünsche. Der Ausflugsplaner sortiert gespeicherte Familienziele ohne KI und ohne zusätzliche Modellkosten.</Text>
   </View>
   <View style={s.card}>
@@ -87,7 +87,7 @@ export default function FamilyOutingScreen({draft,onSave,onMap,onCalendar}){
    </>}
   </View>
   <View style={s.card}>
-   <Text accessibilityRole="header" style={s.heading}>2. Was passt zu euch?</Text>
+   <Text accessibilityRole="header" style={s.heading}>2. Wünsche auswählen</Text>
    <Pick title="Alter der Kinder (mehrere möglich)" items={AGES} selected={form.prefs.ages} onChange={v=>pref('ages',form.prefs.ages.includes(v)?form.prefs.ages.filter(x=>x!==v):[...form.prefs.ages,v])}/>
    <Pick title="Umkreis in Luftlinie" items={RADII.map(x=>[x,x+' km'])} selected={form.prefs.radius} onChange={v=>pref('radius',v)}/>
    <Pick title="Gesamtbudget für den Ausflug" items={BUDGETS.map(x=>[x,x===0?'0 €':'bis '+x+' €'])} selected={form.prefs.budget} onChange={v=>pref('budget',v)}/>
@@ -102,7 +102,7 @@ export default function FamilyOutingScreen({draft,onSave,onMap,onCalendar}){
     const key=form.result.ids.join('|')+form.result.mode;
     if(lastScrolledResult.current!==key){lastScrolledResult.current=key;scrollRef.current?.scrollTo({y:Math.max(0,event.nativeEvent.layout.y-12),animated:true});}
    }}>
-   <Text accessibilityRole="header" style={s.heading}>Passende Ziele aus dem Katalog</Text>
+   <Text accessibilityRole="header" style={s.heading}>3. Ausflugsvorschläge</Text>
    <SearchResultFeedback active context="Ausflugsvorschläge" count={results.length} hint="Tippe auf Familienkarte oder Kalender, um mit einem Ziel weiterzumachen."/>
    <Text style={s.muted}>{form.result.candidateCount} passende Katalogziele im gewählten Radius; bis zu drei Vorschläge. Keine Live-Prüfung von Wetter, Öffnungszeiten, Fahrzeiten oder Preisen.</Text>
    {!results.length?<Text style={s.note}>Der bisherige Ausflugskatalog enthält keine passenden Ziele. Erweitert den Radius, ändert das Interesse oder Budget oder nutzt die Familienkarte.</Text>:null}
@@ -124,10 +124,10 @@ export default function FamilyOutingScreen({draft,onSave,onMap,onCalendar}){
  </ScrollView>;
 }
 const s=StyleSheet.create({
- page:{padding:16,paddingBottom:40,gap:13,backgroundColor:C.bg},hero:{backgroundColor:C.sun,borderRadius:24,padding:20,gap:10},
- title:{fontSize:27,fontWeight:'900',color:C.ink},heading:{fontSize:19,fontWeight:'900',color:C.ink},label:{fontSize:16,fontWeight:'800',color:C.ink},
+ page:{padding:16,paddingBottom:40,gap:13,backgroundColor:C.bg},hero:{backgroundColor:C.sunPale,borderRadius:18,padding:14,gap:6},
+ title:{fontSize:24,fontWeight:'900',color:C.ink},heading:{fontSize:19,fontWeight:'900',color:C.ink},label:{fontSize:16,fontWeight:'800',color:C.ink},
  text:{fontSize:15,lineHeight:23,color:C.ink},muted:{fontSize:14,lineHeight:21,color:C.muted},
- card:{backgroundColor:C.paper,borderRadius:22,padding:16,borderWidth:1,borderColor:C.line,gap:12},
+ card:{backgroundColor:C.paper,borderRadius:18,padding:14,borderWidth:1,borderColor:C.line,gap:12},
  input:{minHeight:48,padding:12,borderRadius:13,borderWidth:1,borderColor:C.line,fontSize:16,color:C.ink},
  group:{gap:8},chips:{flexDirection:'row',flexWrap:'wrap',gap:8},chip:{minHeight:44,justifyContent:'center',paddingHorizontal:13,paddingVertical:8,borderRadius:20,backgroundColor:C.mint},active:{backgroundColor:C.accentDark},chipText:{fontSize:14,fontWeight:'700',color:C.ink},
  button:{minHeight:48,justifyContent:'center',alignItems:'center',padding:12,borderRadius:14,backgroundColor:C.accentDark},
