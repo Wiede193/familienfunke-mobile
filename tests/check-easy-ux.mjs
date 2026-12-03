@@ -37,5 +37,6 @@ assert.match(home,/singleColumn&&s\.featuredSingle/);
 assert.match(home,/featuredSingle:\{flexDirection:'column',flexWrap:'nowrap',alignItems:'stretch'/);
 assert.match(home,/areaRow:\{\.\.\.UI\.card,width:'100%'/);
 assert.match(home,/matches\[0\]\?<AreaCard route=\{matches\[0\]\} onNavigate=\{onNavigate\} query=\{needle\}\/>/);
-assert.match(app,/flexWrap:'wrap',rowGap:2,marginBottom:6/);
+assert.doesNotMatch(app,/Profil vervollständigen/,'Removed profile progress banner must not return');
+assert.match(app,/flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:11,marginBottom:14/,'Profile section navigation must wrap at narrow widths');
 console.log('Simplified menu, direct search and expanded interests verified.');
