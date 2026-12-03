@@ -3599,13 +3599,13 @@ const completed=[form.display_name?.trim().length>=2,!!form.region_label?.trim()
 return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
 <H sub="Du entscheidest, was andere Familien von euch erfahren.">Mein Familienprofil</H>
 <Card style={{backgroundColor:C.sunPale}}>
-<Row><Avatar size={65} name={profile?.display_name}/><View style={{flex:1}}><Text style={styles.cardTitle}>{profile?.display_name||'Deine Familie'}</Text><Text style={styles.micro}>{active?'✓ Erwachsener geprüft, Profil freigegeben':'⌛ Prüfung oder Freigabe ausstehend'}</Text><Text style={styles.micro}>Mitgliedschaft: {membership?.status||'–'}</Text></View></Row>
+<Row><Avatar size={48} name={profile?.display_name}/><View style={{flex:1}}><Text style={styles.cardTitle}>{profile?.display_name||'Deine Familie'}</Text><Text style={styles.micro}>{active?'✓ Erwachsener geprüft, Profil freigegeben':'⌛ Prüfung oder Freigabe ausstehend'}</Text><Text style={styles.micro}>Mitgliedschaft: {membership?.status||'–'}</Text></View></Row>
 <View style={{marginTop:15}}>
-<Row style={{justifyContent:'space-between',flexWrap:'wrap',rowGap:2,marginBottom:6}}><Text style={styles.label}>Profil gestalten</Text><Text style={[styles.micro,{flexShrink:1}]}>{completed} von 4 Angaben</Text></Row>
+<Row style={{justifyContent:'space-between',flexWrap:'wrap',rowGap:2,marginBottom:6}}><Text style={styles.label}>Profil vervollständigen</Text><Text style={[styles.micro,{flexShrink:1}]}>{completed} von 4 Angaben</Text></Row>
 <View style={styles.progressTrack}><View style={[styles.progressFill,{width:(completed*25)+'%'}]}/></View>
 </View>
 {!active?<Info warning>Neue Profilangaben werden manuell geprüft. Die Foto-/Videoverifizierung folgt erst in einer späteren Version.</Info>:null}
-<Pressable accessibilityRole="button" accessibilityState={{expanded:previewOpen}} onPress={()=>setPreviewOpen(v=>!v)} style={{minHeight:48,marginTop:10,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:8}}><Text style={[styles.label,{flex:1,marginBottom:0}]}>Euer Steckbrief – Vorschau</Text><FamilyIcon name={previewOpen?'chevron-up':'chevron-down'} size={20}/></Pressable>
+<Pressable accessibilityRole="button" accessibilityState={{expanded:previewOpen}} onPress={()=>setPreviewOpen(v=>!v)} style={{minHeight:48,marginTop:10,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:8}}><Text style={[styles.label,{flex:1,marginBottom:0}]}>Profilvorschau</Text><FamilyIcon name={previewOpen?'chevron-up':'chevron-down'} size={20}/></Pressable>
 {previewOpen?<View style={{...UI.card,padding:14}}>
  <Text style={[styles.micro,{marginTop:4,marginBottom:9}]}>So könnten eure freiwilligen Angaben nach Freigabe aussehen.</Text>
  <Text style={styles.body}>{form.about?.trim()||'Erzählt ein wenig von euch: Welche Ausflüge, Spiele oder Hobbys mögt ihr?'}</Text>
@@ -3620,7 +3620,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 </View>
 {profileSection==='about'?<Card>
 <Text style={styles.sectionTitle}>Über eure Familie</Text>
-<Text style={[styles.sub,{marginBottom:14}]}>Ein paar freiwillige Angaben helfen beim Kennenlernen.</Text>
+<Text style={[styles.sub,{marginBottom:14}]}>Die Angaben sind freiwillig.</Text>
 <Input label="Anzeigename" value={form.display_name} onChangeText={x=>setForm(p=>({...p,display_name:x}))} maxLength={60}/>
 <RegionPicker value={form.region_label} onChange={x=>setForm(p=>({...p,region_label:x}))}/>
 <Input label="Über uns" multiline value={form.about} onChangeText={x=>setForm(p=>({...p,about:x}))} maxLength={500} placeholder="Wir lieben ... Am Wochenende machen wir gern ... Wir würden gern andere Familien kennenlernen für ..."/>
