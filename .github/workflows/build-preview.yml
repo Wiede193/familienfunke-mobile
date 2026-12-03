@@ -40,4 +40,4 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci
       - name: Installierbares Preview bei EAS bauen
-        run: eas build --platform ${{ inputs.platform }} --profile preview --non-interactive
+        run: eas build --platform ${{ inputs.platform }} --profile mfa-staging --non-interactive
