@@ -3613,17 +3613,15 @@ async function submitDraftPhoto(){
     setPhotoCaption('');
   }
 }
-const completed=[form.display_name?.trim().length>=2,!!form.region_label?.trim(),!!form.about?.trim(),(form.interests||[]).length>0].filter(Boolean).length;
 return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
 <H sub="Du entscheidest, was andere Familien von euch erfahren.">Mein Familienprofil</H>
-<Card style={{backgroundColor:C.sunPale}}>
-<Row><Avatar size={48} name={profile?.display_name}/><View style={{flex:1}}><Text style={styles.cardTitle}>{profile?.display_name||'Deine Familie'}</Text><Text style={styles.micro}>{active?'✓ Erwachsener geprüft, Profil freigegeben':'⌛ Prüfung oder Freigabe ausstehend'}</Text><Text style={styles.micro}>Mitgliedschaft: {membership?.status||'–'}</Text></View></Row>
-<View style={{marginTop:15}}>
-<Row style={{justifyContent:'space-between',flexWrap:'wrap',rowGap:2,marginBottom:6}}><Text style={styles.label}>Profil vervollständigen</Text><Text style={[styles.micro,{flexShrink:1}]}>{completed} von 4 Angaben</Text></Row>
-<View style={styles.progressTrack}><View style={[styles.progressFill,{width:(completed*25)+'%'}]}/></View>
+<Row style={{marginBottom:8}}><Avatar size={40} name={profile?.display_name}/><View style={{flex:1}}><Text style={styles.cardTitle}>{profile?.display_name||'Deine Familie'}</Text>{!active?<Text style={styles.micro}>Prüfung oder Freigabe ausstehend</Text>:null}</View></Row>
+{dirty?<View accessibilityLiveRegion="polite" style={{padding:10,marginTop:8,borderRadius:12,backgroundColor:C.sunPale}}><Text style={[styles.micro,{fontWeight:'700',color:C.accentDark}]}>Du hast noch nicht gespeicherte Änderungen.</Text></View>:null}
+<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:11,marginBottom:14}}>
+{[['about','Über uns'],['hobbies','Hobbys'],['privacy','Sichtbarkeit'],['photos','Fotos'],['security','Konto & Sicherheit']].map(([id,title])=><Chip key={id} text={title} selected={profileSection===id} onPress={()=>switchSection(id)}/>)}
 </View>
-{!active?<Info warning>Neue Profilangaben werden manuell geprüft. Die Foto-/Videoverifizierung folgt erst in einer späteren Version.</Info>:null}
-<Pressable accessibilityRole="button" accessibilityState={{expanded:previewOpen}} onPress={()=>setPreviewOpen(v=>!v)} style={{minHeight:48,marginTop:10,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:8}}><Text style={[styles.label,{flex:1,marginBottom:0}]}>Profilvorschau</Text><FamilyIcon name={previewOpen?'chevron-up':'chevron-down'} size={20}/></Pressable>
+{profileSection==='about'?<Card>
+<Pressable accessibilityRole="button" accessibilityState={{expanded:previewOpen}} onPress={()=>setPreviewOpen(v=>!v)} style={{minHeight:48,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:8}}><Text style={[styles.label,{flex:1,marginBottom:0}]}>Profilvorschau</Text><FamilyIcon name={previewOpen?'chevron-up':'chevron-down'} size={20}/></Pressable>
 {previewOpen?<View style={{...UI.card,padding:14}}>
  <Text style={[styles.micro,{marginTop:4,marginBottom:9}]}>So könnten eure freiwilligen Angaben nach Freigabe aussehen.</Text>
  <Text style={styles.body}>{form.about?.trim()||'Erzählt ein wenig von euch: Welche Ausflüge, Spiele oder Hobbys mögt ihr?'}</Text>
@@ -3631,12 +3629,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
  {(form.interests||[]).length?<View style={[styles.chipsRow,{marginTop:9}]}>{form.interests.slice(0,6).map(i=><Chip key={i} text={i}/>)}</View>:null}
  {(form.interests||[]).length>6?<Text style={[styles.micro,{marginTop:6}]}>und weitere {(form.interests||[]).length-6} Interessen</Text>:null}
 </View>:null}
-</Card>
-{dirty?<View accessibilityLiveRegion="polite" style={{padding:10,marginTop:8,borderRadius:12,backgroundColor:C.sunPale}}><Text style={[styles.micro,{fontWeight:'700',color:C.accentDark}]}>Du hast noch nicht gespeicherte Änderungen.</Text></View>:null}
-<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:11,marginBottom:14}}>
-{[['about','Über uns'],['hobbies','Hobbys'],['privacy','Sichtbarkeit'],['photos','Fotos'],['security','Konto & Sicherheit']].map(([id,title])=><Chip key={id} text={title} selected={profileSection===id} onPress={()=>switchSection(id)}/>)}
-</View>
-{profileSection==='about'?<Card>
+
 <Text style={styles.sectionTitle}>Über eure Familie</Text>
 <Text style={[styles.sub,{marginBottom:14}]}>Die Angaben sind freiwillig.</Text>
 <Input label="Anzeigename" value={form.display_name} onChangeText={x=>setForm(p=>({...p,display_name:x}))} maxLength={60}/>
@@ -3714,6 +3707,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 </Card>
 </>:null}
 {profileSection==='security'?<><Card style={{marginTop:13}}><Text style={styles.sectionTitle}>Sicherheit und Einstellungen</Text>
+<Text style={styles.micro}>Mitgliedschaft: {membership?.status||"–"}</Text>
 <Button title="Elternwissen öffnen" mode="outline" onPress={openInfo}/>
 <Text style={[styles.label,{marginTop:18}]}>Passwort ändern</Text><Input label="Bisheriges Passwort" value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="current-password"/><Input label="Neues Passwort (mindestens 12 Zeichen)" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none"/>
 <Input label="Neues Passwort bestätigen" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password"/>
