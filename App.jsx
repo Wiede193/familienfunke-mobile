@@ -183,7 +183,7 @@ function H({children,sub}){return <View style={styles.headingWrap}>
      {sub?<Text style={styles.sub}>{sub}</Text>:null}
    </View>
  </View>;}
-function Info({children,warning=false}){return <View style={[styles.info,warning&&styles.warning]}>
+function Info({children,warning=false}){return <View accessibilityLiveRegion={warning?"assertive":"polite"} style={[styles.info,warning&&styles.warning]}>
    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
      style={[styles.infoMark,warning&&styles.infoMarkWarning]}>
      <FamilyIcon name={warning?'shield':'check'} size={18}
@@ -1019,7 +1019,7 @@ function selectMenuItem(id){
 }
 if(!configured)return <SafeAreaView style={styles.screen}><View style={{padding:24,marginTop:80}}><Text style={styles.brand}>Familienfunke.</Text><H sub="Die App ist vorbereitet, braucht aber noch deine öffentlichen Supabase-Projektdaten.">Einrichtung erforderlich</H><Info>Bitte in der Datei .env die beiden Werte EXPO_PUBLIC_SUPABASE_URL und EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY eintragen. Niemals einen Secret Key verwenden.</Info></View></SafeAreaView>;
 if(session===undefined||(me&&renderOwner!==me))return <View style={styles.center}><ActivityIndicator color={C.accent} size="large"/><Text style={styles.sub}>Familienfunke wird gestartet …</Text></View>;
-if(!me&&introPhase==='checking')return <View style={styles.center}><ActivityIndicator color={C.accent}/></View>;
+if(!me&&introPhase==='checking')return <View style={styles.center}><ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" /></View>;
 if(!me&&introPhase==='intro')return <SparkleIntro onFinish={finishLoginSpark}/>;
 if(!me)return <SafeAreaView style={styles.screen}><ExpoStatusBar style="dark"/>
 {showLoginHelp?<><View style={styles.topBar}>
@@ -1104,7 +1104,7 @@ function guardProfileExit(next){
  </View>:null}
 <ActionNotice kind="error" message={error} onDismiss={()=>setError('')}/>
 <ActionNotice message={notice} onDismiss={()=>setNotice('')}/>
-{loading?<View style={{padding:4}}><ActivityIndicator color={C.accent}/></View>:null}
+{loading?<View style={{padding:4}}><ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" /></View>:null}
 <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={0}>
 <GentleReveal key={tab+'-'+(detailFamily?'family':selectedContact?'chat':showInfo?'info':'screen')}
   style={{flex:1}} distance={10}>
@@ -2457,7 +2457,7 @@ const [sellChoicesOpen,setSellChoicesOpen]=useState(false);
           {FACT_KEYS.filter(([k])=>!!facts[k]).map(([k,label])=><Row key={k} style={{justifyContent:'space-between',gap:8,paddingVertical:4}}>
             <Text style={[styles.micro,{flex:1}]}>{label}</Text><Text style={[styles.body,{flex:1,textAlign:'right'}]}>{facts[k]}</Text>
           </Row>)}
-          {!FACT_KEYS.some(([k])=>!!facts[k])?<Text style={styles.micro}>Keine weiteren Merkmale eindeutig erkannt.</Text>:null}
+          {!FACT_KEYS.some(([k])=>!!facts[k])?<Text style={styles.micro}>Noch keine weiteren Merkmale eingetragen.</Text>:null}
           <Button title="Merkmale bearbeiten" small mode="outline" onPress={()=>setExpandFacts(true)}/>
         </View>:null}
         {expandFacts?<>
@@ -2659,7 +2659,7 @@ const [sellChoicesOpen,setSellChoicesOpen]=useState(false);
         <Button title="Basarsuche erneut versuchen" mode="outline" disabled={remoteBusy}
           onPress={()=>setSearchRetry(n=>n+1)}/></>:null}
       {serverSearchActive&&shown.some(x=>!!x.match_item)&&!remoteBusy&&!remoteError?<Text style={[styles.micro,{marginBottom:12}]}>Pakettreffer: Größe und Farbe bitte beim Anbieter prüfen.</Text>:null}
-      {onlyMine&&ownLoading?<View style={{paddingVertical:12}}><ActivityIndicator color={C.accent}/></View>:null}
+      {onlyMine&&ownLoading?<View style={{paddingVertical:12}}><ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" /></View>:null}
       {onlyMine&&ownError?<><Info warning>{ownError}</Info><Button title="Eigene Anzeigen erneut laden" mode="outline" onPress={onRetryOwn}/></>:null}
       {onlyMine&&ownHasMore?<Text style={[styles.micro,{marginBottom:10}]}>Weitere eigene Anzeigen sind vorhanden. Suche und Sortierung beziehen sich auf die bisher geladenen Einträge.</Text>:null}
       {shown.length===0?(remoteBusy||remoteError||(onlyMine&&(ownLoading||ownError))?null:<Blank icon={onlyFavorites?'heart':'bag'}
@@ -2888,7 +2888,7 @@ function PartnersScreen({focusId,clearFocus,organizations,me,active,busy,applyOr
       <Button title="Antrag kostenlos einreichen" disabled={busy||!active} onPress={apply}/>
     </Card>:null}
     <Text style={styles.sectionTitle}>Kitas und Partner</Text>
-    {orgBusy?<ActivityIndicator color={C.accent}/>:null}
+    {orgBusy?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
     {partnerError?<><Info warning>{partnerError}</Info><Button title="Partnerwelt erneut laden" mode="outline" onPress={()=>setPartnerEpoch(n=>n+1)}/></>:null}
     {shown.length===0?(orgBusy||partnerError?null:<Blank title="Partnerwelt im Aufbau" body="Nach Bestätigung der ersten Einrichtungen entstehen hier Kita-Profile, Vorstellungen und Veranstaltungen."/>):
        shown.map(o=><Card key={o.id} style={{marginBottom:12}}>
@@ -2921,7 +2921,7 @@ function PartnersScreen({focusId,clearFocus,organizations,me,active,busy,applyOr
         </View>:null}
     </Card>:null}
     <Text style={[styles.sectionTitle,{marginTop:15}]}>Flohmärkte & Veranstaltungen</Text>
-    {eventBusy?<ActivityIndicator color={C.accent}/>:null}
+    {eventBusy?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
     {events.length===0?(eventBusy||partnerError?null:<Blank title="Noch keine Partnerveranstaltungen" body="Bestätigte Einrichtungen können hier ihre Flohmärkte und Termine bewerben."/>):
        events.map(renderEvent)}
     {eventMore?<Button title={eventMoreBusy?'Weitere Termine werden geladen …':'Weitere Partnerveranstaltungen laden'} disabled={eventMoreBusy} mode="outline" onPress={loadMorePartnerEvents}/>:null}
@@ -3074,7 +3074,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
     </Row>
   </View>
 </Card>
-{photoBusy?<ActivityIndicator color={C.accent}/>:null}
+{photoBusy?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
 {photoLoadError?<><Info warning>{photoLoadError}</Info><Button title="Fotos erneut laden" mode="outline" onPress={retryPhotos}/></>:null}
 {photos?.length>0?<><H sub="Freigegebene Fotos sind nur bestätigten Kontakten sichtbar.">Familienbilder</H><View style={styles.photoGrid}>{photos.map(photo=><Card key={photo.id} style={styles.photoCard}>{photosUrls[photo.id]?<Image accessibilityLabel={photo.caption||"Familienfoto ohne Bildbeschreibung"} source={photosUrls[photo.id]} style={styles.photoImage}/>:null}<Text style={styles.micro}>{photo.caption||'Profilfoto'}</Text></Card>)}</View></>:null}
 {photoHasMore?<Button title={photoBusyMore?'Weitere Bilder werden geladen …':'Weitere Familienbilder laden'} disabled={photoBusyMore} mode="outline" onPress={loadMorePhotos}/>:null}
@@ -3262,7 +3262,7 @@ return <View style={{flex:1}}>
 {showChatOptions?<View style={{padding:12,backgroundColor:C.paper,borderBottomWidth:1,borderBottomColor:C.line}}><Button title="Kontakt blockieren" mode="outline" disabled={sending||disabled||blocked(other)} onPress={()=>{setShowChatOptions(false);onBlock(other);}}/><Button title="Optionen schließen" mode="ghost" small onPress={()=>setShowChatOptions(false)}/></View>:null}
 <ScrollView ref={chatScrollRef} style={{flex:1}} contentContainerStyle={{padding:16}} keyboardShouldPersistTaps="handled"
 onContentSizeChange={()=>{if(scrollToLatestRef.current){chatScrollRef.current?.scrollToEnd({animated:false});scrollToLatestRef.current=false;}}}>
-{chatLoading?<ActivityIndicator color={C.accent}/>:null}
+{chatLoading?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
 {chatError?<Info warning>{chatError}</Info>:null}
 {chatError&&messages.length===0?<Button title="Erneut versuchen" mode="outline" onPress={()=>setRefreshToken(x=>x+1)}/>:null}
 {hasOlder?<Button title={olderLoading?'Ältere Nachrichten werden geladen …':'Ältere Nachrichten laden'} mode="outline" disabled={olderLoading||chatLoading} onPress={loadOlder}/>:null}
@@ -3369,7 +3369,7 @@ async function respond(requesterId,status){
 return <View style={{marginTop:12}}>
 <Button title={open?'Teilnahmeanfragen schließen':'Teilnahmeanfragen anzeigen'} small mode="outline" onPress={()=>setOpen(x=>!x)}/>
 {open?<View style={{marginTop:10}}>
-{loading?<ActivityIndicator color={C.accent}/>:null}
+{loading?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
 {error?<Info warning>{error}</Info>:null}
 {rows.length===0&&!loading&&!error?<Text style={styles.micro}>Keine offenen Anfragen.</Text>:null}
 {rows.map(r=><View key={r.requester_id} style={{marginTop:9}}>
@@ -3508,7 +3508,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
  <Info>{SECTION_MESSAGES.events}</Info>
 <Text style={[styles.sectionTitle,{marginTop:22}]}>Anstehende Treffen</Text>
 {focusId?<FocusedEventStatus focus={focus} clearFocus={clearFocus}/>:null}
-{!focusId&&loading?<ActivityIndicator color={C.accent}/>:null}
+{!focusId&&loading?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
 {!focusId&&loadError?<Info warning>{loadError}</Info>:null}
 {!focusId&&loadError&&events.length===0?<Button title="Erneut versuchen" mode="outline" onPress={()=>setRevision(n=>n+1)}/>:null}
 {upcoming.length===0&&!loading&&!loadError?(focusId?null:<Blank title="Noch keine Treffen" body="Neue Aktivitäten erscheinen hier nach Freigabe."/>):upcoming.map(e=>{
@@ -3702,7 +3702,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 </View>:<Text style={[styles.micro,{marginTop:10}]}>
   Nach der Fotoauswahl kannst du eine Beschreibung ergänzen und beides zusammen einreichen.
 </Text>}
-{photoBusy?<ActivityIndicator color={C.accent}/>:null}
+{photoBusy?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
 {photoLoadError?<><Info warning>{photoLoadError}</Info><Button title="Fotos erneut laden" mode="outline" onPress={retryPhotos}/></>:null}
 <View style={[styles.photoGrid,{marginTop:15}]}>{photos.map(p=><Card key={p.id} style={styles.photoCard}>
 {photosUrls[p.id]?<Image accessibilityLabel={p.caption||"Familienfoto ohne Bildbeschreibung"} source={photosUrls[p.id]} style={styles.photoImage}/>:<View style={[styles.photoImage,{backgroundColor:C.pale}]}/>}
