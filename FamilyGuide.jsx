@@ -211,7 +211,7 @@ export default function FamilyGuideScreen({userId,regionLabel,initialKnowledgeQu
   return <ScrollView style={st.page} contentContainerStyle={st.content}>
     <View style={st.hero}>
       <Text accessibilityRole="header" style={st.heroTitle}>Rat & Wissen</Text>
-      <Text style={st.heroDescription}>Ratgeber, Anträge und nächste Schritte.</Text>
+      <Text style={st.heroDescription}>Ratgeber und Anträge finden.</Text>
       <Text style={st.region}>⌖ {regionLabel?.trim()?regionLabel.trim():'Deutschland'} · örtliche Regeln beachten</Text>
     </View>
      {linkedStateCode&&pickedState?<View style={st.regionCard}>
@@ -421,14 +421,14 @@ const st=StyleSheet.create({
   legend:{flexDirection:'row',gap:7,flexWrap:'wrap',marginBottom:16},
   tag:{paddingHorizontal:11,paddingVertical:6,borderRadius:14},
   tagText:{fontWeight:'800',fontSize:13},
-  sectionHeading:{fontSize:19,fontWeight:'900',color:P.ink,marginBottom:14},
-  phaseRow:{flexDirection:'row',gap:10,alignItems:'stretch',minHeight:107},
+  sectionHeading:{fontSize:19,fontWeight:'800',color:P.ink,marginBottom:10},
+  phaseRow:{flexDirection:'row',gap:10,alignItems:'stretch',minHeight:84},
   timelineRail:{width:30,alignItems:'center'},
   circle:{width:28,height:28,borderRadius:14,backgroundColor:P.paper,borderWidth:2,borderColor:P.teal,justifyContent:'center',alignItems:'center'},
   circleSelected:{backgroundColor:P.teal,borderColor:P.teal},
   circleLabel:{fontSize:12,fontWeight:'900',color:P.teal},
   railLine:{width:2,backgroundColor:'#CCE3DA',flex:1,marginVertical:5},
-  phaseCard:{flex:1,backgroundColor:P.paper,borderWidth:1,borderColor:P.line,borderRadius:18,padding:15,marginBottom:10},
+  phaseCard:{flex:1,backgroundColor:P.paper,borderWidth:1,borderColor:P.line,borderRadius:18,padding:12,marginBottom:8},
   phaseCardSelected:{borderColor:P.teal,borderWidth:2,backgroundColor:'#F4FBF8'},
   phaseTitle:{fontSize:16.5,fontWeight:'900',color:P.ink,marginBottom:5},
   phaseGlyph:{fontSize:23,color:P.coral},
@@ -442,7 +442,7 @@ const st=StyleSheet.create({
   arrow:{fontSize:24,color:P.teal},
   back:{minHeight:44,justifyContent:'center',paddingVertical:10,marginBottom:11},backText:{fontWeight:'900',fontSize:14.5,color:P.tealDark},
   detailCard:{...UI.card,padding:18},
-  detailTitle:{fontSize:24,fontWeight:'900',color:P.ink,marginBottom:13},
+  detailTitle:{fontSize:22,fontWeight:'900',color:P.ink,marginBottom:13},
   body:{fontSize:16,color:P.ink,lineHeight:21},
   detailDivider:{height:1,backgroundColor:P.line,marginVertical:16},
   detailSection:{marginBottom:16},question:{fontSize:14,fontWeight:'900',color:P.ink,marginBottom:7},
