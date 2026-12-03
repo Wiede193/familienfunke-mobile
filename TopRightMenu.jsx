@@ -64,7 +64,7 @@ function MenuResult({entry,onSelect,activeTab,unread}){
    <FamilyIcon name="chevron-right" size={19}/>
  </Pressable>;
 }
-export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}){
+export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread,onLogout}){
  const {width:screenWidth,fontScale}=useWindowDimensions();
  const oneColumn=screenWidth<360||fontScale>=1.5;
  const [expanded,setExpanded]=useState(null);
@@ -124,7 +124,7 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
           {id==='inbox'&&unread>0?<Text style={s.unread}>{unread} neu</Text>:null}
         </Pressable>)}
       </View>
-      <Text style={[s.group,{marginTop:22}]}>Weitere Funktionen – nur bei Bedarf</Text>
+      <View style={{height:22}}/>
       {MENU_GROUPS.map(group=>{
         const open=expanded===group.title;
         return <View key={group.title} style={s.groupCard}>
@@ -155,6 +155,7 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
       })}
       </>}
     </ScrollView>
+    <Pressable accessibilityRole="button" accessibilityLabel="Abmelden" onPress={onLogout} style={s.logout}><Text style={s.logoutText}>Abmelden</Text></Pressable>
    </View>
   </SafeAreaView></SafeAreaProvider>
  </Modal>;
@@ -208,5 +209,7 @@ const s=StyleSheet.create({
  name:{fontSize:15,fontWeight:'700',color:C.ink},
  subtitle:{fontSize:T.meta,lineHeight:17,color:C.muted,marginTop:3},
  unread:{color:C.accentDark,fontWeight:'800',fontSize:13},
+ logout:{minHeight:52,alignItems:'center',justifyContent:'center',borderTopWidth:1,borderTopColor:C.line},
+ logoutText:{fontSize:16,fontWeight:'800',color:C.ink},
  pressed:{opacity:0.72}
 });
