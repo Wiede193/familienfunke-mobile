@@ -119,6 +119,8 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [showAll,setShowAll]=useState(false);
+  const [showIdeas,setShowIdeas]=useState(false);
+  const [showQuestions,setShowQuestions]=useState(false);
   const [selectedTopicGroup,setSelectedTopicGroup]=useState(KNOWLEDGE_PROMPTS[0].title);
   const [showMoreFeed,setShowMoreFeed]=useState(false);
   const scrollRef=useRef(null);
@@ -294,7 +296,7 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
         {needle?<Pressable accessibilityRole="button" accessibilityLabel="Eingabe löschen"
           onPress={()=>updateQuestion('')} style={s.clear}><Text style={s.clearText}>×</Text></Pressable>:null}
       </View>
-      <View style={[s.searchActions,{justifyContent:'center'}]}>
+      {needle?<View style={[s.searchActions,{justifyContent:'center'}]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Passende Ergebnisse oder Antwort anzeigen"
           accessibilityState={{disabled:busy||searchBusy||needle.length<2,busy:searchBusy}}
           disabled={busy||searchBusy||needle.length<2} onPress={submitSearch}
@@ -302,7 +304,7 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
           {searchBusy?<ActivityIndicator color={C.white} style={{marginRight:8}}/>:null}
           <Text style={s.askButtonLabel}>{searchBusy?'Suche läuft …':'Ergebnisse anzeigen'}</Text>
         </Pressable>
-      </View>
+      </View>:null}
       <Text style={s.searchHint}>Familien, Angebote, Ausflüge und Rat finden.</Text>
       {needle.length>=2&&!visibleReplies.length?<View style={s.instantResults}>
         <Text style={s.instantTitle}>Direkt gefunden</Text>
@@ -436,7 +438,8 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
       </Pressable>:null}
     </View>:null}
     {!needle?<View style={s.section}>
-      <View style={s.personalSection}>
+      <Pressable accessibilityRole="button" accessibilityState={{expanded:showIdeas}} onPress={()=>setShowIdeas(v=>!v)} style={s.allAction}><Text style={s.allActionLabel}>Ausflugsideen für euch</Text><Text style={s.allActionLabel}>{showIdeas?'−':'+'}</Text></Pressable>
+      {showIdeas?<View style={s.personalSection}>
         <FamilySectionTitle title="Ausflugsideen für euch"
           subtitle={region||profile?.interests?.length?'Nach euren Profilangaben sortiert. Keine Standortabfrage.':'Redaktionell ausgewählte Orte. Im Profil könnt ihr Interessen ergänzen.'}
           actionLabel="Karte öffnen" onAction={()=>onNavigate('map')}/>
@@ -463,7 +466,7 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
             icon="compass" actionLabel="Familienkarte ansehen"
             onAction={()=>onNavigate('map')} compact/>:null}
         <Pressable accessibilityRole="button" onPress={()=>onNavigate('profile')} style={s.personalSettings}><FamilyIcon name="users" size={18}/><Text style={s.personalSettingsText}>Region & Hobbys anpassen</Text><FamilyIcon name="chevron-right" size={16}/></Pressable>
-      </View>
+      </View>:null}
     </View>:null}
     {!needle?<GentleReveal delay={110} distance={12} style={s.quickActionSection}>
       <Text accessibilityRole="header" style={s.sectionTitle}>Schnell erledigt</Text>
@@ -477,7 +480,7 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
           onPress={()=>onNavigate(item.id)} style={({pressed})=>[s.quickTile,pressed&&s.quickTilePress]}>
           <View style={s.quickIcon}><FamilyIcon name={item.icon} size={22} color={C.accentDark}/></View>
           <View style={{flex:1}}><Text style={s.quickTitle}>{item.title}</Text>
-          <Text style={s.quickHint}>{item.hint}</Text></View>
+          </View>
           <FamilyIcon name="chevron-right" size={18} color={C.accentDark}/>
         </Pressable>)}
       </View>
@@ -488,13 +491,13 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
         <View style={s.myListingsIcon}><FamilyIcon name="bag" size={21} color={C.accentDark}/></View>
         <View style={{flex:1}}>
           <Text style={s.myListingsTitle}>Meine Anzeigen</Text>
-          <Text style={s.myListingsSub}>Entwürfe, veröffentlichte Angebote und Verkäufe</Text>
+          
         </View>
         <FamilyIcon name="chevron-right" size={20} color={C.accentDark}/>
       </Pressable>
-      <ContextHelp title="Was passiert, wenn ich etwas einstelle?">
+      {showAll?<ContextHelp title="Was passiert, wenn ich etwas einstelle?">
         Anzeigen im Familienbasar werden nach dem Hochladen grundsätzlich direkt sichtbar. Mitglieder können problematische Angebote melden. Persönliche Gespräche bleiben privat; Veranstaltungen und manche anderen Inhalte werden weiterhin separat geprüft.
-      </ContextHelp>
+      </ContextHelp>:null}
     </GentleReveal>:null}
     {!needle?<View style={s.section}>
       <Pressable accessibilityRole="button" accessibilityState={{expanded:showAll}} onPress={()=>setShowAll(v=>!v)} style={s.allAction}>
@@ -573,8 +576,9 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
       </View></>:null}
     </View>:null}
     {!needle?<View style={s.section}>
-      <View style={s.answerInfoRow}>
-        <Text accessibilityRole="header" style={s.sectionTitle}>Fragen an Familienfunke</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{expanded:showQuestions}} onPress={()=>setShowQuestions(v=>!v)} style={s.allAction}><Text style={s.allActionLabel}>Fragen an Familienfunke</Text><Text style={s.allActionLabel}>{showQuestions?'−':'+'}</Text></Pressable>
+      {showQuestions?<><View style={s.answerInfoRow}>
+        <Text accessibilityRole="header" style={s.sectionTitle}>Wissensfragen</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Wissenssuche erklären"
           accessibilityState={{expanded:showAnswerInfo}} onPress={()=>setShowAnswerInfo(v=>!v)} style={s.infoBubble}>
           <Text style={s.infoBubbleText}>i</Text>
@@ -599,7 +603,7 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
             <Text style={s.suggestionText}>{topic}</Text>
             <Text style={s.suggestionArrow}>›</Text>
           </Pressable>)}
-      </View>
+      </View></>:null}
     </View>:null}
     <Text style={s.disclaimer}>
       Dieser Wissensassistent nutzt redaktionelle Inhalte und offizielle Quellen – ohne KI-API.
@@ -652,7 +656,7 @@ const s=StyleSheet.create({
     backgroundColor:C.mint,borderRadius:12},
   myListingsTitle:{fontSize:15,fontWeight:'900',color:C.ink},
   myListingsSub:{fontSize:12.5,lineHeight:17,color:C.muted,marginTop:3},
-  quickActionSection:{marginBottom:23,marginTop:4},
+  quickActionSection:{marginBottom:14,marginTop:4},
   quickActions:{gap:8},
   quickTile:{...UI.card,minWidth:0,padding:12,minHeight:64,flexDirection:'row',alignItems:'center',gap:12},
   quickTilePress:{transform:[{scale:.98}],backgroundColor:'#EDF8EF'},
@@ -697,11 +701,11 @@ const s=StyleSheet.create({
   moreHighlights:{minHeight:64,backgroundColor:C.sunPale,borderRadius:17,padding:15,justifyContent:'center',marginTop:12,marginBottom:18},
   moreHighlightsTitle:{fontSize:16,fontWeight:'800',color:C.ink},
   moreHighlightsSub:{fontSize:14,color:C.accentDark,marginTop:4},
-  section:{marginBottom:22},
+  section:{marginBottom:12},
   sectionTitle:{color:C.ink,fontWeight:'900',fontSize:19,marginBottom:4},
   sectionSubtitle:{color:C.muted,fontSize:14,lineHeight:19,marginBottom:12},
   featuredGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10},
-  areaGrid:{...UI.card,width:'48.4%',minHeight:114,padding:14,justifyContent:'space-between'},
+  areaGrid:{...UI.card,width:'48.4%',minHeight:96,padding:12,justifyContent:'space-between'},
   areaGridAccent:{width:29,height:5,borderRadius:5,backgroundColor:C.sun,marginBottom:10},
   featuredSingle:{flexDirection:'column',flexWrap:'nowrap',alignItems:'stretch',justifyContent:'flex-start'},
   areaRow:{...UI.card,width:'100%',paddingHorizontal:15,paddingVertical:14,marginBottom:9,flexDirection:'row',alignItems:'center',gap:9},
