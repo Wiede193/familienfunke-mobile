@@ -861,9 +861,10 @@ Alert.alert('Kontakt blockieren?','Die Person kann dir dann keine neuen Nachrich
 ]);
 }
 async function unblockUser(uid){return execute(async()=>assertResult(await supabase.from('blocks').delete().eq('blocker_id',me).eq('blocked_id',uid)),'Blockierung aufgehoben.');}
-async function changePassword(password){
+async function changePassword(currentPassword,password){
+if(!currentPassword)throw new Error('Bitte bisheriges Passwort eingeben.');
 if(password.length<12)throw new Error('Das Passwort braucht mindestens 12 Zeichen.');
-return executeEvent(async()=>assertResult(await supabase.auth.updateUser({password})),'Passwort geändert.');
+return executeEvent(async()=>assertResult(await supabase.auth.updateUser({password,current_password:currentPassword})),'Passwort geändert.');
 }
 function openInbox(){
   if(tab!=='inbox')setInboxReturnTab(tab==='push'?'more':tab);
@@ -3521,7 +3522,9 @@ const [form,setForm]=useState(blankProfile);
 const [photoCaption,setPhotoCaption]=useState('');
 const [selectedPhoto,setSelectedPhoto]=useState(null);
 const [photoPickerBusy,setPhotoPickerBusy]=useState(false);
+const [currentPassword,setCurrentPassword]=useState('');
 const [newPassword,setNewPassword]=useState('');
+const [confirmPassword,setConfirmPassword]=useState('');
 const [profileSection,setProfileSection]=useState('about');
 const [previewOpen,setPreviewOpen]=useState(false);
 const [customOpen,setCustomOpen]=useState(false);
@@ -3535,7 +3538,7 @@ const dirty=!!profile&&(form.display_name!==String(initialProfile.display_name||
  form.about!==String(initialProfile.about||'')||
  !!form.is_discoverable!==!!initialProfile.is_discoverable||
  JSON.stringify(form.interests||[])!==JSON.stringify(Array.isArray(initialProfile.interests)?initialProfile.interests:[])||
- !!selectedPhoto||!!photoCaption||!!newPassword||!!customInterest.trim());
+ !!selectedPhoto||!!photoCaption||!!currentPassword||!!newPassword||!!confirmPassword||!!customInterest.trim());
 useEffect(()=>{onDirtyChange?.(dirty);},[dirty,onDirtyChange]);
 function switchSection(next){
  if(next===profileSection)return;
@@ -3570,7 +3573,7 @@ function addCustomInterest(){
  setForm(f=>({...f,interests:addFamilyInterest(f.interests,value)}));
  setCustomInterest('');setInterestQuery('');setCustomOpen(false);
 }
-async function updatePassword(){if(newPassword.length<12)return Alert.alert('Passwort','Bitte mindestens 12 Zeichen verwenden.');const ok=await changePassword(newPassword);if(ok)setNewPassword('');}
+async function updatePassword(){if(!currentPassword||newPassword.length<12||newPassword!==confirmPassword)return;try{const ok=await changePassword(currentPassword,newPassword);if(ok){setNewPassword('');setConfirmPassword('');}}finally{setCurrentPassword('');}}
 async function selectDraftPhoto(){
   if(busy||photoPickerBusy)return;
   setPhotoPickerBusy(true);
@@ -3697,8 +3700,10 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 </>:null}
 {profileSection==='security'?<><Card style={{marginTop:13}}><Text style={styles.sectionTitle}>Sicherheit und Einstellungen</Text>
 <Button title="Elternwissen öffnen" mode="outline" onPress={openInfo}/>
-<Text style={[styles.label,{marginTop:18}]}>Passwort ändern</Text><Input label="Neues Passwort (mindestens 12 Zeichen)" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none"/>
-<Button title="Passwort ändern" small mode="outline" disabled={busy||newPassword.length<12} onPress={updatePassword}/>
+<Text style={[styles.label,{marginTop:18}]}>Passwort ändern</Text><Input label="Bisheriges Passwort" value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="current-password"/><Input label="Neues Passwort (mindestens 12 Zeichen)" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none"/>
+<Input label="Neues Passwort bestätigen" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password"/>
+{confirmPassword&&confirmPassword!==newPassword?<Text style={styles.micro}>Die neuen Passwörter stimmen nicht überein.</Text>:null}
+<Button title="Passwort ändern" small mode="outline" disabled={busy||!currentPassword||newPassword.length<12||newPassword!==confirmPassword} onPress={updatePassword}/>
 <BlockedAccountsPanel userId={userId} disabled={busy} onUnblock={onUnblock}/>
 <AdminMfaPanel key={userId} userId={userId}/>
 
