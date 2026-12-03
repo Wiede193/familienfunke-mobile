@@ -29,7 +29,9 @@ assert.ok(actions.includes('await load(true);'),'Actions still refresh where mem
 assert.ok(!actions.includes('return accountRef.current===actionOwner&&!!refreshed'),'Committed writes must never be misreported if refresh fails');
 const photos=slice('async function executePhoto','// Einmalige Begrüßung');
 assert.ok(photos.includes('await executeEvent(fn,success)'),'Photo mutations should only refresh photo scope');
-assert.ok(app.includes("return executeEvent(async()=>assertResult(await supabase.auth.updateUser({password}))"),'Password change must not reload whole app');
+const passwordFlow=slice('async function changePassword(','function openInbox()');
+assert.ok(passwordFlow.includes("return executeEvent(async()=>assertResult(await supabase.auth.updateUser({password,current_password:currentPassword}))"),'Password change must use scoped mutation and current password');
+assert.ok(!passwordFlow.includes('load('),'Password change must not reload whole app');
 const reportFlow=slice('async function sendReport(){','async function sendRequest(uid)');
 assert.ok(reportFlow.includes('const ok=await executeEvent(async()=>'), 'Reports must use scoped write operations');
 assert.ok(reportFlow.includes("supabase.rpc('ff_market_report_listing'"), 'Market reports require authenticated RPC');
