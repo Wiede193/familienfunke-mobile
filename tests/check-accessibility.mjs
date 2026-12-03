@@ -48,7 +48,7 @@ assert.match(app,/singleColumn=screenWidth<375\|\|fontScale>=1\.5/,
   'Marketplace cards should reflow at large font sizes');
 assert.match(app,/width:44,height:44,borderRadius:22/,
   'Kistenmodus photo position controls need larger touch surfaces');
-assert.match(app,/minHeight:44,paddingVertical:9/,
+assert.match(app,/buttonSmall:\{minHeight:48,paddingVertical:9/,
   'Even small shared buttons need a touch target');
 assert.doesNotMatch(app,/multiline&&\{height:95/,
   'Multiline input should grow with enlarged text');
