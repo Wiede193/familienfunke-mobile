@@ -20,84 +20,124 @@ jobs:
           node-version: '22.13.1'
           cache: npm
       - name: Abhängigkeiten installieren
+        id: dependencies
         run: npm ci
       - name: Expo-Paketversionen für den CI-Build abgleichen
+        id: expo_align
         run: npx expo install --fix
       - name: Expo-Paketversionen prüfen
         run: npx expo install --check
       - name: KI-Startseite Navigation und Datenschutz prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:home
       - name: Einheitliches Farbdesign und Lesbarkeit prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:design
       - name: Überarbeitete Startseite, Menüs, Basar und Profile prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:design-refresh
       - name: App-weite Lesbarkeit, klare Bedienung und Formularauswahl prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:ux-sweep
       - name: Barrierefreiheit für Navigation, Formulare und Screenreader prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:accessibility
       - name: Barrierefreie Artikelbeschreibungen und lokale Ortssuche prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:map-photo-a11y
       - name: Interaktive visuelle Kartensuche und Kartenmarker prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:interactive-map
       - name: Deutschlandweite Orts- und Adresssuche prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:geocoding
       - name: Erweiterte Brandenburg-Stellen, Inklusionswissen und Barrierefreiheit prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:knowledge
       - name: Allgemeine Familienthemen und neue Ausflugskategorien prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:family-topics
       - name: Server-Sicherheitsregeln auf Regressionen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:security
       - name: Zweiten Faktor und KI-Schutzgrenzen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:mfa-ai
       - name: KI-Verbrauchserfassung prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:ai-usage
       - name: Freiwillige private Push-Benachrichtigungen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:push
       - name: Benachrichtigungszentrale und Löschrechte prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:inbox
       - name: Familienausflugsplaner prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:outing
       - name: Gespeicherte Basar-Suchaufträge prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:saved-searches
       - name: Preisalarme für gemerkte Artikel prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:price-alerts
       - name: Privaten Familienkalender prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:calendar
       - name: Offizielle Familienveranstaltungen und Quellen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:official-events
       - name: Automatisierten Quellenabgleich sicher prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:official-event-sync
       - name: Familienquiz und Spielideen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:play
       - name: Kistenmodus-UX prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:box-ux
       - name: Indexierte Familienbasar-Suche prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:market-search
       - name: Belastbare Fotoabfragen und Galeriebegrenzungen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:scale
       - name: Geschützte soziale Seitenabfragen und Chatverläufe prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:social
       - name: Seitenweise Veranstaltungen und private Profilfotos prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:event-photo-pages
       - name: Eigene Basaranzeigen, Merkliste und Partnerseiten prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:market-partners
       - name: Supabase-Free-Monitoring und gesperrte Produktionslasttests prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:ops
       - name: Nebenläufige Antworten und zielgerichtete App-Aktualisierung prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:data-flow
       - name: Netzwerkstörungen und doppelte Aktionen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:network
       - name: Dauerhafte Sende-IDs und sichere Kontaktserver prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:chat-idempotency
       - name: Paginierte Blockierungen und große Kontaktlisten prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:blocks
       - name: KI-Freigabe und Fehlerbehandlung prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:market-auto-review
       - name: Automatische Wiederholung und Moderationsausnahmen prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npm run check:market-review-queue
       - name: Sicherungs-Schutzregeln ohne Netzwerk prüfen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: node tests/check-local-backup.mjs
       - name: iOS-Bundle erstellen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npx expo export --platform ios --output-dir dist/ios
       - name: Android-Bundle erstellen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.expo_align.outcome == 'success' }}
         run: npx expo export --platform android --output-dir dist/android
