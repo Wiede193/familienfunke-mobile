@@ -97,7 +97,7 @@ export default function FamilyOutingScreen({draft,onSave,onMap,onCalendar}){
    <Action disabled={busy||looking||!form.origin||!form.prefs.ages.length} onPress={generate}>{busy?'Ziele werden gesucht …':'Passende Ziele finden'}</Action>
   </View>
   {notice?<Text accessibilityLiveRegion="polite" style={s.note}>{notice}</Text>:null}
-  {busy?<ActivityIndicator color={C.accent}/>:null}
+  {busy?<ActivityIndicator color={C.accent} accessibilityLabel="Wird geladen" />:null}
   {form.result?<View style={s.card} onLayout={event=>{
     const key=form.result.ids.join('|')+form.result.mode;
     if(lastScrolledResult.current!==key){lastScrolledResult.current=key;scrollRef.current?.scrollTo({y:Math.max(0,event.nativeEvent.layout.y-12),animated:true});}
@@ -129,10 +129,10 @@ const s=StyleSheet.create({
  text:{fontSize:15,lineHeight:23,color:C.ink},muted:{fontSize:14,lineHeight:21,color:C.muted},
  card:{backgroundColor:C.paper,borderRadius:18,padding:14,borderWidth:1,borderColor:C.line,gap:12},
  input:{minHeight:48,padding:12,borderRadius:13,borderWidth:1,borderColor:C.line,fontSize:16,color:C.ink},
- group:{gap:8},chips:{flexDirection:'row',flexWrap:'wrap',gap:8},chip:{minHeight:44,justifyContent:'center',paddingHorizontal:13,paddingVertical:8,borderRadius:20,backgroundColor:C.mint},active:{backgroundColor:C.accentDark},chipText:{fontSize:14,fontWeight:'700',color:C.ink},
+ group:{gap:8},chips:{flexDirection:'row',flexWrap:'wrap',gap:8},chip:{minHeight:48,justifyContent:'center',paddingHorizontal:13,paddingVertical:8,borderRadius:20,backgroundColor:C.mint},active:{backgroundColor:C.accentDark},chipText:{fontSize:14,fontWeight:'700',color:C.ink},
  button:{minHeight:48,justifyContent:'center',alignItems:'center',padding:12,borderRadius:14,backgroundColor:C.accentDark},
  secondary:{backgroundColor:C.mint},buttonText:{fontSize:15,fontWeight:'800',color:C.white,textAlign:'center'},
  origin:{minHeight:48,justifyContent:'center',padding:12,borderWidth:1,borderColor:C.line,borderRadius:12},selectedOrigin:{fontSize:15,fontWeight:'800',color:C.accentDark},
  note:{backgroundColor:C.sunPale,padding:12,borderRadius:12,color:C.ink,fontSize:14,lineHeight:20},
- destination:{borderWidth:1,borderColor:C.line,borderRadius:16,padding:14,gap:9},link:{minHeight:44,justifyContent:'center'},linkText:{color:C.accentDark,fontSize:14,fontWeight:'800'}
+ destination:{borderWidth:1,borderColor:C.line,borderRadius:16,padding:14,gap:9},link:{minHeight:48,justifyContent:'center'},linkText:{color:C.accentDark,fontSize:14,fontWeight:'800'}
 });
