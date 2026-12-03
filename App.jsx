@@ -238,6 +238,15 @@ function Blank({title,body,icon='heart',actionLabel,onAction}) {return <FamilyEm
 function Login({error,setError,onHelp}) {
 const [email,setEmail]=useState('');
 const [password,setPassword]=useState('');
+const [showPassword,setShowPassword]=useState(false);
+const [keyboardOpen,setKeyboardOpen]=useState(false);
+const scrollRef=useRef(null);
+const passwordFocused=useRef(false);
+useEffect(()=>{
+ const show=Keyboard.addListener('keyboardDidShow',()=>{setKeyboardOpen(true);if(passwordFocused.current)scrollRef.current?.scrollToEnd({animated:true});});
+ const hide=Keyboard.addListener('keyboardDidHide',()=>setKeyboardOpen(false));
+ return ()=>{show.remove();hide.remove();};
+},[]);
 const [busy,setBusy]=useState(false);
 const signInLock=useRef(false);
 async function submit() {
@@ -252,7 +261,7 @@ async function submit() {
  finally{signInLock.current=false;setBusy(false);}
 }
 return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
-<ScrollView contentContainerStyle={styles.loginPage} keyboardShouldPersistTaps="handled">
+<ScrollView ref={scrollRef} style={{flex:1}} contentContainerStyle={[styles.loginPage,keyboardOpen&&{justifyContent:'flex-start',paddingBottom:32}]} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" onContentSizeChange={()=>{if(keyboardOpen&&passwordFocused.current)scrollRef.current?.scrollToEnd({animated:true});}}>
 <View style={styles.loginMark}><Text style={{fontSize:52,color:"#9A4A43"}}>♥</Text></View>
 <Text style={styles.brand}>Familienfunke<Text style={{color:C.coral}}>.</Text></Text>
 <Text style={styles.tagline}>Aus Nachbarschaft wird Freundschaft.</Text>
@@ -261,7 +270,10 @@ return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'pad
 <Text style={styles.h}>Willkommen zurück!</Text>
 <Text style={[styles.sub,{marginBottom:21}]}>Deine Familien-Community. Die Testphase ist derzeit nur mit bereits eingerichtetem Konto zugänglich.</Text>
 <Input label="E-Mail-Adresse" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email"/>
-<Input label="Passwort" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="current-password"/>
+<View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+<Input style={{flex:1}} label="Passwort" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" autoCorrect={false} autoComplete="current-password" onFocus={()=>{passwordFocused.current=true;if(keyboardOpen)scrollRef.current?.scrollToEnd({animated:true});}} onBlur={()=>{passwordFocused.current=false;setShowPassword(false);}}/>
+<Pressable accessibilityRole="button" accessibilityLabel={showPassword?'Passwort verbergen':'Passwort anzeigen'} onPress={()=>setShowPassword(v=>!v)} style={{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center'}}><FamilyIcon name={showPassword?'eye-off':'eye'} size={24}/></Pressable>
+</View>
 {error?<Info warning>{error}</Info>:null}
 <Button title={busy?'Anmeldung läuft …':'Anmelden'} disabled={busy} onPress={submit}/>
 <View style={{marginTop:12}}><Button title="Anmeldung, Einladung & Hilfe" mode="ghost" onPress={onHelp}/></View>
