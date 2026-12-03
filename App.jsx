@@ -3258,7 +3258,7 @@ if(!contact)return <Blank title="Gespräch nicht verfügbar" body="Kontakt ist n
 const other=contact.sender_id===me?contact.recipient_id:contact.sender_id;
 const sorted=[...messages].reverse();
 return <View style={{flex:1}}>
-<Row style={styles.chatHeader}><Avatar name={nameOf(other)} size={38}/><View style={{flex:1}}><Text style={styles.cardTitle}>{nameOf(other)}</Text><Text style={styles.micro}>Privates Gespräch</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Gesprächsoptionen" accessibilityState={{expanded:showChatOptions}} onPress={()=>setShowChatOptions(v=>!v)} style={{minHeight:44,minWidth:44,padding:8,justifyContent:'center',alignItems:'center'}}><FamilyIcon name="menu" size={23}/></Pressable></Row>
+<Row style={styles.chatHeader}><Avatar name={nameOf(other)} size={38}/><View style={{flex:1}}><Text style={styles.cardTitle}>{nameOf(other)}</Text><Text style={styles.micro}>Privates Gespräch</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Gesprächsoptionen" accessibilityState={{expanded:showChatOptions}} onPress={()=>setShowChatOptions(v=>!v)} style={{minHeight:48,minWidth:48,padding:8,justifyContent:'center',alignItems:'center'}}><FamilyIcon name="menu" size={23}/></Pressable></Row>
 {showChatOptions?<View style={{padding:12,backgroundColor:C.paper,borderBottomWidth:1,borderBottomColor:C.line}}><Button title="Kontakt blockieren" mode="outline" disabled={sending||disabled||blocked(other)} onPress={()=>{setShowChatOptions(false);onBlock(other);}}/><Button title="Optionen schließen" mode="ghost" small onPress={()=>setShowChatOptions(false)}/></View>:null}
 <ScrollView ref={chatScrollRef} style={{flex:1}} contentContainerStyle={{padding:16}} keyboardShouldPersistTaps="handled"
 onContentSizeChange={()=>{if(scrollToLatestRef.current){chatScrollRef.current?.scrollToEnd({animated:false});scrollToLatestRef.current=false;}}}>
@@ -3277,7 +3277,7 @@ sorted.map(m=><View key={m.id} style={[styles.bubble,m.sender_id===me?styles.min
   <Pressable accessibilityRole="button" accessibilityLabel="Nachrichtenvorlagen anzeigen"
     accessibilityState={{expanded:showMessageTemplates}}
     disabled={sending} onPress={()=>setShowMessageTemplates(v=>!v)}
-    style={{minHeight:44,paddingHorizontal:16,paddingVertical:10}}>
+    style={{minHeight:48,paddingHorizontal:16,paddingVertical:10}}>
     <Text style={{fontSize:14,color:C.accentDark,fontWeight:'800'}}>{showMessageTemplates?'Vorlagen ausblenden −':'✦ Nachrichtenvorlage nutzen +'}</Text>
   </Pressable>
   {showMessageTemplates&&!sending?<DraftTemplatePicker title="Nachricht als Entwurf vorbereiten"
@@ -3525,7 +3525,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
  request?<Info>Deine Teilnahme: {request.status==='approved'?'bestätigt':request.status==='requested'?'angefragt':request.status==='declined'?'abgelehnt':'zurückgezogen'}</Info>:
  <Button title="Teilnahme anfragen" disabled={busy||!active} small style={{marginTop:12}} onPress={()=>requestAndRefresh(e.id)}/>}
  {self?<EventPendingPanel eventId={e.id} me={me} busy={busy} profiles={profiles} replyEvent={replyEvent}/>:null}
- {!self?<Pressable accessibilityRole="button" accessibilityLabel="Veranstaltung melden" onPress={()=>reportEvent(e.id)} style={{marginTop:12,minHeight:44,justifyContent:'center'}}><Text style={styles.micro}>⚑ Veranstaltung melden</Text></Pressable>:null}
+ {!self?<Pressable accessibilityRole="button" accessibilityLabel="Veranstaltung melden" onPress={()=>reportEvent(e.id)} style={{marginTop:12,minHeight:48,justifyContent:'center'}}><Text style={styles.micro}>⚑ Veranstaltung melden</Text></Pressable>:null}
  </Card>;
 })}
 {!focusId&&hasMore?<Button title={loadingMore?'Weitere Veranstaltungen werden geladen …':'Weitere Veranstaltungen laden'} mode="outline" disabled={loadingMore} onPress={loadMoreEvents}/>:null}
@@ -3784,7 +3784,7 @@ marketDropdownOption:{minHeight:48,paddingHorizontal:15,paddingVertical:11,borde
 marketSearchBox:{minHeight:53,backgroundColor:C.white,borderRadius:17,borderWidth:1,borderColor:'#D0DFDE',paddingHorizontal:15,flexDirection:'row',alignItems:'center',marginBottom:14},
 marketSearchInput:{fontSize:16,color:C.ink,flex:1,minWidth:0,minHeight:50,paddingHorizontal:8},
 marketFilters:{flexDirection:'row',alignItems:'flex-start',gap:10,marginBottom:14},
-marketFilterToggle:{minHeight:47,borderRadius:14,borderWidth:1,borderColor:'#D0DFDE',backgroundColor:C.white,paddingHorizontal:10,justifyContent:'center',alignItems:'center'},
+marketFilterToggle:{minHeight:48,borderRadius:14,borderWidth:1,borderColor:'#D0DFDE',backgroundColor:C.white,paddingHorizontal:10,justifyContent:'center',alignItems:'center'},
 marketFilterLabel:{fontSize:14,fontWeight:'800',color:C.accentDark},
 marketSortOptions:{backgroundColor:C.white,borderColor:C.line,borderWidth:1,borderRadius:14,marginTop:5},
 marketGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:13},
@@ -3815,11 +3815,11 @@ smallBrand:{fontSize:19,fontWeight:'900',color:C.ink,letterSpacing:-.7},tagline:
 loginPage:{flexGrow:1,alignItems:'center',justifyContent:'center',padding:20,backgroundColor:C.bg},
 loginMark:{width:95,height:95,borderRadius:31,backgroundColor:C.sun,alignItems:'center',justifyContent:'center',marginBottom:22,transform:[{rotate:'-7deg'}]},
 topBar:{minHeight:64,borderBottomWidth:1,borderBottomColor:C.line,backgroundColor:C.white,paddingHorizontal:12,flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:6,paddingVertical:8},
-headerMenuButton:{minWidth:44,minHeight:44,paddingHorizontal:8,flexDirection:'row',gap:3,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:C.mint},
+headerMenuButton:{minWidth:48,minHeight:48,paddingHorizontal:8,flexDirection:'row',gap:3,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:C.mint},
 headerMenuLabel:{fontSize:12.5,fontWeight:'800',color:C.accentDark},
 headerBackButton:{minHeight:48,minWidth:83,paddingHorizontal:9,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,borderRadius:13,borderWidth:1.5,borderColor:C.accentDark,backgroundColor:C.sunPale},
 headerBackArrow:{fontSize:33,lineHeight:35,color:C.accentDark,fontWeight:'800'},headerBackLabel:{fontSize:15,color:C.accentDark,fontWeight:'800'},
-inboxBell:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:14,backgroundColor:C.sunPale},
+inboxBell:{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:14,backgroundColor:C.sunPale},
 inboxBadge:{position:'absolute',top:0,right:0,backgroundColor:C.accentDark,minWidth:20,borderRadius:12,paddingHorizontal:4,paddingVertical:2},
 inboxBadgeText:{fontSize:12,fontWeight:'900',color:C.white,textAlign:'center'},
 headerIdentity:{flex:1,minWidth:125,flexDirection:'row',alignItems:'center',gap:6},
