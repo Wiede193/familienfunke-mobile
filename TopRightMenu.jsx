@@ -43,10 +43,10 @@ export const MORE_ITEMS=MENU_GROUPS.flatMap(g=>g.items).filter(([id])=>!['info',
 export function MenuIcon(){return <FamilyIcon name="menu" size={25} color={C.ink}/>;}
 // Die vier Hauptziele entsprechen exakt der unteren Navigation.
 const QUICK_ITEMS=[
-  ['discover','Familien finden','users'],
-  ['map','Ausflüge entdecken','map'],
-  ['market','Basar entdecken','bag'],
-  ['guide','Rat & Hilfe','book']
+  ['discover','Familien','users'],
+  ['map','Karte','map'],
+  ['market','Basar','bag'],
+  ['guide','Wissen','book']
 ];
 const SEARCH_ICONS={sell:'bag',myListings:'bag',favorites:'heart',home:'home',guide:'book',market:'bag',map:'map',discover:'users'};
 function MenuResult({entry,onSelect,activeTab,unread}){
@@ -64,7 +64,7 @@ function MenuResult({entry,onSelect,activeTab,unread}){
    <FamilyIcon name="chevron-right" size={19}/>
  </Pressable>;
 }
-export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}){
+export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread,onLogout}){
  const {width:screenWidth,fontScale}=useWindowDimensions();
  const oneColumn=screenWidth<360||fontScale>=1.5;
  const [expanded,setExpanded]=useState(null);
@@ -78,8 +78,7 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
    <View accessibilityViewIsModal style={s.panel}>
     <View style={s.header}>
      <View style={{flex:1}}>
-       <Text accessibilityRole="header" style={s.title}>Dein Familienfunke</Text>
-       <Text style={s.headerSub}>Vier Hauptbereiche. Alles Weitere über die Suche.</Text>
+       <Text accessibilityRole="header" style={s.title}>Menü</Text>
      </View>
      <Pressable accessibilityRole="button" accessibilityLabel="Menü schließen"
        onPress={onClose} style={s.close}><FamilyIcon name="close" size={21}/></Pressable>
@@ -112,7 +111,7 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
             style={s.helpAction}><Text style={s.helpActionText}>Hilfe & FAQ öffnen</Text></Pressable>
         </View>}
       </View>:<>
-      <Text style={s.group}>Direkt zu deinem Ziel</Text>
+      <Text style={s.group}>Hauptbereiche</Text>
       <View style={s.quickGrid}>
         {QUICK_ITEMS.map(([id,title,icon])=><Pressable key={id} accessibilityRole="button"
           accessibilityLabel={title+(id==='inbox'&&unread>0?', '+unread+' ungelesen':'')}
@@ -124,7 +123,7 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
           {id==='inbox'&&unread>0?<Text style={s.unread}>{unread} neu</Text>:null}
         </Pressable>)}
       </View>
-      <Text style={[s.group,{marginTop:22}]}>Weitere Funktionen – nur bei Bedarf</Text>
+      <View style={{height:12}}/>
       {MENU_GROUPS.map(group=>{
         const open=expanded===group.title;
         return <View key={group.title} style={s.groupCard}>
@@ -133,7 +132,7 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
             accessibilityState={{expanded:open}} onPress={()=>setExpanded(open?null:group.title)}
             style={s.groupRow}>
             <Text style={s.groupTitle}>{group.title}</Text>
-            <Text style={s.groupCount}>{group.items.length} Bereiche</Text>
+            
             <FamilyIcon name={open?'chevron-up':'chevron-down'} size={19}/>
           </Pressable>
           {open?group.items.map(([id,glyph,title,subtitle])=>{
@@ -145,7 +144,6 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
               <View style={s.glyphWrap}><FamilyIcon name={FAMILY_ROUTE_ICONS[id]||'compass'} size={20}/></View>
               <View style={{flex:1,minWidth:0}}>
                 <Text style={s.name}>{title}</Text>
-                <Text style={s.subtitle}>{subtitle}</Text>
                 {id==='inbox'&&unread>0?<Text style={s.unread}>{unread} ungelesen</Text>:null}
               </View>
               <FamilyIcon name="chevron-right" size={19}/>
@@ -155,6 +153,7 @@ export default function TopRightMenu({visible,onClose,onSelect,activeTab,unread}
       })}
       </>}
     </ScrollView>
+    <Pressable accessibilityRole="button" accessibilityLabel="Abmelden" onPress={onLogout} style={s.logout}><Text style={s.logoutText}>Abmelden</Text></Pressable>
    </View>
   </SafeAreaView></SafeAreaProvider>
  </Modal>;
@@ -163,7 +162,7 @@ const s=StyleSheet.create({
  shade:{flex:1,backgroundColor:'#253D4373',alignItems:'flex-end',paddingHorizontal:10,paddingBottom:10},
  panel:{width:'100%',maxWidth:380,maxHeight:'96%',flexShrink:1,backgroundColor:C.paper,
    borderRadius:R.hero,marginTop:8,overflow:'hidden',borderWidth:1,borderColor:C.line},
- header:{flexDirection:'row',alignItems:'center',gap:12,padding:20,
+ header:{flexDirection:'row',alignItems:'center',gap:12,padding:14,
    borderBottomWidth:1,borderBottomColor:C.line},
  title:{fontSize:T.title,fontWeight:'800',color:C.ink},
  headerSub:{fontSize:T.small,color:C.muted,marginTop:4},
@@ -188,7 +187,7 @@ const s=StyleSheet.create({
  scroll:{flexShrink:1},content:{padding:16,paddingBottom:28},
  group:{fontSize:T.small,fontWeight:'800',color:C.accentDark,marginBottom:10,paddingHorizontal:3},
  quickGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:10},
- quick:{...UI.card,width:'48%',minHeight:85,backgroundColor:C.bg,padding:13,gap:8,justifyContent:'space-between'},
+ quick:{...UI.card,width:'48%',minHeight:72,backgroundColor:C.bg,padding:13,gap:8,justifyContent:'space-between'},
  quickWide:{width:'100%',minHeight:66},
  quickActive:{backgroundColor:C.sunPale,borderColor:C.sun},
  quickIcon:{width:36,height:36,borderRadius:12,backgroundColor:C.paper,
@@ -200,7 +199,7 @@ const s=StyleSheet.create({
    backgroundColor:C.bg},
  groupTitle:{fontSize:T.body,fontWeight:'800',color:C.ink,flex:1},
  groupCount:{color:C.muted,fontSize:13},
- item:{flexDirection:'row',gap:10,alignItems:'center',minHeight:63,padding:12,
+ item:{flexDirection:'row',gap:10,alignItems:'center',minHeight:52,padding:12,
    borderTopWidth:1,borderTopColor:C.line},
  selected:{backgroundColor:C.sunPale},
  glyphWrap:{width:36,height:36,alignItems:'center',justifyContent:'center',
@@ -208,5 +207,7 @@ const s=StyleSheet.create({
  name:{fontSize:15,fontWeight:'700',color:C.ink},
  subtitle:{fontSize:T.meta,lineHeight:17,color:C.muted,marginTop:3},
  unread:{color:C.accentDark,fontWeight:'800',fontSize:13},
+ logout:{minHeight:52,alignItems:'center',justifyContent:'center',borderTopWidth:1,borderTopColor:C.line},
+ logoutText:{fontSize:16,fontWeight:'800',color:C.ink},
  pressed:{opacity:0.72}
 });
