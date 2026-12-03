@@ -61,6 +61,8 @@ function Symbol({name,color}){
       {R({x:5,y:13,w:14,h:9,style:{borderTopLeftRadius:9,borderTopRightRadius:9,borderBottomWidth:0}})}
       {L({x1:1.5,y1:20,x2:1.5,y2:17})}{L({x1:22.5,y1:20,x2:22.5,y2:17})}
     </>;
+    case 'eye':
+    case 'eye-off':return <>{L({x1:2,y1:12,x2:7,y2:7})}{L({x1:7,y1:7,x2:17,y2:7})}{L({x1:17,y1:7,x2:22,y2:12})}{L({x1:22,y1:12,x2:17,y2:17})}{L({x1:17,y1:17,x2:7,y2:17})}{L({x1:7,y1:17,x2:2,y2:12})}{R({x:9,y:9,w:6,h:6})}{name==='eye-off'?L({x1:3,y1:3,x2:21,y2:21}):null}</>;
     case 'search':return <>{R({x:3,y:2,w:15,h:15})}{L({x1:16,y1:16,x2:22,y2:22})}</>;
     case 'sun':return <>
       {R({x:7.5,y:7.5,w:9,h:9})}
