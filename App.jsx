@@ -1250,7 +1250,7 @@ style={({pressed})=>[styles.tab,(selectedMainTab===id)&&styles.tabActive,
   <SoftTabIcon name={glyph} selected={selectedMainTab===id}/>
 </View><Text style={[styles.tabLabel,(selectedMainTab===id)&&{color:C.accentDark,fontWeight:'800'}]}>{title}</Text></Pressable>)}
 </View>:null}
-<TopRightMenu visible={menuOpen&&!showWelcome&&!reportTarget} onClose={()=>setMenuOpen(false)} onSelect={id=>id==='profile'&&tab==='profile'&&!showInfo?(setMenuOpen(false)):id==='market'&&tab==='market'&&marketSubpage&&!detailFamily&&!selectedContact&&!showInfo?selectMenuItem(id):guardProfileExit(()=>selectMenuItem(id))} activeTab={showInfo?'info':tab} unread={inbox.unread}/>
+<TopRightMenu visible={menuOpen&&!showWelcome&&!reportTarget} onClose={()=>setMenuOpen(false)} onSelect={id=>id==='profile'&&tab==='profile'&&!showInfo?(setMenuOpen(false)):id==='market'&&tab==='market'&&marketSubpage&&!detailFamily&&!selectedContact&&!showInfo?selectMenuItem(id):guardProfileExit(()=>selectMenuItem(id))} activeTab={showInfo?'info':tab} unread={inbox.unread} onLogout={()=>guardProfileExit(()=>{setMenuOpen(false);signOutWithPush(me).catch(()=>Alert.alert('Abmeldung nicht bestätigt','Bitte prüfe die Verbindung und versuche es erneut.'));})}/>
 {reportTarget?<Modal visible={!!reportTarget} transparent animationType="fade" onRequestClose={()=>setReportTarget(null)}>
 <KeyboardAvoidingView accessibilityViewIsModal style={styles.modalShade}
   behavior={Platform.OS==='ios'?'padding':undefined}>
