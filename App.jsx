@@ -3711,7 +3711,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 <Text style={[styles.label,{marginTop:18}]}>Passwort ändern</Text><Input label="Neues Passwort (mindestens 12 Zeichen)" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none"/>
 <Button title="Passwort ändern" small mode="outline" disabled={busy||newPassword.length<12} onPress={updatePassword}/>
 <BlockedAccountsPanel userId={userId} disabled={busy} onUnblock={onUnblock}/>
-<View style={{height:16}}/><Button title="Abmelden" mode="ghost" onPress={signOut}/>
+
 </Card>
 </>:null}
 </ScrollView>;
