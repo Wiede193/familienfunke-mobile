@@ -97,6 +97,9 @@ const givenDate = (str,time) => { const date = new Date(`${str}T${time}:00`); re
 const humanError = (e) => {
 const msg = errorMessage(e);
 if (/invalid login credentials/i.test(msg)) return 'E-Mail oder Passwort stimmen nicht. Bitte prüfe deine Zugangsdaten.';
+if (/current password required/i.test(msg)) return 'Bitte gib dein bisheriges Passwort ein.';
+if (/current password.*(incorrect|invalid|wrong)|invalid.*current password|incorrect.*password/i.test(msg)) return 'Das bisherige Passwort stimmt nicht.';
+if (/same password|different from the old password/i.test(msg)) return 'Das neue Passwort muss sich vom bisherigen unterscheiden.';
 if (/email not confirmed/i.test(msg)) return 'Deine E-Mail-Adresse ist noch nicht bestätigt.';
 if (/row-level security|permission denied|policy/i.test(msg)) return 'Diese Aktion ist noch nicht freigegeben oder durch die Sicherheitsregeln gesperrt.';
 if (/FF_CONTACT_ALREADY_CLOSED/.test(msg)) return 'Diese Kontaktanfrage wurde bereits abgeschlossen. Eine neue Anfrage ist derzeit nicht möglich.';
@@ -2448,26 +2451,26 @@ const [sellChoicesOpen,setSellChoicesOpen]=useState(false);
         <Text style={[styles.micro,{marginTop:8}]}>{facts.size?'Gemeinsame Größe: '+facts.size:'Einzelgrößen stehen beim jeweiligen Teil.'}</Text>
         <Button title="Paketinhalt ändern" small mode="ghost" disabled={busy||scanBusy||choosing} onPress={saveBoxEditor}/>
       </View>:quick?<View style={{marginBottom:12}}>
-        <Text style={styles.sectionTitle}>Artikel-Steckbrief</Text>
-        <Text style={[styles.micro,{marginBottom:12}]}>Unbekanntes darf leer bleiben. Falsche Vorschläge korrigieren oder löschen.</Text>
-        {scanned&&!expandFacts?<View style={{borderWidth:1,borderColor:C.line,borderRadius:12,padding:11,marginBottom:12}}>
+        <Text style={styles.sectionTitle}>Artikelmerkmale</Text>
+        <Text style={[styles.micro,{marginBottom:12}]}>Nur bekannte Angaben eintragen. Vorschläge bitte prüfen.</Text>
+        {!expandFacts?<View style={{borderWidth:1,borderColor:C.line,borderRadius:12,padding:11,marginBottom:12}}>
           {FACT_KEYS.filter(([k])=>!!facts[k]).map(([k,label])=><Row key={k} style={{justifyContent:'space-between',gap:8,paddingVertical:4}}>
             <Text style={[styles.micro,{flex:1}]}>{label}</Text><Text style={[styles.body,{flex:1,textAlign:'right'}]}>{facts[k]}</Text>
           </Row>)}
           {!FACT_KEYS.some(([k])=>!!facts[k])?<Text style={styles.micro}>Keine weiteren Merkmale eindeutig erkannt.</Text>:null}
-          <Button title="Merkmale ändern / ergänzen" small mode="outline" onPress={()=>setExpandFacts(true)}/>
+          <Button title="Merkmale bearbeiten" small mode="outline" onPress={()=>setExpandFacts(true)}/>
         </View>:null}
-        {(!scanned||expandFacts)?<>
+        {expandFacts?<>
           <Input label="Marke (optional)" value={facts.brand} onChangeText={v=>changeFact('brand',v)} maxLength={60} placeholder="Nur falls bekannt"/>
           {['Kleidung','Babyausstattung'].includes(category)||facts.size?<Input label="Größe (optional)" value={facts.size} onChangeText={v=>changeFact('size',v)} maxLength={40} placeholder="z. B. 104 oder 28"/>:null}
           <Input label="Farbe (optional)" value={facts.color} onChangeText={v=>changeFact('color',v)} maxLength={40} placeholder="z. B. dunkelblau"/>
           <Input label={({Bücher:'Autor / Reihe (optional)',Spielzeug:'Set / Modell (optional)',Möbel:'Maße / Modell (optional)',Babyausstattung:'Modell / Ausführung (optional)'})[category]||'Weitere Angabe (optional)'} value={facts.detail} onChangeText={v=>changeFact('detail',v)} maxLength={100} placeholder="Kurzes, wichtiges Merkmal"/>
-          {scanned?<Button title="Merkmale einklappen" mode="ghost" small onPress={()=>setExpandFacts(false)}/>:null}
+          <Button title="Merkmale einklappen" mode="ghost" small onPress={()=>setExpandFacts(false)}/>
         </>:['Kleidung','Babyausstattung'].includes(category)&&askSize?<Input label="Welche Größe hat der Artikel? (optional)" value={facts.size} onChangeText={v=>changeFact('size',v)} maxLength={40} placeholder="Größe vom Etikett"/>:null}
       </View>:null}
       <Text accessibilityRole="header" style={styles.sectionTitle}>3 · Preis & Zustand</Text>
       {packageForm?<Text style={[styles.micro,{marginBottom:4}]}>Angebot: {trade==='sell'?'Verkaufen':trade==='gift'?'Verschenken':'Tauschen'}</Text>:null}
-      {packageForm?<Button title={boxFormExtras?'Optionen wieder ausblenden':'Weitere Optionen (freiwillig)'} mode="ghost" small onPress={()=>setBoxFormExtras(v=>!v)}/>:null}
+      {packageForm?<Button title={boxFormExtras?'Optionen einklappen':'Weitere Optionen'} mode="ghost" small onPress={()=>setBoxFormExtras(v=>!v)}/>:null}
       {(!packageForm||boxFormExtras)?<><Text style={styles.label}>Ich möchte</Text>
       <View style={[styles.chipsRow,{marginTop:0,marginBottom:16}]}>
         <Chip text="Verkaufen" selected={trade==='sell'} onPress={()=>{setTrade('sell');setConfirmed(false);}}/>
@@ -3854,9 +3857,9 @@ input:{...UI.field,
 button:{minHeight:52,paddingHorizontal:18,paddingVertical:12,borderRadius:R.button,justifyContent:'center',alignItems:'center',flexDirection:'row'},
 buttonPress:{transform:[{scale:.985}],opacity:.89},
 button_primary:{backgroundColor:UI.primary.backgroundColor},button_outline:{backgroundColor:UI.secondary.backgroundColor,borderColor:UI.secondary.borderColor,borderWidth:UI.secondary.borderWidth},
-button_ghost:{backgroundColor:C.pale},buttonSmall:{minHeight:44,paddingVertical:9,paddingHorizontal:13},
+button_ghost:{backgroundColor:C.pale},buttonSmall:{minHeight:48,paddingVertical:9,paddingHorizontal:13},
 buttonText:{color:C.white,fontSize:15,fontWeight:'800',textAlign:'center',flexShrink:1},buttonTextDark:{color:C.accentDark},
-chip:{minHeight:46,justifyContent:'center',borderRadius:50,borderWidth:1,borderColor:'#CBE8E2',backgroundColor:C.pale,paddingHorizontal:14,paddingVertical:8},
+chip:{minHeight:48,justifyContent:'center',borderRadius:50,borderWidth:1,borderColor:'#CBE8E2',backgroundColor:C.pale,paddingHorizontal:14,paddingVertical:8},
 chipSelected:{backgroundColor:C.accentDark,borderColor:C.accentDark},chipText:{color:C.accentDark,fontSize:14,fontWeight:'800'},
 chipsRow:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12},
 info:{backgroundColor:C.pale,borderRadius:18,paddingHorizontal:14,paddingVertical:14,
