@@ -3,6 +3,11 @@ name: Installierbare Test-App bauen
 on:
   workflow_dispatch:
     inputs:
+      existing_build_id:
+        description: 'Optional: vorhandene Android-Staging-Build-ID herunterladen (kein Neubau)'
+        required: false
+        type: string
+        default: ''
       platform:
         description: 'Zielgerät auswählen'
         required: true
@@ -40,4 +45,29 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci
       - name: Installierbares Preview bei EAS bauen
-        run: eas build --platform ${{ inputs.platform }} --profile mfa-staging --non-interactive
+        if: inputs.existing_build_id == ''
+        run: eas build --platform ${{ inputs.platform }} --profile mfa-staging --non-interactive --json > eas-build.json
+      - name: Android-APK herunterladen
+        if: inputs.platform == 'android'
+        env:
+          EXISTING_BUILD_ID: ${{ inputs.existing_build_id }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EXISTING_BUILD_ID" ]; then
+            [[ "$EXISTING_BUILD_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
+            eas build:view "$EXISTING_BUILD_ID" --json > eas-build.json
+          fi
+          url=$(jq -er '(if type == "array" then .[0] else . end) | select(.status == "FINISHED" and .platform == "ANDROID" and .buildProfile == "mfa-staging") | .artifacts.buildUrl // .artifacts.applicationArchiveUrl' eas-build.json)
+          [[ "$url" == https://* ]]
+          mkdir -p apk
+          curl --fail --location --retry 3 --proto '=https' "$url" -o apk/Familienfunke-Staging.apk
+          unzip -tq apk/Familienfunke-Staging.apk
+          unzip -Z1 apk/Familienfunke-Staging.apk | grep -Fx AndroidManifest.xml
+      - name: APK als GitHub-Artefakt bereitstellen
+        if: inputs.platform == 'android'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Familienfunke-Staging-APK
+          path: apk/Familienfunke-Staging.apk
+          if-no-files-found: error
+          retention-days: 7
