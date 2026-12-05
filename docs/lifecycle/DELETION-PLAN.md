@@ -47,3 +47,6 @@ Die neue private ff_privacy_delivery enthält zusätzliche CASCADE-FK zu Empfän
 
 ## Begrenztes Löschlabor
 [PRIVACY-SCOPE-AND-ERASURE-LAB.md](PRIVACY-SCOPE-AND-ERASURE-LAB.md): Privater SECURITY-INVOKER-Entwurf mit leeren Zulassungsdaten für synthetische Konten; nur eigene Suchaufträge und rein private Kalenderzeilen vorgesehen. Ausführungstest blockiert, keine Abnahme, kein Löschvollzug. Zwei neue CASCADE-FK (Allowlist zu Antrag/Auth) im künftigen Inventar berücksichtigen. Keine öffentlich nutzbare Funktion.
+
+## Bildinventur und Aufbewahrung
+[MEDIA-RETENTION-PLAN.md](MEDIA-RETENTION-PLAN.md) dokumentiert den neuen lesenden Staging-Piloten, aktuelle 77/71-FK-Differenz, Metadatenbestandsaufnahme und noch unbestätigte Aufbewahrungsvorschläge. Keine physische Dateilöschung, keine Änderung der Storage-Policies oder Löschfreigabe. Der blockierte Löschtest bleibt offen.

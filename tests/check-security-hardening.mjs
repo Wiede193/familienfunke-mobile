@@ -67,3 +67,9 @@ import {privacyDeliveryEnabled,readOwnPrivacyDelivery} from '../PrivacyDeliveryC
  assert.doesNotMatch(sql,/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.ff_privacy_erase_fixture/i);
  assert.doesNotMatch(sql,/GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+private\.ff_privacy_erase_fixture/i);
 }
+
+{
+ const media=read('database/ff_privacy_media_inventory_20261205.sql');
+ for(const guard of ["STABLE SECURITY DEFINER","SET search_path TO ''","s.role='owner'","s.aal='aal2'","r.id=p_request_id","r.status='reviewing'","uid=target","missing_current_metadata","foreign_reference_conflict","object_owner_mismatch","'physical_files_verified',false","'execution_permitted',false","FROM PUBLIC,anon,authenticated,service_role"])assert.ok(media.includes(guard),guard);
+ assert.doesNotMatch(media.replace(/^\s*--.*$/gm,''),/\b(DELETE\s+FROM|UPDATE\s+(public|private|auth|storage)\.|INSERT\s+INTO|TRUNCATE|DROP\s+TABLE)\b/i);
+}

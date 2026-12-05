@@ -94,7 +94,9 @@
       "design": [
         "SignedPhotoUrls.js",
         "App.jsx",
-        "database/ff_events_photos_cursor_20261122.sql"
+        "database/ff_events_photos_cursor_20261122.sql",
+        "database/ff_privacy_media_inventory_20261205.sql",
+        "docs/lifecycle/MEDIA-RETENTION-PLAN.md"
       ],
       "automated": [
         "tests/check-signed-urls.mjs",
@@ -675,7 +677,9 @@
         "PrivacyDeliveryPilot.jsx",
         "docs/lifecycle/PRIVACY-DELIVERY-PILOT.md",
         "database/ff_privacy_scope_and_fixture_erasure_20261205.sql",
-        "docs/lifecycle/PRIVACY-SCOPE-AND-ERASURE-LAB.md"
+        "docs/lifecycle/PRIVACY-SCOPE-AND-ERASURE-LAB.md",
+        "database/ff_privacy_media_inventory_20261205.sql",
+        "docs/lifecycle/MEDIA-RETENTION-PLAN.md"
       ],
       "automated": [
         "tests/check-private-push.mjs"
