@@ -41,6 +41,7 @@ export function validateBaseline(){
  for(const r of risks){
   assert.match(r.id,/^R\d{2}$/);assert.ok([r.likelihood,r.impact].every(n=>Number.isInteger(n)&&n>=1&&n<=5));assert.equal(r.score,r.likelihood*r.impact);
   assert.ok(nonempty(r.owner)&&nonempty(r.treatment)&&['open','mitigated','accepted','closed'].includes(r.status));refs(r.requirements,ids,r.id);refs(r.acceptance,manual,r.id);assert.ok(r.requirements.length&&r.acceptance.length);
+  if(r.status==='closed')assert.ok(nonempty(r.closedBy)&&date(r.closedOn)&&evidence(r.closureEvidence),r.id+' closed without review evidence');
  }
  // Trace actual Native-CI command references, not mere presence in package.json.
  const wf=read('.github/workflows/native-checks.yml'),scripts=readJson('package.json').scripts,ci=new Set();
@@ -63,11 +64,13 @@ export function validateRelease(record,mobile,admin){
  assert.equal(record.adminCommit,admin,'Admin candidate does not match approval');
  assert.ok(nonempty(record.approvedBy)&&date(record.approvedOn),'Operator approval missing');
  assert.ok(evidence(record.nativeCi)&&evidence(record.adminCi),'CI references missing');
+ assert.ok(nonempty(record.backendBaseline)&&evidence(record.backendEvidence)&&evidence(record.configurationEvidence)&&evidence(record.artifactEvidence),'Backend, configuration or build artifact evidence missing');
  assert.equal(record.openCriticalRisks.length,0,'Critical risks remain open');
  for(const c of record.checks){
   assert.equal(c.status,'pass',c.id+' not passed');
   assert.equal(c.mobileCommit,mobile,c.id+' wrong mobile baseline');
   assert.equal(c.adminCommit,admin,c.id+' wrong admin baseline');
+  assert.equal(c.backendBaseline,record.backendBaseline,c.id+' wrong backend baseline');
   assert.ok(evidence(c.evidence)&&nonempty(c.reviewedBy)&&date(c.reviewedOn),c.id+' incomplete evidence');
  }
 }

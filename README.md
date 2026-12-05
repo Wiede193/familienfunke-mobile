@@ -4,29 +4,14 @@
 
 **Neu:** Für den Weg von der Codebasis zur installierbaren Test-App siehe [BUILD-UND-INSTALLATION.md](./BUILD-UND-INSTALLATION.md). Dort stehen die Android-APK, iPhone-Signierung und GitHub-Actions-Builds beschrieben.
 
-**Version:** 1.0.0-beta.1 (2026-11-15)  
-**Technik:** Expo SDK 58 / React Native 0.88 / Supabase  
-**Datenbank:** Nutzt die bereits angelegte Struktur **Familienfunke 0.2**. Das ist ein eigenständiges natives App-Projekt, kein WebView.
+**Version:** siehe app.json und package.json; technische Prozess- und Freigabebasis siehe oben.
+**Technik:** Expo SDK 58 / React Native 0.88 / Supabase. Native App; der Adminbereich liegt in einem separaten Repository.
 
-## Was implementiert ist
+## Aktueller Funktionsumfang und Freigabestand
 
-- Login mit deinen schon vorhandenen Supabase-Testkonten; keine öffentliche Selbstregistrierung.
-- Familienprofil bearbeiten, freiwillige Angaben und Interessen, grobe Region und Sichtbarkeit.
-- Familien entdecken nach Interessen und Regionen, manuelle Kontaktanfragen.
-- Kontaktanfragen annehmen, ablehnen, zurückziehen.
-- Privater Textchat zwischen bestätigten Familienkontakten.
-- Blockieren / Entsperren; Inhalte und Nachrichten melden.
-- Events erstellen, nach manueller Freigabe sichtbar; Teilnahme beantragen und Anfragen verwalten.
-- Profilfotos aus der iPhone-Fotomediathek, erneute JPEG-Kodierung, privater Storage, Freigabe-Status und Löschen.
-- Elternwissen: Links zu amtlichen Quellen.
-- Passwort ändern, ordentlich abmelden.
-- Native Oberfläche mit eigenem App-Symbol, Splashscreen und iOS-/Android-Konfiguration.
+Einladungsbasierter Zugang, Familienprofile und Kontakte, privater Chat und Blockierungen, Familienbasar mit Suchfiltern und Merkliste, Veranstaltungen, Karte, amtliche Familieninformationen und Inklusionswissen, Kalender, Ausflugsplaner, Spiele, Familien-TV, Benachrichtigungen, Hilfe und Datenschutzanträge sind Bestandteil der Beta-Codebasis. Die aktuelle Anforderungs- und Testzuordnung steht in [REQUIREMENTS.json](docs/lifecycle/REQUIREMENTS.json). Keine öffentliche Selbstregistrierung und keine öffentliche Freigabe ohne Abnahme. Kostenpflichtige automatische Basar-KI bleibt ausgeschaltet; Direktveröffentlichung mit eingeschränkten Regeln und Meldefunktion ist kein vollständiger Moderationsnachweis.
 
-**Bewusst nicht enthalten:** Pinnwand, Likes, Kommentarspalten, GPS-Ortung, öffentlicher Zugriff, Zahlungen, Flohmarkt, Forum, KI-Bildmoderation, automatisierte Identitätsprüfung und Push-Nachrichten. Für die private Beta bleiben neue Profilinhalte, Fotos und Events bis zur administrativen Freigabe unsichtbar. Private Nachrichten werden nicht pauschal mitgelesen.
-
-## Sicherheits- und Veröffentlichungsstand
-
-Es handelt sich um eine umfassende **implementierte Beta-Codebasis**, nicht um eine geprüfte oder signierte iPhone-App. Der Code wurde statisch auf JavaScript-/JSX-Syntax geprüft. Ein vollständiger Installations-/Buildtest und echte Ende-zu-Ende-Tests am Supabase-Projekt des Betreibers konnten mangels Zugriff auf npm, Apple-Konto und echte Projektzugänge **noch nicht** stattfinden. Diese Tests sind vor jeder Verteilung erforderlich. Eine produktive Veröffentlichung verlangt zudem eine Datenschutz- und Sicherheitsprüfung sowie Moderationsabläufe.
+**Freigabe:** NO_GO für die öffentliche Veröffentlichung. Automatisierte Builds und isolierte Datenbanktests sind vorhanden, aber echte Geräte-/HTTP-Abnahme, vollständige Datenlöschung und Export, Sicherung und Restore, rechtliche und betriebliche Freigaben stehen noch aus. Siehe [EVIDENCE.md](docs/lifecycle/EVIDENCE.md) und [RELEASE.json](docs/lifecycle/RELEASE.json). Kein Anspruch auf ISO-Konformität oder Zertifizierung.
 
 ## Verzeichnis
 

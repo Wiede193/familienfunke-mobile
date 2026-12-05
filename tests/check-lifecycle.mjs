@@ -5,8 +5,10 @@ const a='a'.repeat(40),b='b'.repeat(40);
 assert.throws(()=>validateRelease(result.record,'bad',b),/commit SHAs/);
 if(result.record.decision==='NO_GO')assert.throws(()=>validateRelease(result.record,a,b),/NO_GO/);
 // Synthetic in-memory record only, no real release decision or evidence.
-const fixture={decision:'GO',mobileCommit:a,adminCommit:b,approvedBy:'fixture',approvedOn:'2026-12-05',nativeCi:'https://example.invalid/native',adminCi:'https://example.invalid/admin',openCriticalRisks:[],checks:result.record.checks.map(c=>({id:c.id,status:'pass',mobileCommit:a,adminCommit:b,evidence:'https://example.invalid/test',reviewedBy:'fixture',reviewedOn:'2026-12-05'}))};
+const fixture={decision:'GO',mobileCommit:a,adminCommit:b,approvedBy:'fixture',approvedOn:'2026-12-05',nativeCi:'https://example.invalid/native',adminCi:'https://example.invalid/admin',backendBaseline:'fixture-backend',backendEvidence:'https://example.invalid/backend',configurationEvidence:'https://example.invalid/configuration',artifactEvidence:'https://example.invalid/artifact',openCriticalRisks:[],checks:result.record.checks.map(c=>({id:c.id,status:'pass',mobileCommit:a,adminCommit:b,backendBaseline:'fixture-backend',evidence:'https://example.invalid/test',reviewedBy:'fixture',reviewedOn:'2026-12-05'}))};
 assert.doesNotThrow(()=>validateRelease(fixture,a,b));
+assert.throws(()=>validateRelease({...fixture,backendEvidence:null},a,b),/Backend, configuration/);
+assert.throws(()=>validateRelease({...fixture,backendBaseline:'different'},a,b),/wrong backend baseline/);
 assert.throws(()=>validateRelease({...fixture,decision:'NO_GO'},a,b),/NO_GO/);
 assert.throws(()=>validateRelease({...fixture,openCriticalRisks:['R01']},a,b),/Critical risks/);
 assert.throws(()=>validateRelease({...fixture,approvedBy:null},a,b),/approval missing/);

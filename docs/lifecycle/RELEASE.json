@@ -26,7 +26,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M02",
@@ -35,7 +36,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M03",
@@ -44,7 +46,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M04",
@@ -53,7 +56,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M05",
@@ -62,7 +66,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M06",
@@ -71,7 +76,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M07",
@@ -80,7 +86,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M08",
@@ -89,7 +96,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M09",
@@ -98,7 +106,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M10",
@@ -107,7 +116,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M11",
@@ -116,7 +126,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M12",
@@ -125,7 +136,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M13",
@@ -134,7 +146,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M14",
@@ -143,7 +156,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M15",
@@ -152,7 +166,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M16",
@@ -161,7 +176,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M17",
@@ -170,7 +186,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M18",
@@ -179,7 +196,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M19",
@@ -188,7 +206,8 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     },
     {
       "id": "M20",
@@ -197,8 +216,13 @@
       "adminCommit": null,
       "evidence": null,
       "reviewedBy": null,
-      "reviewedOn": null
+      "reviewedOn": null,
+      "backendBaseline": null
     }
   ],
-  "note": "Interner Sperrvermerk. Vorherige Build- und SQL-Erfolge sind keine Abnahme eines neuen Release-Kandidaten. Keine öffentliche Veröffentlichung."
+  "note": "Interner Sperrvermerk. Vorherige Build- und SQL-Erfolge sind keine Abnahme eines neuen Release-Kandidaten. Keine öffentliche Veröffentlichung.",
+  "backendBaseline": null,
+  "backendEvidence": null,
+  "configurationEvidence": null,
+  "artifactEvidence": null
 }
