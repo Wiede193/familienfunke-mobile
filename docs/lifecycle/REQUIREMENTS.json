@@ -656,7 +656,9 @@
         "database/ff_deletion_preflight_20261201.sql",
         "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md",
         "docs/lifecycle/DELETION-PLAN.md",
-        "docs/lifecycle/DELETION-DEPENDENCIES.json"
+        "docs/lifecycle/DELETION-DEPENDENCIES.json",
+        "database/ff_privacy_export_draft_20261205.sql",
+        "docs/lifecycle/PRIVACY-EXPORT-DRAFT.md"
       ],
       "automated": [],
       "manual": [

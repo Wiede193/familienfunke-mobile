@@ -28,3 +28,6 @@ Bezug FF-PRIV-002 / R05 / M15-M16. **Keine Freigabe zur Kontolöschung und keine
 4. Nur freigegebene Schritte idempotent durchführen, Fehler pro Schritt dokumentieren; Storage- und Datenbankoperationen sind nicht eine gemeinsame Transaktion. Kein blindes Wiederholen. Auth-Entfernung erst nach Prüfung der Blocker.
 5. Nachprüfung aller Datenklassen, fremder Konten und verbleibender rechtmäßiger Speicherung; Ergebnis geschützt dokumentieren und Betroffenen informieren.
 6. Zunächst vollständig synthetische Staging-Abnahme inkl. Abbruch/Wiederaufnahme, Datenexport, Dateilöschung, Reauth, Restore und Fremddaten. Vor Produktivfreigabe fachliche Prüfung der Aufbewahrung/Chat-/Auditentscheidung.
+
+## Ergänzung Exportentwurf
+Der antragsgebundene [Exportentwurf](PRIVACY-EXPORT-DRAFT.md) ist nur in Staging eingerichtet. Die neue Audit-Tabelle enthält Betreiber-/Antragsreferenzen ohne FK und muss bei späterer Lösch-/Aufbewahrungsplanung ausdrücklich berücksichtigt werden. Der frühere 71-FK-Vergleich bleibt ein historischer Befund. Keine Löschaktion aktiviert.
