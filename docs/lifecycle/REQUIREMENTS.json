@@ -13,12 +13,15 @@
         "supabase.js",
         "App.jsx",
         "StagingAuthPreflight.mjs",
-        "scripts/staging-auth-preflight.mjs"
+        "scripts/staging-auth-preflight.mjs",
+        "ProtectedAuthStorage.mjs",
+        "docs/lifecycle/PROTECTED-AUTH-STORAGE-PILOT.md"
       ],
       "automated": [
         "tests/check-security-hardening.mjs",
         "tests/check-app-network.mjs",
-        "tests/check-staging-load.mjs"
+        "tests/check-staging-load.mjs",
+        "tests/check-protected-auth-storage.mjs"
       ],
       "manual": [
         "M01",
