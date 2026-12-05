@@ -8,4 +8,44 @@ async function main(){
  const result=await runAuthPreflight({creds,clients,onCheck:label=>console.log('PASS '+label)});
  console.log('Read-only Auth preflight: '+result.passed+' checks. No application write, file transfer, moderation or device acceptance.');
 }
-main().catch(()=>{console.error('Auth preflight failed. Check staging configuration, credentials, account state and session cleanup. No sensitive details printed.');process.exitCode=1;});
+// Only emit messages from a fixed allowlist; never print raw exceptions or credentials.
+const safeErrors=new Set([
+ 'Explicit FF_STAGE_CONFIRM=STAGING_ONLY is required.',
+ 'A separate Supabase staging project ref is required.',
+ 'PRODUCTION is forbidden as a load-test target.',
+ 'Invalid staging URL.',
+ 'Staging URL must be the exact HTTPS Supabase project root for FF_STAGE_REF.',
+ 'Acceptance project is not designated staging',
+ 'Read-only confirmation missing',
+ 'Staging publishable key required',
+ 'Invalid credentials JSON',
+ 'Three explicitly designated synthetic accounts with exact user IDs required',
+ 'Distinct test identities required',
+ 'Authenticated identity differs from designated test account',
+ 'Exactly three designated accounts required',
+ 'Distinct authenticated accounts',
+ 'Two visible actors and hidden control',
+ 'Test session cleanup not confirmed'
+]);
+for(let i=1;i<=3;i++){
+ for(const suffix of ['login','server identity','server identity matches','email confirmed','profile','verification','membership','approved beta profile','contacts','blocks','fresh contacts and blocks'])safeErrors.add('Account '+i+' '+suffix);
+ for(let j=1;j<=3;j++)if(i!==j)for(const suffix of ['profile read','profile visibility','memberships read','memberships isolated','verifications read','verifications isolated'])safeErrors.add('Account '+i+' to '+j+' '+suffix);
+}
+function explainShape(env){
+ let rows;try{rows=JSON.parse(env.FF_STAGE_USERS_JSON||'');}catch{return;}
+ if(!Array.isArray(rows)||rows.length!==3){console.error('Configuration: expected an array of exactly three test accounts.');return;}
+ for(let i=0;i<3;i++){
+  const x=rows[i],label='Configuration: account '+(i+1)+' ';
+  if(x?.synthetic!==true)console.error(label+'synthetic must be true.');
+  if(typeof x?.email!=='string'||!/^[^@\s]+@[^@\s]+$/.test(x.email))console.error(label+'email format invalid.');
+  if(typeof x?.password!=='string'||x.password.length<12)console.error(label+'password must contain at least 12 characters.');
+  else if(/^PASSWORT_[123]$/.test(x.password))console.error(label+'password placeholder not replaced.');
+  if(typeof x?.user_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.user_id))console.error(label+'user_id format invalid.');
+ }
+}
+main().catch(error=>{
+ const message=error?.message;
+ console.error('Auth preflight failed: '+(safeErrors.has(message)?message:'Unexpected error (details withheld).'));
+ if(message==='Three explicitly designated synthetic accounts with exact user IDs required')explainShape(process.env);
+ process.exitCode=1;
+});
