@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Pressable,StyleSheet,Text,View} from 'react-native';
 import {supabase} from './supabase';
 import {privacyGlobalLogoutEnabled,signOutAllDevicesForPrivacy} from './PushDevice';
+import PrivacyDeliveryPilot,{privacyDeliveryPilot} from './PrivacyDeliveryPilot';
 import {FAMILY_COLORS as C} from './FamilyTheme';
 
 const actions=[['access','Auskunft anfragen'],['export','Datenexport anfragen'],['delete','Kontolöschung beantragen']];
@@ -52,7 +53,7 @@ export default function PrivacyRequests({userId}){
   <Pressable accessibilityRole="button" onPress={()=>setRevision(n=>n+1)} style={styles.button}><Text style={styles.buttonText}>Anfragen aktualisieren</Text></Pressable>
   {privacyGlobalLogoutEnabled?<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy} onPress={confirmGlobalLogout} style={[styles.button,busy&&{opacity:.5}]}><Text style={styles.buttonText}>Alle Geräte abmelden (Staging)</Text></Pressable>:null}
   {notice?<Text accessibilityLiveRegion="polite" style={styles.body}>{notice}</Text>:null}
-  {rows.map(row=><View key={row.id} style={styles.row}><Text style={styles.body}>{row.subject.replace('Datenschutz: ','')} · {labels[row.status]||'Status prüfen'}</Text><Text style={styles.body}>{new Date(row.created_at).toLocaleDateString('de-DE')}</Text></View>)}
+  {rows.map(row=><View key={row.id} style={styles.row}><Text style={styles.body}>{row.subject.replace('Datenschutz: ','')} · {labels[row.status]||'Status prüfen'}</Text><Text style={styles.body}>{new Date(row.created_at).toLocaleDateString('de-DE')}</Text>{privacyDeliveryPilot&&row.status==='reviewing'&&row.subject!=='Datenschutz: Kontolöschung'?<PrivacyDeliveryPilot key={userId+'-'+row.id} userId={userId} requestId={row.id}/>:null}</View>)}
  </View>;
 }
 const styles=StyleSheet.create({card:{backgroundColor:C.white,borderColor:C.line,borderWidth:1,borderRadius:20,padding:18,gap:12,marginBottom:15},title:{fontSize:19,fontWeight:'800',color:C.ink},body:{fontSize:15,lineHeight:22,color:C.ink},button:{minHeight:48,borderColor:C.accentDark,borderWidth:1,borderRadius:12,padding:12,justifyContent:'center'},buttonText:{color:C.accentDark,fontSize:15,fontWeight:'700'},row:{borderTopColor:C.line,borderTopWidth:1,paddingTop:10}});

@@ -669,7 +669,10 @@
         "PrivacySessionCore.mjs",
         "PushDevice.js",
         "PrivacyRequests.jsx",
-        "docs/lifecycle/PRIVACY-REVIEW-AND-SESSIONS.md"
+        "docs/lifecycle/PRIVACY-REVIEW-AND-SESSIONS.md",
+        "database/ff_privacy_delivery_pilot_20261205.sql",
+        "PrivacyDeliveryCore.mjs",
+        "PrivacyDeliveryPilot.jsx"
       ],
       "automated": [
         "tests/check-private-push.mjs"

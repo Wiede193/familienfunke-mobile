@@ -46,3 +46,17 @@ console.log('Privacy intake, account scoping and owner-only status checks passed
  for(const guard of ["STABLE SECURITY DEFINER","SET search_path TO ''","s.role='owner'","s.aal='aal2'","s.user_id=actor","s.not_after>now()","r.id=p_request_id","r.status IN ('open','reviewing')","'execution_permitted',false","'direct_fk_blockers'","'third_party_effects'","'residual_candidates'"])if(!plan.includes(guard))throw Error('Missing deletion plan guard: '+guard);
  if(/\b(DELETE\s+FROM|UPDATE\s+(public|private|auth|storage)\.|INSERT\s+INTO|TRUNCATE|DROP\s+TABLE)\b/i.test(plan.replace(/^\s*--.*$/gm,'')))throw Error('Deletion plan must not mutate account data');
 }
+
+import {privacyDeliveryEnabled,readOwnPrivacyDelivery} from '../PrivacyDeliveryCore.mjs';
+{
+ const stage='https://trzficaeaczqpizgydbz.supabase.co';
+ assert.equal(privacyDeliveryEnabled(stage,'1'),true);
+ assert.equal(privacyDeliveryEnabled(stage,'0'),false);
+ assert.equal(privacyDeliveryEnabled('https://cycqdhjvbikrlzgliloo.supabase.co','1'),false);
+ const sql=read('database/ff_privacy_delivery_pilot_20261205.sql');
+ for(const guard of ["ENABLE ROW LEVEL SECURITY","r.user_id=actor","d.recipient_id=actor","s.user_id=actor","s.aal='aal2'","session_created<=rec.approved_at","interval '15 minutes'","interval '24 hours'","d.revoked_at IS NULL","d.expires_at>clock_timestamp()","sha256(convert_to(payload::text,'UTF8'))","'complete_export',false"])assert.ok(sql.includes(guard),guard);
+ const ui=read('PrivacyDeliveryPilot.jsx');assert.ok(ui.includes("AppState.addEventListener('change'")&&ui.includes("seq.current===ticket"));assert.ok(!/AsyncStorage|console\.|FileSystem/.test(ui));
+ function fixture({foreign=false,changed=false,rpcError=false}={}){let n=0;return {auth:{getSession:async()=>({data:{session:{user:{id:changed&&++n===2?'B':'A'},access_token:'fixture'}}})},rpc:async(name,args)=>{assert.equal(name,'ff_privacy_read_delivery');assert.deepEqual(args,{p_request_id:'Q'});return {error:rpcError?Error():null,data:{request_id:'Q',state:'available',complete_export:false,expires_at:'2026-12-06T00:00:00Z',payload:{scope:'structured_account_pilot',complete_export:false,account:{user_id:foreign?'B':'A'}}}};}};}
+ assert.equal((await readOwnPrivacyDelivery({client:fixture(),userId:'A',requestId:'Q'})).payload.account.user_id,'A');
+ for(const f of [{foreign:true},{changed:true},{rpcError:true}])await assert.rejects(readOwnPrivacyDelivery({client:fixture(f),userId:'A',requestId:'Q'}));
+}
