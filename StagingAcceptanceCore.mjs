@@ -2,16 +2,23 @@ import {requireStagingTarget} from './StagingLoadCore.mjs';
 // This destructive fixture runner is restricted to the currently designated staging project.
 export const ACCEPTANCE_PROJECT_REF='trzficaeaczqpizgydbz';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export function validateAcceptanceConfig(env){
+function validateDesignatedAccounts(env){
  const url=requireStagingTarget(env);
  if(env.FF_STAGE_REF!==ACCEPTANCE_PROJECT_REF)throw Error('Acceptance project is not designated staging');
- if(env.FF_STAGE_WRITE_CONFIRM!=='FRESH_SYNTHETIC_ACCOUNTS_ONLY')throw Error('Write confirmation missing');
  const key=String(env.FF_STAGE_PUBLISHABLE_KEY||'');
  if(!key.startsWith('sb_publishable_'))throw Error('Staging publishable key required');
  let creds;try{creds=JSON.parse(env.FF_STAGE_USERS_JSON||'');}catch{throw Error('Invalid credentials JSON');}
  if(!Array.isArray(creds)||creds.length!==3||!creds.every(x=>x?.synthetic===true&&typeof x.email==='string'&&/^[^@\s]+@[^@\s]+$/.test(x.email)&&typeof x.password==='string'&&x.password.length>=12&&typeof x.user_id==='string'&&uuid.test(x.user_id)))throw Error('Three explicitly designated synthetic accounts with exact user IDs required');
  if(new Set(creds.map(x=>x.email.toLowerCase())).size!==3||new Set(creds.map(x=>x.user_id.toLowerCase())).size!==3)throw Error('Distinct test identities required');
  return {url,key,creds};
+}
+export function validateAcceptanceConfig(env){
+ if(env.FF_STAGE_WRITE_CONFIRM!=='FRESH_SYNTHETIC_ACCOUNTS_ONLY')throw Error('Write confirmation missing');
+ return validateDesignatedAccounts(env);
+}
+export function validatePreflightConfig(env){
+ if(env.FF_STAGE_READ_CONFIRM!=='SYNTHETIC_LOGIN_READ_ONLY')throw Error('Read-only confirmation missing');
+ return validateDesignatedAccounts(env);
 }
 export function assertSessionIdentity(auth,expected){
  if(!auth?.session?.access_token||auth.user?.id?.toLowerCase()!==expected.user_id.toLowerCase()||auth.user?.email?.toLowerCase()!==expected.email.toLowerCase())throw Error('Authenticated identity differs from designated test account');

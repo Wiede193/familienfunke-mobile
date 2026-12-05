@@ -24,6 +24,15 @@ jobs:
           node-version: '22.13.1'
           cache: npm
       - run: npm ci
+      - name: Authenticate and verify isolation before creating fixtures
+        env:
+          FF_STAGE_CONFIRM: STAGING_ONLY
+          FF_STAGE_READ_CONFIRM: SYNTHETIC_LOGIN_READ_ONLY
+          FF_STAGE_REF: ${{ vars.FF_STAGE_REF }}
+          FF_STAGE_URL: ${{ vars.FF_STAGE_URL }}
+          FF_STAGE_PUBLISHABLE_KEY: ${{ secrets.FF_STAGE_PUBLISHABLE_KEY }}
+          FF_STAGE_USERS_JSON: ${{ secrets.FF_STAGE_USERS_JSON }}
+        run: node scripts/staging-auth-preflight.mjs
       - name: Run live staging checks
         env:
           FF_STAGE_CONFIRM: STAGING_ONLY

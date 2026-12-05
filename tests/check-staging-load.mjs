@@ -57,3 +57,48 @@ test('write acceptance requires exact project and explicitly designated syntheti
  for(const status of [403,404])assert.equal(storageDenied({error:{statusCode:String(status)}}),true);
  assert.equal(storageDenied({error:null}),false);
 });
+
+import {validatePreflightConfig} from '../StagingAcceptanceCore.mjs';
+import {runAuthPreflight} from '../StagingAuthPreflight.mjs';
+const authFixtures=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'].map((user_id,i)=>({user_id,email:'fixture'+i+'@example.invalid',password:'fixture-only-long',synthetic:true}));
+test('read-only preflight has distinct confirmation and exact staging guard',()=>{
+ const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_READ_CONFIRM:'SYNTHETIC_LOGIN_READ_ONLY',FF_STAGE_PUBLISHABLE_KEY:'sb_publishable_fixture',FF_STAGE_USERS_JSON:JSON.stringify(authFixtures)};
+ assert.equal(validatePreflightConfig(env).creds.length,3);
+ assert.throws(()=>validatePreflightConfig({...env,FF_STAGE_READ_CONFIRM:''}),/Read-only confirmation/);
+ assert.throws(()=>validateAcceptanceConfig(env),/Write confirmation/);
+ assert.throws(()=>validatePreflightConfig({...env,FF_STAGE_URL:'https://'+PRODUCTION_PROJECT_REF+'.supabase.co'}),/exact HTTPS/);
+});
+function mockPreflight({foreignLeak=false,httpError=false,cleanupError=false,wrongIdentity=false}={}){
+ const logout=[];
+ const clients=authFixtures.map((c,i)=>{
+  const user={id:c.user_id,email:c.email,email_confirmed_at:'2026-12-05T00:00:00Z'};
+  return {auth:{
+   signInWithPassword:async args=>{assert.deepEqual(args,{email:c.email,password:c.password});return {data:{user,session:{access_token:'fixture'}}};},
+   getUser:async()=>({data:{user:wrongIdentity&&i===0?{...user,id:authFixtures[1].user_id}:user}}),
+   signOut:async opts=>{assert.deepEqual(opts,{scope:'local'});logout.push(i);return {error:cleanupError&&i===0?Error():null};}
+  },from:table=>({select:()=>({
+   limit:async()=>({data:[]}),
+   eq:(_column,id)=>{
+    const j=authFixtures.findIndex(x=>x.user_id===id);
+    const own={profiles:{user_id:id,is_discoverable:i!==2,moderation_status:'approved'},verifications:{status:'verified'},memberships:{status:'beta'}};
+    const rows=table==='profiles'&&j!==2?[{user_id:id}]:foreignLeak&&table==='memberships'?[{status:'beta'}]:[];
+    const query=Promise.resolve(httpError&&i!==j?{error:Error()}:{data:rows});
+    query.single=async()=>({data:own[table]});return query;
+   }
+  })})};
+ });
+ return {clients,logout};
+}
+test('preflight performs 32 checks and cleans local sessions, synthetic mock only',async()=>{
+ const {clients,logout}=mockPreflight();
+ const result=await runAuthPreflight({creds:authFixtures,clients});
+ assert.equal(result.passed,32);
+ assert.deepEqual(logout,[0,1,2]);
+});
+for(const flags of [{foreignLeak:true},{httpError:true},{cleanupError:true},{wrongIdentity:true}]){
+ test('preflight fails on '+Object.keys(flags)[0],async()=>{
+  const {clients,logout}=mockPreflight(flags);
+  await assert.rejects(runAuthPreflight({creds:authFixtures,clients}));
+  assert.ok(logout.length>0);
+ });
+}

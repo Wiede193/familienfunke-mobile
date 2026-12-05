@@ -1,0 +1,32 @@
+name: Staging authentication preflight (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Type SYNTHETIC_LOGIN_READ_ONLY'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: inputs.confirmation == 'SYNTHETIC_LOGIN_READ_ONLY'
+    runs-on: ubuntu-latest
+    environment: staging-qa
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+          cache: npm
+      - run: npm ci
+      - name: Verify real staging authentication and read isolation
+        env:
+          FF_STAGE_CONFIRM: STAGING_ONLY
+          FF_STAGE_READ_CONFIRM: SYNTHETIC_LOGIN_READ_ONLY
+          FF_STAGE_REF: ${{ vars.FF_STAGE_REF }}
+          FF_STAGE_URL: ${{ vars.FF_STAGE_URL }}
+          FF_STAGE_PUBLISHABLE_KEY: ${{ secrets.FF_STAGE_PUBLISHABLE_KEY }}
+          FF_STAGE_USERS_JSON: ${{ secrets.FF_STAGE_USERS_JSON }}
+        run: node scripts/staging-auth-preflight.mjs

@@ -11,11 +11,14 @@
       "implementation": "baseline",
       "design": [
         "supabase.js",
-        "App.jsx"
+        "App.jsx",
+        "StagingAuthPreflight.mjs",
+        "scripts/staging-auth-preflight.mjs"
       ],
       "automated": [
         "tests/check-security-hardening.mjs",
-        "tests/check-app-network.mjs"
+        "tests/check-app-network.mjs",
+        "tests/check-staging-load.mjs"
       ],
       "manual": [
         "M01",
@@ -72,12 +75,15 @@
       "implementation": "baseline",
       "design": [
         "App.jsx",
-        "RequestGeneration.js"
+        "RequestGeneration.js",
+        "StagingAuthPreflight.mjs",
+        "scripts/staging-auth-preflight.mjs"
       ],
       "automated": [
         "tests/check-request-generation.mjs",
         "tests/check-app-data-flows.mjs",
-        "tests/check-app-network.mjs"
+        "tests/check-app-network.mjs",
+        "tests/check-staging-load.mjs"
       ],
       "manual": [
         "M01",
@@ -140,7 +146,9 @@
         "supabase.js",
         "database/ff_security_hardening_20261121.sql",
         "StagingAcceptanceCore.mjs",
-        "scripts/staging-two-account-acceptance.mjs"
+        "scripts/staging-two-account-acceptance.mjs",
+        "StagingAuthPreflight.mjs",
+        "scripts/staging-auth-preflight.mjs"
       ],
       "automated": [
         "tests/check-security-hardening.mjs",
