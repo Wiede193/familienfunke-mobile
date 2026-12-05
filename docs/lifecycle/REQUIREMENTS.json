@@ -654,7 +654,9 @@
       "implementation": "partial",
       "design": [
         "database/ff_deletion_preflight_20261201.sql",
-        "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md"
+        "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md",
+        "docs/lifecycle/DELETION-PLAN.md",
+        "docs/lifecycle/DELETION-DEPENDENCIES.json"
       ],
       "automated": [],
       "manual": [

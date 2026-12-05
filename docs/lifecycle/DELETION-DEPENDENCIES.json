@@ -1,0 +1,477 @@
+{
+  "date": "2026-12-05",
+  "scope": "Alle FK-Constraints der public/private-App-Tabellen; katalogbasiert, keine Inhalte. Keine vollständige Dateninventur.",
+  "stageMatchesProduction": true,
+  "constraints": [
+    {
+      "schema": "private",
+      "table_name": "admin_staff",
+      "constraint_name": "admin_staff_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "familienfunke_account_suspension_log",
+      "constraint_name": "familienfunke_account_suspension_log_actor_user_id_fkey",
+      "definition": "FOREIGN KEY (actor_user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "private",
+      "table_name": "familienfunke_account_suspension_log",
+      "constraint_name": "familienfunke_account_suspension_log_subject_user_id_fkey",
+      "definition": "FOREIGN KEY (subject_user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "private",
+      "table_name": "familienfunke_report_actions",
+      "constraint_name": "familienfunke_report_actions_report_id_fkey",
+      "definition": "FOREIGN KEY (report_id) REFERENCES reports(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "familienfunke_verification_audit",
+      "constraint_name": "familienfunke_verification_audit_reviewer_user_id_fkey",
+      "definition": "FOREIGN KEY (reviewer_user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "private",
+      "table_name": "familienfunke_verification_audit",
+      "constraint_name": "familienfunke_verification_audit_subject_user_id_fkey",
+      "definition": "FOREIGN KEY (subject_user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "private",
+      "table_name": "familienfunke_verification_revocations",
+      "constraint_name": "familienfunke_verification_revocations_reviewer_user_id_fkey",
+      "definition": "FOREIGN KEY (reviewer_user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "private",
+      "table_name": "familienfunke_verification_revocations",
+      "constraint_name": "familienfunke_verification_revocations_subject_user_id_fkey",
+      "definition": "FOREIGN KEY (subject_user_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_admin_mfa_required",
+      "constraint_name": "ff_admin_mfa_required_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_market_manual_decisions",
+      "constraint_name": "ff_market_manual_decisions_reviewed_by_fkey",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_market_price_baseline",
+      "constraint_name": "ff_market_price_baseline_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_market_price_events",
+      "constraint_name": "ff_market_price_events_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_market_price_preferences",
+      "constraint_name": "ff_market_price_preferences_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_market_price_watermark",
+      "constraint_name": "ff_market_price_watermark_user_id_listing_id_fkey",
+      "definition": "FOREIGN KEY (user_id, listing_id) REFERENCES ff_market_favorites(user_id, listing_id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_market_publications",
+      "constraint_name": "ff_market_publications_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_market_search_items",
+      "constraint_name": "ff_market_search_items_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_nearby_change_limits",
+      "constraint_name": "ff_nearby_change_limits_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_nearby_locations",
+      "constraint_name": "ff_nearby_locations_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_push_attempts",
+      "constraint_name": "ff_push_attempts_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_push_devices",
+      "constraint_name": "ff_push_devices_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_push_preferences",
+      "constraint_name": "ff_push_preferences_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_push_queue",
+      "constraint_name": "ff_push_queue_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_push_queue",
+      "constraint_name": "ff_push_queue_notification_id_fkey",
+      "definition": "FOREIGN KEY (notification_id) REFERENCES ff_notifications(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_push_queue",
+      "constraint_name": "ff_push_queue_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_saved_market_searches",
+      "constraint_name": "ff_saved_market_searches_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_swipe_likes",
+      "constraint_name": "ff_swipe_likes_actor_id_fkey",
+      "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "private",
+      "table_name": "ff_swipe_likes",
+      "constraint_name": "ff_swipe_likes_target_id_fkey",
+      "definition": "FOREIGN KEY (target_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "blocks",
+      "constraint_name": "blocks_blocked_id_fkey",
+      "definition": "FOREIGN KEY (blocked_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "blocks",
+      "constraint_name": "blocks_blocker_id_fkey",
+      "definition": "FOREIGN KEY (blocker_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "contact_requests",
+      "constraint_name": "contact_requests_recipient_id_fkey",
+      "definition": "FOREIGN KEY (recipient_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "contact_requests",
+      "constraint_name": "contact_requests_sender_id_fkey",
+      "definition": "FOREIGN KEY (sender_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "event_requests",
+      "constraint_name": "event_requests_event_id_fkey",
+      "definition": "FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "event_requests",
+      "constraint_name": "event_requests_requester_id_fkey",
+      "definition": "FOREIGN KEY (requester_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "events",
+      "constraint_name": "events_organizer_id_fkey",
+      "definition": "FOREIGN KEY (organizer_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_decision_change_candidates",
+      "constraint_name": "ff_decision_change_candidates_decision_id_fkey",
+      "definition": "FOREIGN KEY (decision_id) REFERENCES ff_official_decisions(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_decision_source_snapshots",
+      "constraint_name": "ff_decision_source_snapshots_decision_id_fkey",
+      "definition": "FOREIGN KEY (decision_id) REFERENCES ff_official_decisions(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_decision_status_history",
+      "constraint_name": "ff_decision_status_history_decision_id_fkey",
+      "definition": "FOREIGN KEY (decision_id) REFERENCES ff_official_decisions(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_decision_subscriptions",
+      "constraint_name": "ff_decision_subscriptions_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_family_places",
+      "constraint_name": "ff_family_places_submitted_by_fkey",
+      "definition": "FOREIGN KEY (submitted_by) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_market_favorites",
+      "constraint_name": "ff_market_favorites_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_market_favorites",
+      "constraint_name": "ff_market_favorites_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_market_listings",
+      "constraint_name": "ff_market_listings_organization_id_fkey",
+      "definition": "FOREIGN KEY (organization_id) REFERENCES ff_organizations(id)"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_market_listings",
+      "constraint_name": "ff_market_listings_seller_id_fkey",
+      "definition": "FOREIGN KEY (seller_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_market_photos",
+      "constraint_name": "ff_market_photos_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_market_photos",
+      "constraint_name": "ff_market_photos_seller_id_fkey",
+      "definition": "FOREIGN KEY (seller_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_market_review_jobs",
+      "constraint_name": "ff_market_review_jobs_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notification_preferences",
+      "constraint_name": "ff_notification_preferences_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notifications",
+      "constraint_name": "ff_notifications_actor_id_fkey",
+      "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notifications",
+      "constraint_name": "ff_notifications_contact_id_fkey",
+      "definition": "FOREIGN KEY (contact_id) REFERENCES contact_requests(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notifications",
+      "constraint_name": "ff_notifications_decision_id_fkey",
+      "definition": "FOREIGN KEY (decision_id) REFERENCES ff_official_decisions(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notifications",
+      "constraint_name": "ff_notifications_decision_revision_id_fkey",
+      "definition": "FOREIGN KEY (decision_revision_id) REFERENCES ff_decision_status_history(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notifications",
+      "constraint_name": "ff_notifications_listing_id_fkey",
+      "definition": "FOREIGN KEY (listing_id) REFERENCES ff_market_listings(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notifications",
+      "constraint_name": "ff_notifications_message_id_fkey",
+      "definition": "FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_notifications",
+      "constraint_name": "ff_notifications_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_official_event_candidates",
+      "constraint_name": "ff_official_event_candidates_linked_event_id_fkey",
+      "definition": "FOREIGN KEY (linked_event_id) REFERENCES ff_official_family_events(id) ON DELETE SET NULL"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_official_event_candidates",
+      "constraint_name": "ff_official_event_candidates_source_id_fkey",
+      "definition": "FOREIGN KEY (source_id) REFERENCES ff_official_event_sources(id) ON DELETE RESTRICT"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_official_event_checks",
+      "constraint_name": "ff_official_event_checks_event_id_fkey",
+      "definition": "FOREIGN KEY (event_id) REFERENCES ff_official_family_events(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_organizations",
+      "constraint_name": "ff_organizations_owner_id_fkey",
+      "definition": "FOREIGN KEY (owner_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_partner_events",
+      "constraint_name": "ff_partner_events_creator_id_fkey",
+      "definition": "FOREIGN KEY (creator_id) REFERENCES auth.users(id)"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_partner_events",
+      "constraint_name": "ff_partner_events_organization_id_fkey",
+      "definition": "FOREIGN KEY (organization_id) REFERENCES ff_organizations(id)"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_personal_calendar",
+      "constraint_name": "ff_personal_calendar_family_event_id_fkey",
+      "definition": "FOREIGN KEY (family_event_id) REFERENCES events(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_personal_calendar",
+      "constraint_name": "ff_personal_calendar_partner_event_id_fkey",
+      "definition": "FOREIGN KEY (partner_event_id) REFERENCES ff_partner_events(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_personal_calendar",
+      "constraint_name": "ff_personal_calendar_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "ff_support_requests",
+      "constraint_name": "ff_support_requests_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "memberships",
+      "constraint_name": "memberships_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "messages",
+      "constraint_name": "messages_contact_id_fkey",
+      "definition": "FOREIGN KEY (contact_id) REFERENCES contact_requests(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "messages",
+      "constraint_name": "messages_sender_id_fkey",
+      "definition": "FOREIGN KEY (sender_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "profile_photos",
+      "constraint_name": "profile_photos_owner_id_fkey",
+      "definition": "FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "profiles",
+      "constraint_name": "profiles_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "reports",
+      "constraint_name": "reports_reporter_id_fkey",
+      "definition": "FOREIGN KEY (reporter_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "schema": "public",
+      "table_name": "verifications",
+      "constraint_name": "verifications_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    }
+  ],
+  "nonForeignKeyCandidates": [
+    {
+      "table": "private.ff_geocode_user",
+      "column": "user_id",
+      "finding": "Nach direkter Auth-Löschung im Rollback-Test weiterhin vorhanden."
+    },
+    {
+      "table": "storage.objects",
+      "column": "name",
+      "finding": "Pfadreferenz; im Rollback-Test weiterhin vorhanden. Physische Dateien nur über Storage-API bearbeiten."
+    },
+    {
+      "table": "private.admin_photo_decisions",
+      "column": "actor_user_id",
+      "finding": "Audit-Verweis ohne direkte auth.users-FK; Aufbewahrung prüfen."
+    },
+    {
+      "table": "private.familienfunke_report_actions",
+      "column": "admin_user_id",
+      "finding": "Audit-Verweis ohne direkte auth.users-FK; Aufbewahrung prüfen."
+    },
+    {
+      "table": "private.ff_market_price_events",
+      "column": "cursor_user",
+      "finding": "Cursor ohne direkte auth.users-FK; Rücksetzung bzw. Aufbewahrung prüfen."
+    },
+    {
+      "table": "private.ff_market_publications",
+      "column": "cursor_user",
+      "finding": "Cursor ohne direkte auth.users-FK; Rücksetzung bzw. Aufbewahrung prüfen."
+    },
+    {
+      "table": "public.reports",
+      "column": "subject_id",
+      "finding": "Polymorpher Verweis; Meldungen über gelöschte Inhalte gesondert bewerten."
+    }
+  ],
+  "excluded": [
+    "Auth-interne Tabellen und Sessions",
+    "Storage-Objekte/Binärdateien",
+    "Freitext, JSON, abgeleitete Daten",
+    "Lokaler Gerätespeicher",
+    "Backups und externe Dienste"
+  ]
+}

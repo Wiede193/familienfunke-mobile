@@ -89,7 +89,7 @@
         "M16"
       ],
       "owner": "Betreiber / Datenschutz",
-      "treatment": "Vorprüfung vorhanden; Export/Löschung und Aufbewahrung ungeklärt.",
+      "treatment": "71 FK zwischen Staging/Produktion abgeglichen; 15 Rollback-Checks bestätigen Löschblocker, Kaskaden fremder Nachrichten/Anmeldungen sowie verbleibende Storage-/Geocoding-Daten. Lösch-/Export-/Aufbewahrungsentscheidung und E2E-Abnahme offen; siehe DELETION-PLAN.md.",
       "status": "open"
     },
     {

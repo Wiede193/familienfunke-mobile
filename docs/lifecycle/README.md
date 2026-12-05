@@ -34,3 +34,5 @@ Definition of Done: Kriterien erfüllt bzw. Abweichung ausdrücklich entschieden
 Release-Sperre: node scripts/check-lifecycle.mjs --release APP_SHA ADMIN_SHA prüft die formale Vollständigkeit des Records; der manuelle Workflow prüft zusätzlich den erfolgreichen Native-CI-Lauf des angegebenen App-Commits. Nicht gleichbedeutend mit kryptografisch oder rechtlich verifizierter Freigabe; direkter EAS/Store-Upload bleibt organisatorisch gesperrt und kann außerhalb dieses Workflows technisch erfolgen. Keine Änderungen an Store-/EAS-Zugriffsrechten ohne Betreiberentscheidung.
 
 Vor GO zusätzlich ein eindeutiges Backend-Baseline-Kennzeichen mit Migrations-/Edge-/Staging-Abgleich und Konfigurationsnachweis sowie die geprüften installierbaren Artefakte verlinken; alle manuellen Ergebnisse müssen dieselbe Backend-Baseline referenzieren. Geschlossene Risiken benötigen Prüfer, Datum und Beleg. Diese formale Kontrolle prüft nicht den Inhalt eines externen Nachweises.
+
+- [Löschfolgen und Entscheidungspunkte](DELETION-PLAN.md) – katalogbasierte Abhängigkeiten und synthetischer Rollback-Nachweis; keine automatische Löschung.
