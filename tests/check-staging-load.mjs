@@ -40,3 +40,20 @@ test('p95 and errors correctly reject degraded runs',()=>{
  assert.equal(summarizeLoad(good.map(s=>({...s,elapsedMs:2400}))).passed,false);
  assert.equal(summarizeLoad([]).passed,false);
 });
+
+import {validateAcceptanceConfig,assertSessionIdentity,storageDenied,ACCEPTANCE_PROJECT_REF} from '../StagingAcceptanceCore.mjs';
+test('write acceptance requires exact project and explicitly designated synthetic identities',()=>{
+ const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
+ const creds=ids.map((user_id,i)=>({user_id,email:'fixture'+i+'@example.invalid',password:'fixture-only-long',synthetic:true}));
+ const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_WRITE_CONFIRM:'FRESH_SYNTHETIC_ACCOUNTS_ONLY',FF_STAGE_PUBLISHABLE_KEY:'sb_publishable_fixture',FF_STAGE_USERS_JSON:JSON.stringify(creds)};
+ assert.equal(validateAcceptanceConfig(env).creds.length,3);
+ assert.throws(()=>validateAcceptanceConfig({...env,FF_STAGE_REF:safe,FF_STAGE_URL:'https://'+safe+'.supabase.co'}),/not designated/);
+ assert.throws(()=>validateAcceptanceConfig({...env,FF_STAGE_USERS_JSON:JSON.stringify(creds.map(x=>({...x,synthetic:false})))}),/explicitly designated/);
+ assert.throws(()=>validateAcceptanceConfig({...env,FF_STAGE_USERS_JSON:JSON.stringify([creds[0],creds[0],creds[2]])}),/Distinct/);
+ assert.throws(()=>validateAcceptanceConfig({...env,FF_STAGE_WRITE_CONFIRM:''}),/Write confirmation/);
+ assert.doesNotThrow(()=>assertSessionIdentity({user:{id:ids[0],email:creds[0].email},session:{access_token:'fixture'}},creds[0]));
+ assert.throws(()=>assertSessionIdentity({user:{id:ids[1],email:creds[0].email},session:{access_token:'fixture'}},creds[0]),/differs/);
+ for(const status of [400,401,429,500,503])assert.equal(storageDenied({error:{statusCode:String(status)}}),false);
+ for(const status of [403,404])assert.equal(storageDenied({error:{statusCode:String(status)}}),true);
+ assert.equal(storageDenied({error:null}),false);
+});

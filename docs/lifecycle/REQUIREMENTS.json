@@ -136,11 +136,14 @@
       "implementation": "baseline",
       "design": [
         "supabase.js",
-        "database/ff_security_hardening_20261121.sql"
+        "database/ff_security_hardening_20261121.sql",
+        "StagingAcceptanceCore.mjs",
+        "scripts/staging-two-account-acceptance.mjs"
       ],
       "automated": [
         "tests/check-security-hardening.mjs",
-        "tests/check-ops-readiness.mjs"
+        "tests/check-ops-readiness.mjs",
+        "tests/check-staging-load.mjs"
       ],
       "manual": [
         "M03",
@@ -179,11 +182,14 @@
       "implementation": "baseline",
       "design": [
         "database/ff_chat_contact_idempotency_20261122.sql",
-        "database/ff_contact_block_guard_20261127.sql"
+        "database/ff_contact_block_guard_20261127.sql",
+        "StagingAcceptanceCore.mjs",
+        "scripts/staging-two-account-acceptance.mjs"
       ],
       "automated": [
         "tests/check-server-chat-idempotency.mjs",
-        "tests/check-social-app.mjs"
+        "tests/check-social-app.mjs",
+        "tests/check-staging-load.mjs"
       ],
       "manual": [
         "M03"
@@ -218,11 +224,14 @@
       "implementation": "baseline",
       "design": [
         "ChatSendIntent.js",
-        "supabase/functions/send-message/index.ts"
+        "supabase/functions/send-message/index.ts",
+        "StagingAcceptanceCore.mjs",
+        "scripts/staging-two-account-acceptance.mjs"
       ],
       "automated": [
         "tests/check-chat-intents.mjs",
-        "tests/check-server-chat-idempotency.mjs"
+        "tests/check-server-chat-idempotency.mjs",
+        "tests/check-staging-load.mjs"
       ],
       "manual": [
         "M03",
@@ -260,12 +269,15 @@
       "design": [
         "App.jsx",
         "database/ff_market_gallery_favorites_edit.sql",
-        "database/ff_market_close_listing.sql"
+        "database/ff_market_close_listing.sql",
+        "StagingAcceptanceCore.mjs",
+        "scripts/staging-two-account-acceptance.mjs"
       ],
       "automated": [
         "tests/check-market-community.mjs",
         "tests/check-market-partner-app.mjs",
-        "tests/check-market-partner-pages.mjs"
+        "tests/check-market-partner-pages.mjs",
+        "tests/check-staging-load.mjs"
       ],
       "manual": [
         "M05",
