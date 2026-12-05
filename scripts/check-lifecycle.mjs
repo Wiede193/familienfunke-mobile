@@ -26,7 +26,7 @@ export function validateBaseline(){
  const covered=new Set();
  const coveredManual=new Set();
  for(const r of requirements){
-  assert.match(r.id,/^FF-[A-Z]+-\d{3}$/); assert.ok(['critical','high','normal'].includes(r.priority)&&['baseline','partial','planned'].includes(r.implementation));
+  assert.match(r.id,/^FF-[A-Z][A-Z0-9]*-\d{3}$/); assert.ok(['critical','high','normal'].includes(r.priority)&&['baseline','partial','planned'].includes(r.implementation));
   assert.ok(nonempty(r.title)&&nonempty(r.area)&&nonempty(r.acceptance),'Missing criterion '+r.id);
   assert.ok(Array.isArray(r.design)&&r.design.length,'Missing design '+r.id);
   for(const p of r.design)assert.ok(!p.includes('..')&&existsSync(resolve(root,p)),r.id+' missing design '+p);
