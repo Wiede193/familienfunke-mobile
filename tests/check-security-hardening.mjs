@@ -87,3 +87,6 @@ import {privacyDeliveryEnabled,readOwnPrivacyDelivery} from '../PrivacyDeliveryC
  assert.equal(picker?.[1]?.microphonePermission,false);
  console.log('Android permission configuration verified (native manifest/device acceptance pending)');
 }
+
+// Candidate adapter has no native dependency yet; run pure storage regressions.
+await import('./check-protected-auth-storage.mjs');
