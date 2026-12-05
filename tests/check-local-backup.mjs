@@ -27,5 +27,10 @@ try{
  rejects({FF_BACKUP_DB_URL:url(stage).replace('verify-full','require')},/Database URL must match project/);
  rejects({FF_BACKUP_CONFIRM:'no'},/Confirm encrypted/);
  rejects({},/Role dump failed/); // failing fixture must not publish an archive
+ assert.equal(spawnSync('bash',['-n',resolve('scripts/local-verify-backup.sh')]).status,0);
+ const verify=spawnSync('bash',[resolve('scripts/local-verify-backup.sh')],{env:{...env,CI:'true'},encoding:'utf8'});
+ assert.equal(verify.status,1);assert.match(verify.stderr,/Do not decrypt backups in CI/);
+ const integrity=spawnSync('python3',['-B','tests/check-backup-integrity.py'],{encoding:'utf8'});
+ assert.equal(integrity.status,0,integrity.stderr);
  console.log('Backup guard tests passed; no real dump, download or encryption executed.');
 }finally{rmSync(root,{recursive:true,force:true});}

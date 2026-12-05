@@ -18,7 +18,7 @@ case "$FF_BACKUP_REF" in
  cycqdhjvbikrlzgliloo) [[ "${FF_BACKUP_PRODUCTION_CONFIRM:-}" == "READ_ONLY_PRODUCTION_BACKUP" ]] || fail 'Production backup needs explicit confirmation.' ;;
  *) fail 'Unknown project.' ;;
 esac
-for cmd in node supabase rclone age tar git; do command -v "$cmd" >/dev/null || fail "Missing tool: $cmd"; done
+for cmd in node python3 supabase rclone age tar git; do command -v "$cmd" >/dev/null || fail "Missing tool: $cmd"; done
 # Validate exact project before any remote request. Do not print URL or credentials.
 node --input-type=module - <<'JS'
 const r=process.env.FF_BACKUP_REF;
@@ -64,7 +64,9 @@ done
 rm -f -- "$work/copy.log" "$work/check.log"
 # Manifest contains no credentials. All object names and data stay inside archive.
 printf 'project=%s\nutc=%s\nstorage_check=download_compare\nconsistency=non_atomic\n' "$FF_BACKUP_REF" "$stamp" >"$work/manifest.txt"
-tar -C "$work" -cf - roles.sql schema.sql data.sql storage manifest.txt | age -r "$FF_BACKUP_AGE_RECIPIENT" -o "$work/archive.age" || fail 'Encryption failed.'
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+python3 -B "$script_dir/backup_integrity.py" manifest "$work" || fail 'Checksum manifest failed.'
+tar -C "$work" -cf - roles.sql schema.sql data.sql storage manifest.txt checksums.json | age -r "$FF_BACKUP_AGE_RECIPIENT" -o "$work/archive.age" || fail 'Encryption failed.'
 [[ -s "$work/archive.age" ]] || fail 'Empty encrypted archive.'
 ln -- "$work/archive.age" "$output" || fail 'Backup publication failed or archive already exists.'
 printf 'Encrypted archive created. Restore verification still required.\n'

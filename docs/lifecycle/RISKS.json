@@ -72,7 +72,7 @@
         "M16"
       ],
       "owner": "Betreiber / Betrieb",
-      "treatment": "Sicherungsskript vorbereitet, keine echte verschlüsselte Sicherung oder Wiederherstellung.",
+      "treatment": "Sicherungsskript und lokale, extraktionsfreie Archiv-Integritätsprüfung mit SHA-256-Manifest vorbereitet; echter age-/DB-/Storage-Backup und Restore fehlen weiterhin. Siehe BACKUP-VERIFICATION.md.",
       "status": "open"
     },
     {

@@ -16,3 +16,5 @@ Git-Commit, App-Version, Admin-Commit, Backend-Migrationsstand, Edge-Versionen, 
 5. Cron/Push/Webhooks, externe Integrationen, App-Store-Verteilung, API-Zugänge und Schlüssel in kontrollierter Reihenfolge deaktivieren; Abrechnung und Verträge kündigen; Domain/Support ggf. befristet für Rechteanfragen erhalten.
 6. Nachweis der Beendigung erstellen: Zugriffe gesperrt, Dienste/Abrechnung geprüft, rechtmäßig aufbewahrte Reste geschützt, Löschfristen und Verantwortliche dokumentiert. Keine Produktion in einem Planspiel löschen. 
 Noch offen: fachliche Freigabe von Datenlöschung/Export, konkrete Betreiberrollen, verbindliche Speicherfristen, Restore, tatsächliche Alarmprobe und Stilllegungs-Planspiel.
+
+Für neue Sicherungsarchive zusätzlich die [lokale Integritätsprüfung](BACKUP-VERIFICATION.md) durchführen. Integrität ist kein Restore-Nachweis.

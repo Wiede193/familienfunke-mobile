@@ -692,7 +692,10 @@
       "implementation": "baseline",
       "design": [
         "scripts/local-encrypted-backup.sh",
-        "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md"
+        "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md",
+        "scripts/backup_integrity.py",
+        "scripts/local-verify-backup.sh",
+        "docs/lifecycle/BACKUP-VERIFICATION.md"
       ],
       "automated": [
         "tests/check-local-backup.mjs"
