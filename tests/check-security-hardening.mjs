@@ -40,3 +40,9 @@ console.log('Privacy intake, account scoping and owner-only status checks passed
  for(const guard of ["SET search_path TO ''","s.role='owner'","auth.jwt()->>'aal'","s.aal='aal2'","s.user_id=actor","s.not_after>now()","private.ff_admin_mfa_required","p_limit NOT BETWEEN 1 AND 50","r.id=p_request_id","r.status IN ('open','reviewing')","c.user_id=target","l.seller_id=target","f.owner_id=target","'complete_export',false","ENABLE ROW LEVEL SECURITY","FROM PUBLIC,anon,authenticated,service_role"])if(!draft.includes(guard))throw Error('Missing privacy export guard: '+guard);
  if(/SELECT\s+\*/i.test(draft.replace(/^\s*--.*$/gm,'')))throw Error('Privacy export must use explicit field allowlists');
 }
+
+{
+ const plan=readFileSync(new URL('../database/ff_deletion_plan_preview_20261205.sql',import.meta.url),'utf8');
+ for(const guard of ["STABLE SECURITY DEFINER","SET search_path TO ''","s.role='owner'","s.aal='aal2'","s.user_id=actor","s.not_after>now()","r.id=p_request_id","r.status IN ('open','reviewing')","'execution_permitted',false","'direct_fk_blockers'","'third_party_effects'","'residual_candidates'"])if(!plan.includes(guard))throw Error('Missing deletion plan guard: '+guard);
+ if(/\b(DELETE\s+FROM|UPDATE\s+(public|private|auth|storage)\.|INSERT\s+INTO|TRUNCATE|DROP\s+TABLE)\b/i.test(plan.replace(/^\s*--.*$/gm,'')))throw Error('Deletion plan must not mutate account data');
+}

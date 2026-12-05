@@ -89,7 +89,7 @@
         "M16"
       ],
       "owner": "Betreiber / Datenschutz",
-      "treatment": "71 FK zwischen Staging/Produktion abgeglichen; 15 Rollback-Checks bestätigen Löschblocker, Kaskaden fremder Nachrichten/Anmeldungen sowie verbleibende Storage-/Geocoding-Daten. Lösch-/Export-/Aufbewahrungsentscheidung und E2E-Abnahme offen; siehe DELETION-PLAN.md. Teilweiser antragsgebundener Exportentwurf mit Owner-MFA und lebender Sitzung in Staging, 31 SQL-Prüfungen; vollständiger Export/Zustellung, Aufbewahrung und Löschvollzug weiter offen.",
+      "treatment": "71 FK zwischen Staging/Produktion abgeglichen; 15 Rollback-Checks bestätigen Löschblocker, Kaskaden fremder Nachrichten/Anmeldungen sowie verbleibende Storage-/Geocoding-Daten. Lösch-/Export-/Aufbewahrungsentscheidung und E2E-Abnahme offen; siehe DELETION-PLAN.md. Teilweiser antragsgebundener Exportentwurf mit Owner-MFA und lebender Sitzung in Staging, 31 SQL-Prüfungen; vollständiger Export/Zustellung, Aufbewahrung und Löschvollzug weiter offen. Erweiterter antragsgebundener Löschplan (rein lesend) mit 25 SQL-Checks in Staging; keine Löschfreigabe.",
       "status": "open"
     },
     {

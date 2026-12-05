@@ -658,7 +658,8 @@
         "docs/lifecycle/DELETION-PLAN.md",
         "docs/lifecycle/DELETION-DEPENDENCIES.json",
         "database/ff_privacy_export_draft_20261205.sql",
-        "docs/lifecycle/PRIVACY-EXPORT-DRAFT.md"
+        "docs/lifecycle/PRIVACY-EXPORT-DRAFT.md",
+        "database/ff_deletion_plan_preview_20261205.sql"
       ],
       "automated": [],
       "manual": [
