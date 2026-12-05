@@ -41,3 +41,6 @@ Vor Löschvollzug weiterhin Betreiber-/Datenschutzentscheidung zu gemeinsamen Da
 
 ## Ergänzung – Bearbeitungsstatus und Selbst-Abmeldung
 [PRIVACY-REVIEW-AND-SESSIONS.md](PRIVACY-REVIEW-AND-SESSIONS.md) dokumentiert den neuen Staging-Piloten. Zwei zusätzliche private Tabellen: Review-Audit mit Antrag-FK CASCADE und Betreiberreferenz ohne FK, Push-Cutoff mit Auth-FK CASCADE. Historische FK-Inventur vom früheren Stand nicht als aktuellen Paritätsnachweis interpretieren. Die explizite globale Selbst-Abmeldung ist kein Löschvollzug und keine automatische Betreiber-Sitzungssperre. Vollständige Lösch-/Aufbewahrungsentscheidung weiterhin offen.
+
+## Ergänzung Teilpaket-Freigabe
+Die neue private ff_privacy_delivery enthält zusätzliche CASCADE-FK zu Empfängerkonto und Antrag, indirekte Betreiberreferenzen und einen Prüfhash. Keine Kopie des Exportinhalts. Aufbewahrung und Löschfolgen dieser Metadaten in künftiger Inventur berücksichtigen. Historische FK-Inventur nicht als aktuellen Paritätsnachweis interpretieren. Siehe [PRIVACY-DELIVERY-PILOT.md](PRIVACY-DELIVERY-PILOT.md).

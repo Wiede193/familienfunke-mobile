@@ -19,3 +19,6 @@ private.ff_privacy_export_access: Antrag-ID, Betreiber-ID, Datengruppe, Zeilenza
 ## Verifikation und nächste Schritte
 31/31 Rollback-SQL-Prüfungen mit synthetischen Konten, Sessions und Faktoren; kein echtes Auth-/MFA-Login, kein HTTP- oder Browser-E2E. Alle Testzeilen und Auditzeilen zurückgerollt. Drei vorhandene Testkonten unverändert. Security Advisor meldet bewusst private RLS-Tabelle ohne Policy sowie bestehende Sicherheitswarnungen; kein Sicherheitszertifikat. Produktionsdatenbank nicht verändert.
 Vor Produktion: vollständiges Dateninventar und sachgerechte Prüfung der Rechte anderer, zulässige Aufbewahrung, echte Betreiber-MFA- und HTTP-Abnahme, Test der Cursor unter Änderungen, geschützte Erstellung eines vollständigen freigegebenen Pakets und Zustellung an identifizierten Betroffenen, Ablauf/Widerruf/Zugriffsprotokoll, tatsächlicher Restore. Abnahme M15 offen, R05 bleibt kritisch. Keine automatische Löschung, keine Änderung der bisherigen Chat-Blockierungsregeln.
+
+## Ergänzung: geschützte Bereitstellung
+Der [Teilpaket-Pilot](PRIVACY-DELIVERY-PILOT.md) ermöglicht nach expliziter Prüfung einen kontogebundenen Abruf ausschließlich strukturierter Daten. Keine automatische Zustellung der breiteren Entwurfsdaten, kein vollständiger Export, keine Datei.

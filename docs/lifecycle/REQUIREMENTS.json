@@ -672,7 +672,8 @@
         "docs/lifecycle/PRIVACY-REVIEW-AND-SESSIONS.md",
         "database/ff_privacy_delivery_pilot_20261205.sql",
         "PrivacyDeliveryCore.mjs",
-        "PrivacyDeliveryPilot.jsx"
+        "PrivacyDeliveryPilot.jsx",
+        "docs/lifecycle/PRIVACY-DELIVERY-PILOT.md"
       ],
       "automated": [
         "tests/check-private-push.mjs"
