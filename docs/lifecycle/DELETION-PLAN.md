@@ -44,3 +44,6 @@ Vor Löschvollzug weiterhin Betreiber-/Datenschutzentscheidung zu gemeinsamen Da
 
 ## Ergänzung Teilpaket-Freigabe
 Die neue private ff_privacy_delivery enthält zusätzliche CASCADE-FK zu Empfängerkonto und Antrag, indirekte Betreiberreferenzen und einen Prüfhash. Keine Kopie des Exportinhalts. Aufbewahrung und Löschfolgen dieser Metadaten in künftiger Inventur berücksichtigen. Historische FK-Inventur nicht als aktuellen Paritätsnachweis interpretieren. Siehe [PRIVACY-DELIVERY-PILOT.md](PRIVACY-DELIVERY-PILOT.md).
+
+## Begrenztes Löschlabor
+[PRIVACY-SCOPE-AND-ERASURE-LAB.md](PRIVACY-SCOPE-AND-ERASURE-LAB.md): Privater SECURITY-INVOKER-Entwurf mit leeren Zulassungsdaten für synthetische Konten; nur eigene Suchaufträge und rein private Kalenderzeilen vorgesehen. Ausführungstest blockiert, keine Abnahme, kein Löschvollzug. Zwei neue CASCADE-FK (Allowlist zu Antrag/Auth) im künftigen Inventar berücksichtigen. Keine öffentlich nutzbare Funktion.

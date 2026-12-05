@@ -22,3 +22,6 @@ Vor Produktion: vollständiges Dateninventar und sachgerechte Prüfung der Recht
 
 ## Ergänzung: geschützte Bereitstellung
 Der [Teilpaket-Pilot](PRIVACY-DELIVERY-PILOT.md) ermöglicht nach expliziter Prüfung einen kontogebundenen Abruf ausschließlich strukturierter Daten. Keine automatische Zustellung der breiteren Entwurfsdaten, kein vollständiger Export, keine Datei.
+
+## Erweiterter Betreiberentwurf
+Der [neue Entwurf](PRIVACY-SCOPE-AND-ERASURE-LAB.md) ergänzt eigene gesendete Nachrichten und eigene Benachrichtigungsmetadaten. Fremde Nachrichtentexte und Verknüpfungen bleiben ausgeschlossen; keine automatische Zustellung. Die Angaben zum ursprünglichen Umfang oben sind historische Ausgangsbasis.

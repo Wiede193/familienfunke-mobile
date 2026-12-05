@@ -60,3 +60,10 @@ import {privacyDeliveryEnabled,readOwnPrivacyDelivery} from '../PrivacyDeliveryC
  assert.equal((await readOwnPrivacyDelivery({client:fixture(),userId:'A',requestId:'Q'})).payload.account.user_id,'A');
  for(const f of [{foreign:true},{changed:true},{rpcError:true}])await assert.rejects(readOwnPrivacyDelivery({client:fixture(f),userId:'A',requestId:'Q'}));
 }
+
+{
+ const sql=read('database/ff_privacy_scope_and_fixture_erasure_20261205.sql');
+ for(const guard of ["p_section='sent_messages' AND m.sender_id=target","p_section='notifications' AND n.user_id=target","CREATE FUNCTION private.ff_privacy_erase_fixture","private.ff_privacy_erase_fixture_allowlist a ON a.request_id=r.id AND a.user_id=r.user_id","r.status='reviewing'","r.user_id<>actor","REVOKE ALL ON FUNCTION private.ff_privacy_erase_fixture(uuid,text,text) FROM PUBLIC,anon,authenticated,service_role","ENABLE ROW LEVEL SECURITY","'account_deleted',false","family_event_id IS NULL AND partner_event_id IS NULL"])assert.ok(sql.includes(guard),guard);
+ assert.doesNotMatch(sql,/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.ff_privacy_erase_fixture/i);
+ assert.doesNotMatch(sql,/GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+private\.ff_privacy_erase_fixture/i);
+}

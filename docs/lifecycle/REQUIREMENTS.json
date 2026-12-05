@@ -673,7 +673,9 @@
         "database/ff_privacy_delivery_pilot_20261205.sql",
         "PrivacyDeliveryCore.mjs",
         "PrivacyDeliveryPilot.jsx",
-        "docs/lifecycle/PRIVACY-DELIVERY-PILOT.md"
+        "docs/lifecycle/PRIVACY-DELIVERY-PILOT.md",
+        "database/ff_privacy_scope_and_fixture_erasure_20261205.sql",
+        "docs/lifecycle/PRIVACY-SCOPE-AND-ERASURE-LAB.md"
       ],
       "automated": [
         "tests/check-private-push.mjs"
