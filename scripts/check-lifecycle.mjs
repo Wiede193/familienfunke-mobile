@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync,existsSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const read=p=>readFileSync(resolve(root,p),'utf8');
+const readJson=p=>JSON.parse(read(p));
+const unique=(xs,label)=>assert.equal(new Set(xs).size,xs.length,'Duplicate '+label);
+const nonempty=x=>typeof x==='string'&&x.trim().length>0;
+const sha=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x);
+const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x));
+const evidence=x=>typeof x==='string'&&(/^https:\/\/[^\s]+$/.test(x)||(/^evidence\/[A-Za-z0-9._/-]+$/.test(x)&&!x.includes('..')));
+const refs=(ids,set,label)=>{assert.ok(Array.isArray(ids),label);unique(ids,label);for(const id of ids)assert.ok(set.has(id),label+': '+id);};
+const fromTestName=x=>'tests/'+x;
+export function validateBaseline(){
+ const {requirements,historicalTests}=readJson('docs/lifecycle/REQUIREMENTS.json');
+ const {scenarios}=readJson('docs/lifecycle/ACCEPTANCE.json');
+ const {risks}=readJson('docs/lifecycle/RISKS.json');
+ const record=readJson('docs/lifecycle/RELEASE.json');
+ unique(requirements.map(r=>r.id),'requirement'); unique(scenarios.map(s=>s.id),'scenario');unique(risks.map(r=>r.id),'risk');
+ const ids=new Set(requirements.map(r=>r.id)),manual=new Set(scenarios.map(s=>s.id));
+ const testFiles=new Set(readdirSync(resolve(root,'tests')).filter(x=>/^check-.*\.mjs$/.test(x)).map(fromTestName));
+ const old=new Set(historicalTests.map(x=>x.path));unique(historicalTests.map(x=>x.path),'historical test');
+ for(const x of historicalTests){assert.ok(testFiles.has(x.path)&&testFiles.has(x.replacement)&&!old.has(x.replacement)&&nonempty(x.reason),'Historical test must have current replacement');}
+ const covered=new Set();
+ const coveredManual=new Set();
+ for(const r of requirements){
+  assert.match(r.id,/^FF-[A-Z]+-\d{3}$/); assert.ok(['critical','high','normal'].includes(r.priority)&&['baseline','partial','planned'].includes(r.implementation));
+  assert.ok(nonempty(r.title)&&nonempty(r.area)&&nonempty(r.acceptance),'Missing criterion '+r.id);
+  assert.ok(Array.isArray(r.design)&&r.design.length,'Missing design '+r.id);
+  for(const p of r.design)assert.ok(!p.includes('..')&&existsSync(resolve(root,p)),r.id+' missing design '+p);
+  refs(r.automated,testFiles,r.id+' automated');
+  refs(r.manual,manual,r.id+' manual');
+  assert.ok(r.automated.length+r.manual.length>0,r.id+' no test');
+  if(r.priority==='critical')assert.ok(r.manual.length,r.id+' needs manual acceptance');
+  for(const p of r.automated){assert.ok(!old.has(p),'Historical test counted as active: '+p);covered.add(p);}
+  for(const m of r.manual)coveredManual.add(m);
+ }
+ for(const s of scenarios){assert.match(s.id,/^M\d{2}$/);assert.ok(nonempty(s.procedure)&&nonempty(s.expected)&&nonempty(s.environment)&&s.requiredForPublicRelease===true);assert.ok(coveredManual.has(s.id),'Unlinked scenario '+s.id);}
+ for(const r of risks){
+  assert.match(r.id,/^R\d{2}$/);assert.ok([r.likelihood,r.impact].every(n=>Number.isInteger(n)&&n>=1&&n<=5));assert.equal(r.score,r.likelihood*r.impact);
+  assert.ok(nonempty(r.owner)&&nonempty(r.treatment)&&['open','mitigated','accepted','closed'].includes(r.status));refs(r.requirements,ids,r.id);refs(r.acceptance,manual,r.id);assert.ok(r.requirements.length&&r.acceptance.length);
+ }
+ // Trace actual Native-CI command references, not mere presence in package.json.
+ const wf=read('.github/workflows/native-checks.yml'),scripts=readJson('package.json').scripts,ci=new Set();
+ for(const m of wf.matchAll(/npm run ([\w:-]+)/g))for(const t of String(scripts[m[1]]||'').matchAll(/tests\/[\w-]+\.mjs/g))ci.add(t[0]);
+ for(const m of wf.matchAll(/node (?:--test )?(tests\/[\w-]+\.mjs)/g))ci.add(m[1]);
+ for(const p of testFiles)if(!old.has(p)){assert.ok(covered.has(p),'Unmapped test '+p);assert.ok(ci.has(p),'Not run in Native CI '+p);}
+ for(const p of ci)assert.ok(testFiles.has(p)&&!old.has(p),'CI has unknown/historical test '+p);
+ const checkIds=record.checks.map(x=>x.id);unique(checkIds,'release check');refs(checkIds,manual,'release checks');assert.equal(checkIds.length,manual.size,'Missing release check');
+ for(const c of record.checks)assert.ok(['pending','pass','fail'].includes(c.status));
+ assert.ok(['NO_GO','GO'].includes(record.decision));
+ refs(record.openCriticalRisks,new Set(risks.map(r=>r.id)),'open critical risks');
+ const critical=risks.filter(r=>r.score>=15&&r.status!=='closed').map(r=>r.id);
+ for(const id of critical)assert.ok(record.openCriticalRisks.includes(id),'Critical risk omitted: '+id);
+ return {requirements:requirements.length,manual:manual.size,risks:risks.length,activeTests:testFiles.size-old.size,historical:old.size,record};
+}
+export function validateRelease(record,mobile,admin){
+ assert.ok(sha(mobile)&&sha(admin),'Full mobile and admin commit SHAs required');
+ assert.equal(record.decision,'GO','NO_GO: no operator release decision');
+ assert.equal(record.mobileCommit,mobile,'Mobile candidate does not match approval');
+ assert.equal(record.adminCommit,admin,'Admin candidate does not match approval');
+ assert.ok(nonempty(record.approvedBy)&&date(record.approvedOn),'Operator approval missing');
+ assert.ok(evidence(record.nativeCi)&&evidence(record.adminCi),'CI references missing');
+ assert.equal(record.openCriticalRisks.length,0,'Critical risks remain open');
+ for(const c of record.checks){
+  assert.equal(c.status,'pass',c.id+' not passed');
+  assert.equal(c.mobileCommit,mobile,c.id+' wrong mobile baseline');
+  assert.equal(c.adminCommit,admin,c.id+' wrong admin baseline');
+  assert.ok(evidence(c.evidence)&&nonempty(c.reviewedBy)&&date(c.reviewedOn),c.id+' incomplete evidence');
+ }
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ try{
+  const result=validateBaseline();
+  if(process.argv[2]==='--release'){validateRelease(result.record,process.argv[3],process.argv[4]);console.log('Formal record complete; independent review still required.');}
+  else if(process.argv.length>2)throw Error('Unknown arguments');
+  else console.log('Lifecycle baseline: '+JSON.stringify({requirements:result.requirements,manual:result.manual,risks:result.risks,activeTests:result.activeTests,historical:result.historical}));
+ }catch(e){console.error('Lifecycle gate: '+e.message);process.exitCode=1;}
+}

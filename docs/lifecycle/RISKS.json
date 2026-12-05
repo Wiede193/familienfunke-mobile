@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "scale": "Wahrscheinlichkeit und Auswirkung 1..5; vorläufiger Score Produkt; ab 15 kritisch, kein stilles Akzeptieren.",
+  "risks": [
+    {
+      "id": "R01",
+      "description": "Unberechtigter Zugriff auf Familien-/Kinderfotos",
+      "likelihood": 3,
+      "impact": 5,
+      "score": 15,
+      "requirements": [
+        "FF-SEC-003",
+        "FF-SEC-005"
+      ],
+      "acceptance": [
+        "M04",
+        "M05"
+      ],
+      "owner": "Entwickler / Sicherheit",
+      "treatment": "RLS, private Buckets, authentifizierte Downloads; echte HTTP- und Cache-Tests fehlen.",
+      "status": "open"
+    },
+    {
+      "id": "R02",
+      "description": "Unbefugter Chat, Kontakt oder Kontowechsel-Datenleck",
+      "likelihood": 3,
+      "impact": 5,
+      "score": 15,
+      "requirements": [
+        "FF-SEC-001",
+        "FF-SEC-002",
+        "FF-CHAT-001"
+      ],
+      "acceptance": [
+        "M01",
+        "M03"
+      ],
+      "owner": "Entwickler / Sicherheit",
+      "treatment": "SQL-Tests bestanden; echte getrennte Sessions und Geräte ausstehend.",
+      "status": "open"
+    },
+    {
+      "id": "R03",
+      "description": "Unvollständige Erwachsenenprüfung oder Moderation",
+      "likelihood": 3,
+      "impact": 5,
+      "score": 15,
+      "requirements": [
+        "FF-AUTH-002",
+        "FF-CHAT-001",
+        "FF-AI-001"
+      ],
+      "acceptance": [
+        "M02",
+        "M09",
+        "M20"
+      ],
+      "owner": "Betreiber / Moderation",
+      "treatment": "Manuelle Prüfung, Moderations-Fail-Closed; Produktionskapazität/Identitätsverfahren nicht abgenommen.",
+      "status": "open"
+    },
+    {
+      "id": "R04",
+      "description": "Datensatzverlust oder Restore nicht möglich",
+      "likelihood": 4,
+      "impact": 5,
+      "score": 20,
+      "requirements": [
+        "FF-OPS-002"
+      ],
+      "acceptance": [
+        "M16"
+      ],
+      "owner": "Betreiber / Betrieb",
+      "treatment": "Sicherungsskript vorbereitet, keine echte verschlüsselte Sicherung oder Wiederherstellung.",
+      "status": "open"
+    },
+    {
+      "id": "R05",
+      "description": "Fehlerhafte Kontolöschung / Offenlegung Dritter",
+      "likelihood": 4,
+      "impact": 5,
+      "score": 20,
+      "requirements": [
+        "FF-PRIV-002"
+      ],
+      "acceptance": [
+        "M15",
+        "M16"
+      ],
+      "owner": "Betreiber / Datenschutz",
+      "treatment": "Vorprüfung vorhanden; Export/Löschung und Aufbewahrung ungeklärt.",
+      "status": "open"
+    },
+    {
+      "id": "R06",
+      "description": "Ungeeignete Basarinhalte durch Direktveröffentlichung",
+      "likelihood": 4,
+      "impact": 5,
+      "score": 20,
+      "requirements": [
+        "FF-MARKET-003"
+      ],
+      "acceptance": [
+        "M06",
+        "M09",
+        "M20"
+      ],
+      "owner": "Betreiber / Moderation",
+      "treatment": "Wortfilter und Community-Meldungen sind keine vollständige Inhaltsprüfung; Fotos/Kinderschutz/Moderations-SLA prüfen.",
+      "status": "open"
+    },
+    {
+      "id": "R07",
+      "description": "Kosten- oder Kapazitätsüberschreitung",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "requirements": [
+        "FF-AI-001",
+        "FF-PERF-001",
+        "FF-OPS-001"
+      ],
+      "acceptance": [
+        "M14",
+        "M17"
+      ],
+      "owner": "Betreiber / Betrieb",
+      "treatment": "Quota und Messwerte, aber repräsentativer Lasttest/Alarmzustellung ausstehend.",
+      "status": "open"
+    },
+    {
+      "id": "R08",
+      "description": "Ausfall der Online-Karte oder Videowiedergabe",
+      "likelihood": 4,
+      "impact": 3,
+      "score": 12,
+      "requirements": [
+        "FF-MAP-001",
+        "FF-TV-001"
+      ],
+      "acceptance": [
+        "M11"
+      ],
+      "owner": "Entwickler",
+      "treatment": "Providerabhängigkeit, alte Emulatorfehler; echte Geräteabnahme fehlt.",
+      "status": "open"
+    },
+    {
+      "id": "R09",
+      "description": "Barrieren und komplizierte Navigation",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "requirements": [
+        "FF-UX-001",
+        "FF-A11Y-001"
+      ],
+      "acceptance": [
+        "M07",
+        "M13"
+      ],
+      "owner": "Produkt / QA",
+      "treatment": "Automatische UX-Tests vorhanden; menschliche Validierung ausstehend.",
+      "status": "open"
+    },
+    {
+      "id": "R10",
+      "description": "Veraltete oder falsche Hilfen/Veranstaltungen",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "requirements": [
+        "FF-KNOW-001",
+        "FF-EVT-001",
+        "FF-EVT-002"
+      ],
+      "acceptance": [
+        "M12"
+      ],
+      "owner": "Redaktion",
+      "treatment": "Quellen und Synchronisierung, Stichprobe/Freshness und Verantwortliche ausstehend.",
+      "status": "open"
+    },
+    {
+      "id": "R11",
+      "description": "Falsches Projekt oder Zugangsdaten bei Tests/Builds",
+      "likelihood": 3,
+      "impact": 5,
+      "score": 15,
+      "requirements": [
+        "FF-SEC-005",
+        "FF-MGMT-002"
+      ],
+      "acceptance": [
+        "M03",
+        "M19"
+      ],
+      "owner": "Entwickler / Betrieb",
+      "treatment": "Staging-Guards; Preview-Ziel, CI-Secrets und Produktionskonfiguration getrennt nachweisen.",
+      "status": "open"
+    },
+    {
+      "id": "R12",
+      "description": "Abhängigkeit / unsicheres Paketupdate",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "requirements": [
+        "FF-MGMT-001",
+        "FF-MGMT-002"
+      ],
+      "acceptance": [
+        "M19"
+      ],
+      "owner": "Entwickler",
+      "treatment": "Lockfile; Native CI verändert Abhängigkeiten via expo install --fix; reproduzierbare Freigabe und Audit offen.",
+      "status": "open"
+    },
+    {
+      "id": "R13",
+      "description": "Rechts-/Store-Anforderungen oder Anbieterbedingungen fehlen",
+      "likelihood": 4,
+      "impact": 5,
+      "score": 20,
+      "requirements": [
+        "FF-PRIV-002",
+        "FF-MGMT-002",
+        "FF-TV-001"
+      ],
+      "acceptance": [
+        "M18",
+        "M20"
+      ],
+      "owner": "Betreiber / fachliche Prüfung",
+      "treatment": "Rechtsgrundlagen, Verträge, Store-Angaben, Lizenzen und Löschseite noch abnehmen.",
+      "status": "open"
+    },
+    {
+      "id": "R14",
+      "description": "Keine eindeutige Verantwortlichkeit oder Stilllegungsplanung",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "requirements": [
+        "FF-OPS-003",
+        "FF-MGMT-002"
+      ],
+      "acceptance": [
+        "M18",
+        "M19"
+      ],
+      "owner": "Betreiber",
+      "treatment": "Rollen als Vorschlag; konkrete Personen/Vertretung und Freigabe ausstehend.",
+      "status": "open"
+    },
+    {
+      "id": "R15",
+      "description": "Staging-Prüfskript kann wegen fehlender Konfiguration nicht starten",
+      "likelihood": 4,
+      "impact": 4,
+      "score": 16,
+      "requirements": [
+        "FF-SEC-005",
+        "FF-CHAT-001",
+        "FF-MGMT-002"
+      ],
+      "acceptance": [
+        "M03",
+        "M09"
+      ],
+      "owner": "Entwickler / Betreiber",
+      "treatment": "3 freigegebene Testkonten, 2 sichtbar; kein bestätigter Secret-/HTTP-Lauf, nicht mit synthetischem SQL verwechseln.",
+      "status": "open"
+    },
+    {
+      "id": "R16",
+      "description": "Veraltete Basar-Tests geben falsche Sicherheit",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "requirements": [
+        "FF-MARKET-003",
+        "FF-MGMT-001"
+      ],
+      "acceptance": [
+        "M06",
+        "M19"
+      ],
+      "owner": "Entwickler / QA",
+      "treatment": "Zwei historische Tests explizit dokumentieren; aktuelle Serverprüfungen und CI-Traceability sichern.",
+      "status": "open"
+    }
+  ]
+}

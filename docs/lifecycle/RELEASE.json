@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "decision": "NO_GO",
+  "mobileCommit": null,
+  "adminCommit": null,
+  "approvedBy": null,
+  "approvedOn": null,
+  "nativeCi": null,
+  "adminCi": null,
+  "openCriticalRisks": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R11",
+    "R13",
+    "R15"
+  ],
+  "checks": [
+    {
+      "id": "M01",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M02",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M03",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M04",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M05",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M06",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M07",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M08",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M09",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M10",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M11",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M12",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M13",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M14",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M15",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M16",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M17",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M18",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M19",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    },
+    {
+      "id": "M20",
+      "status": "pending",
+      "mobileCommit": null,
+      "adminCommit": null,
+      "evidence": null,
+      "reviewedBy": null,
+      "reviewedOn": null
+    }
+  ],
+  "note": "Interner Sperrvermerk. Vorherige Build- und SQL-Erfolge sind keine Abnahme eines neuen Release-Kandidaten. Keine öffentliche Veröffentlichung."
+}

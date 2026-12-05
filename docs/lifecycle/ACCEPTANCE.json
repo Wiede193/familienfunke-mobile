@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "M01",
+      "title": "App-Login und Kontowechsel",
+      "environment": "iOS und Android",
+      "procedure": "Mit A anmelden, persönliche Ansichten öffnen, abmelden; mit B auf demselben Gerät anmelden. Ungültiges Passwort prüfen.",
+      "expected": "Keine alte Sitzung/Inhalte/Fehler sichtbar; neue Sitzung korrekt; kein Login bei falschen Daten.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M02",
+      "title": "Verifizierung und Sperrstatus",
+      "environment": "Staging/API + Geräte",
+      "procedure": "Synthetische unverifizierte, aktive und suspendierte Konten vergleichen; Status nur über autorisierten Betreiber ändern.",
+      "expected": "Unverifizierte/suspendierte Konten können keine fremden geschützten Inhalte oder neuen Kontakte abrufen.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M03",
+      "title": "Drei-Konten-Abnahme",
+      "environment": "Staging HTTP + iOS/Android",
+      "procedure": "A/B sichtbare freigegebene Profile; C Kontrollkonto. Kontakt anfragen/annehmen, Nachrichten hin/her; fremde RPC, Merkliste und Kalender; C darf keinen Chat lesen; Replay; Block/Entblock.",
+      "expected": "Kein unerlaubter Zugriff, keine doppelte Nachricht; alte Chats bleiben lesbar, neue Aktionen bei Block gesperrt.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M04",
+      "title": "Fotos und Blockierung",
+      "environment": "Staging HTTP + Geräte",
+      "procedure": "Synthetisches Bild vor/nach Freigabe aus A, B, C lesen; A blockiert B; erneuter authentifizierter Download; Cache und Altlinks separat beurteilen.",
+      "expected": "Eigentümer und berechtigter Kontakt wie vorgesehen; unberechtigte neue Abrufe gesperrt; Altlink-Laufzeit dokumentiert.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M05",
+      "title": "Upload- und Schreibrechte",
+      "environment": "Staging HTTP + Geräte",
+      "procedure": "JPEG in beide privaten Buckets laden, fremden Pfad und fremde Anzeige ändern; Pending/Approved vergleichen, Datei löschen.",
+      "expected": "Eigene erlaubte Aktionen bestätigt, fremde Aktionen verweigert; tatsächliche Datei und Metadaten stimmen überein.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M06",
+      "title": "Basar-Journey",
+      "environment": "iOS und Android + Staging",
+      "procedure": "Suchen/filtern, Inserat/Kiste erstellen, Upload abbrechen/fortsetzen, veröffentlichen, merken, Alarm ändern, melden, als vergeben markieren; unzulässigen Text und unabhängige Meldungen prüfen.",
+      "expected": "Korrekte Ergebnisse und Zustände, keine fremde Änderung oder Duplikate; Sperr- und Moderationsweg wirksam.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M07",
+      "title": "Produkt-Funktionsjourneys",
+      "environment": "iOS und Android",
+      "procedure": "Start, Familie/Hobby, Karte, Wissen, Kalender, Treffen, Partner, Ausflugsplaner, Spiele, Push, Inbox und Hilfe durchlaufen.",
+      "expected": "Je Aufgabe Soll/Ist, Screenshots ohne private Daten, Navigationsschritte und Fehler protokolliert; keine Kernaufgabe blockiert.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M08",
+      "title": "Admin- und MFA-Abnahme",
+      "environment": "Staging Admin-Web",
+      "procedure": "Normalnutzer, Moderator und Hauptadministrator getrennt; AAL1/AAL2, Rollenentzug, Warteschlange und geschützte Technik-/Kosten-/Löschvorprüfung prüfen.",
+      "expected": "Nicht erlaubte Rollen erhalten keine Daten oder Aktionen; nur autorisierte Rollen sehen erlaubte Ansichten.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M09",
+      "title": "Moderations- und KI-Fehlerpfad",
+      "environment": "Staging HTTP",
+      "procedure": "Mit eigenem Testschlüssel unbedenklichen und zurückgehaltenen Text, Quota, Ausfall der Moderation, Fotoentscheidung und Basar-Regeln prüfen. Keine echten Familienfotos.",
+      "expected": "Erlaubte Nachricht gespeichert, verweigerte/unklare Entscheidung nicht gespeichert; Kontingente und Kostenpfad nachvollziehbar.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M10",
+      "title": "Netzwerk und Wiederanlauf",
+      "environment": "iOS und Android",
+      "procedure": "WLAN vor/bei/nach einer Schreibbestätigung abschalten, doppelt tippen, Hintergrund/Vordergrund, App neu starten; Entwurf und Chat wieder öffnen.",
+      "expected": "Keine unkontrollierte Wiederholung/Duplikate, ehrliche Statusmeldung, kontrollierte Wiederherstellung.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M11",
+      "title": "Online-Karte und TV",
+      "environment": "iOS und Android mit Netz",
+      "procedure": "Berlin/Oder-Spree, Zoom, Marker und Anbieterseite; Video-Einwilligung, tatsächliches Abspielen oder klarer Original-Link bei Providerblockade; Opt-out.",
+      "expected": "Karte nutzbar; Wiedergabe oder klar dokumentierte zulässige Alternative. Nicht einfach Wiedergabe als bestanden markieren.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M12",
+      "title": "Quellenprüfung",
+      "environment": "Redaktion",
+      "procedure": "Stichprobe je Region und Kategorie; Daten, Links, Anbieter, Datum und Status gegen Originalquelle prüfen; veraltete/fehlerhafte Einträge kennzeichnen.",
+      "expected": "Mindestens 10 unterschiedliche Quellen je Inhaltsgruppe bei Release, keine ungeklärten kritischen Falschangaben.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M13",
+      "title": "Barrierefreiheit und echte Nutzer",
+      "environment": "Geräte + mindestens fünf freiwillige erwachsene Testpersonen",
+      "procedure": "Kleine/große Displays, 100/150% Schrift, TalkBack/VoiceOver, Kernaufgaben ohne Anleitung; Aufgabenabschluss, Fehlklicks, Zeit und Rückmeldung dokumentieren.",
+      "expected": "Keine abgeschnittenen Kernaktionen, keine unbedienbaren Pflichtschritte; mindestens 4/5 pro Kernaufgabe als vorgeschlagene Zielmarke.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M14",
+      "title": "Last- und Kapazitätsnachweis",
+      "environment": "Staging",
+      "procedure": "Repräsentative synthetische Daten, vereinbarte Last, p95/p99 und Fehlerrate; getrennte Lese-/Schreibszenarien; zunächst kleine Last, kein Produktionsziel.",
+      "expected": "p95 <= 2s, Fehler <= 1% als vorläufiges Ziel; Abweichung führt zu Risikoentscheidung, nicht zu erfundener Kapazitätsangabe.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M15",
+      "title": "Betroffenenrechte",
+      "environment": "Staging + Betreiber",
+      "procedure": "Testantrag Auskunft/Export/Löschung, Duplikat und fremde Abfrage; Identitätsprüfung; vollständigen Export und kontrollierte Löschung inkl. Dateien, Sessions und Ausnahmen durchführen.",
+      "expected": "Anträge nur berechtigt; Export geschützt; Löschumfang und verbleibende rechtmäßige Speicherung nachvollziehbar; kein echtes Konto löschen.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M16",
+      "title": "Backup/Restore/Versionsrückkehr",
+      "environment": "Isolierte Wiederherstellungsumgebung",
+      "procedure": "Verschlüsseltes Archiv, Dateiprüfung, Schlüsselwiederherstellung, Test-Restore, Auth/RLS/Storage, App-Start und Rückkehr zu kompatibler Version; Zeiten messen.",
+      "expected": "Sicherung lesbar, Daten/Dateien geprüft, kein Produktionsüberschreiben, RPO/RTO gemessen; Löschkonzept berücksichtigt Backups.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M17",
+      "title": "Alarm und Betriebsstatus",
+      "environment": "Betreiber + Staging",
+      "procedure": "Testwarnung, überalterten Messpunkt, fehlgeschlagene Abfrage und Entwarnung simulieren; Empfang und Reaktion dokumentieren.",
+      "expected": "Alarm erreicht benannten Empfänger; keine privaten Inhalte; Störung/fehlende Messung unterscheidbar.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M18",
+      "title": "Wartung, Lieferanten und Stilllegung",
+      "environment": "Betreiber",
+      "procedure": "Ansprechpartner, Vertrags-/Lizenz-/Datenschutzunterlagen und Beendigungsschritte prüfen; Wiederherstellung und Stilllegung als Planspiel.",
+      "expected": "Verantwortliche benannt; Übergabe, Datenrechte, Schlüssel, Dienste und Aufbewahrung geklärt; keine versehentliche Löschung.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M19",
+      "title": "Release-Evidenz und Risikoentscheidung",
+      "environment": "Betreiber + Reviewer",
+      "procedure": "App/Admin-Commit, CI-Links, Staging-Stand, Testprotokolle, Restrisiken, Rückkehrplan und Betreiberentscheidung prüfen.",
+      "expected": "Alle Pflichtnachweise für identische Release-Baseline vorliegend; kein offener kritischer Blocker, ausdrückliche Freigabe.",
+      "requiredForPublicRelease": true
+    },
+    {
+      "id": "M20",
+      "title": "Store, Recht und Kinderschutz",
+      "environment": "Betreiber + fachlicher Reviewer",
+      "procedure": "Datenschutz/Impressum, Vertragsunterlagen, Alters-/Kinderschutz, Moderation, Kontolöschungsweg, App-Store-Formulare und externe Löschseite prüfen.",
+      "expected": "Freigabe durch zuständige Person dokumentiert; keine Behauptung rechtlicher Konformität ohne Prüfung.",
+      "requiredForPublicRelease": true
+    }
+  ]
+}

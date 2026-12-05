@@ -1,0 +1,758 @@
+{
+  "schemaVersion": 1,
+  "baseline": "b056243a309820a6a46fcd67376e04d59caed1f0",
+  "requirements": [
+    {
+      "id": "FF-AUTH-001",
+      "priority": "critical",
+      "area": "Konto",
+      "title": "Einladung und Konto-Zugang",
+      "acceptance": "Nur eingerichtete Konten können sich anmelden; kein allgemeiner Registrierungsweg; abgewiesene Anmeldung erzeugt keine Sitzung.",
+      "implementation": "baseline",
+      "design": [
+        "supabase.js",
+        "App.jsx"
+      ],
+      "automated": [
+        "tests/check-security-hardening.mjs",
+        "tests/check-app-network.mjs"
+      ],
+      "manual": [
+        "M01",
+        "M02"
+      ]
+    },
+    {
+      "id": "FF-AUTH-002",
+      "priority": "critical",
+      "area": "Konto",
+      "title": "Erwachsenenfreigabe",
+      "acceptance": "Unverifizierte oder suspendierte Konten erhalten weder fremde freigegebene Familienprofile noch neue Kontakte, Nachrichten oder fremde private Fotos.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "database/ff_security_hardening_20261121.sql"
+      ],
+      "automated": [
+        "tests/check-security-hardening.mjs",
+        "tests/check-social-app.mjs"
+      ],
+      "manual": [
+        "M02",
+        "M03"
+      ]
+    },
+    {
+      "id": "FF-SEC-001",
+      "priority": "critical",
+      "area": "Sicherheit",
+      "title": "Blockieren und Altchat",
+      "acceptance": "Beide Richtungen neuer Nachrichten und Kontaktannahmen sind nach Blockierung serverseitig gesperrt; ältere Chats bleiben für ursprüngliche Teilnehmer lesbar; Dritte erhalten keinen Zugriff.",
+      "implementation": "baseline",
+      "design": [
+        "database/ff_contact_block_guard_20261127.sql",
+        "BlockedAccountsPanel.jsx"
+      ],
+      "automated": [
+        "tests/check-block-contact-app.mjs",
+        "tests/check-block-pages.mjs",
+        "tests/check-server-chat-idempotency.mjs"
+      ],
+      "manual": [
+        "M03",
+        "M04"
+      ]
+    },
+    {
+      "id": "FF-SEC-002",
+      "priority": "critical",
+      "area": "Sicherheit",
+      "title": "Kontotrennung",
+      "acceptance": "Nach Abmeldung und Anmeldung eines anderen Kontos werden keine privaten Inhalte des vorherigen Kontos gerendert; alte asynchrone Antworten dürfen den neuen Zustand nicht überschreiben.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "RequestGeneration.js"
+      ],
+      "automated": [
+        "tests/check-request-generation.mjs",
+        "tests/check-app-data-flows.mjs",
+        "tests/check-app-network.mjs"
+      ],
+      "manual": [
+        "M01",
+        "M03"
+      ]
+    },
+    {
+      "id": "FF-SEC-003",
+      "priority": "critical",
+      "area": "Sicherheit",
+      "title": "Private Fotos",
+      "acceptance": "Eigentümer kann eigene Datei lesen; unfreigegebene Bilder sind für andere verborgen; freigegebene Profilfotos nur für berechtigte Kontakte; Blockierung unterbindet neue authentifizierte Downloads; keine öffentliche Bucket-Freigabe.",
+      "implementation": "baseline",
+      "design": [
+        "SignedPhotoUrls.js",
+        "App.jsx",
+        "database/ff_events_photos_cursor_20261122.sql"
+      ],
+      "automated": [
+        "tests/check-signed-urls.mjs",
+        "tests/check-event-photo-app.mjs",
+        "tests/check-event-photo-pages.mjs",
+        "tests/check-viral-load.mjs"
+      ],
+      "manual": [
+        "M04",
+        "M05"
+      ]
+    },
+    {
+      "id": "FF-SEC-004",
+      "priority": "critical",
+      "area": "Sicherheit",
+      "title": "Admin und MFA",
+      "acceptance": "Normale und anonyme Nutzer erhalten keine Admin-Daten. Betreiberfunktionen für Hauptadministrator erfordern tatsächliche zweite Faktorstufe; Rollenentzug sperrt Zugriff.",
+      "implementation": "baseline",
+      "design": [
+        "database/ff_admin_mfa_staged.sql",
+        "database/ff_admin_ops_status_20261201.sql",
+        "database/ff_privacy_requests_20261201.sql"
+      ],
+      "automated": [
+        "tests/check-mfa-ai-limits.mjs",
+        "tests/check-security-hardening.mjs"
+      ],
+      "manual": [
+        "M08"
+      ]
+    },
+    {
+      "id": "FF-SEC-005",
+      "priority": "critical",
+      "area": "Sicherheit",
+      "title": "Datenbank und API",
+      "acceptance": "Alle öffentlich exponierten App-Tabellen haben RLS; ein nicht berechtigter Zugriff über API/RPC/Storage ergibt keinen fremden Datensatz; Secret-/Service-Role-Key bleibt serverseitig.",
+      "implementation": "baseline",
+      "design": [
+        "supabase.js",
+        "database/ff_security_hardening_20261121.sql"
+      ],
+      "automated": [
+        "tests/check-security-hardening.mjs",
+        "tests/check-ops-readiness.mjs"
+      ],
+      "manual": [
+        "M03",
+        "M05",
+        "M08"
+      ]
+    },
+    {
+      "id": "FF-SOC-001",
+      "priority": "high",
+      "area": "Familien",
+      "title": "Profil und Sichtbarkeit",
+      "acceptance": "Profil und Interessen sind freiwillig; nicht sichtbare Profile erscheinen nicht in der Entdeckung; Suche liefert nach Region und Interessen passende freigegebene Profile; blockierte Familien fehlen.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "FamilyInterests.js",
+        "SocialPages.js"
+      ],
+      "automated": [
+        "tests/check-social-pages.mjs",
+        "tests/check-social-app.mjs",
+        "tests/check-home-personalization.mjs"
+      ],
+      "manual": [
+        "M03",
+        "M07"
+      ]
+    },
+    {
+      "id": "FF-SOC-002",
+      "priority": "critical",
+      "area": "Familien",
+      "title": "Kontaktanfrage",
+      "acceptance": "Ein Antrag pro ungeordnetem Familienpaar; nur der berechtigte Empfänger kann annehmen; nicht bestätigte Kontakte können keine Nachrichten senden; Replay erzeugt keinen zweiten Antrag.",
+      "implementation": "baseline",
+      "design": [
+        "database/ff_chat_contact_idempotency_20261122.sql",
+        "database/ff_contact_block_guard_20261127.sql"
+      ],
+      "automated": [
+        "tests/check-server-chat-idempotency.mjs",
+        "tests/check-social-app.mjs"
+      ],
+      "manual": [
+        "M03"
+      ]
+    },
+    {
+      "id": "FF-CHAT-001",
+      "priority": "critical",
+      "area": "Nachrichten",
+      "title": "Versand und Moderation",
+      "acceptance": "Nur bestätigte aktive Kontakte können moderierte Nachrichten senden; Dritte werden abgewiesen; 5-Nachrichten-Limit ohne Antwort greift; Fehler der Moderation führen nicht zur Speicherung.",
+      "implementation": "baseline",
+      "design": [
+        "supabase/functions/send-message/index.ts",
+        "supabase/functions/moderate-content/index.ts"
+      ],
+      "automated": [
+        "tests/check-server-chat-idempotency.mjs",
+        "tests/check-security-hardening.mjs"
+      ],
+      "manual": [
+        "M03",
+        "M09"
+      ]
+    },
+    {
+      "id": "FF-CHAT-002",
+      "priority": "critical",
+      "area": "Nachrichten",
+      "title": "Idempotenter Versand",
+      "acceptance": "Erneuter Versand derselben Anfrage-ID und desselben Textes speichert höchstens eine Nachricht und erzeugt keine doppelte Benachrichtigung; geänderter Text mit gleicher ID wird abgelehnt.",
+      "implementation": "baseline",
+      "design": [
+        "ChatSendIntent.js",
+        "supabase/functions/send-message/index.ts"
+      ],
+      "automated": [
+        "tests/check-chat-intents.mjs",
+        "tests/check-server-chat-idempotency.mjs"
+      ],
+      "manual": [
+        "M03",
+        "M10"
+      ]
+    },
+    {
+      "id": "FF-MARKET-001",
+      "priority": "high",
+      "area": "Basar",
+      "title": "Suche und Filter",
+      "acceptance": "Kategorie, Preis, Angebotsart, Sortierung und Suchtext wirken zusammen; Suche verwendet begrenzte Seiten und lädt nicht alle Fotos global.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "MarketArticleFacts.js",
+        "database/ff_market_search_index.sql"
+      ],
+      "automated": [
+        "tests/check-market-search.mjs",
+        "tests/check-viral-load.mjs",
+        "tests/check-map-photo-a11y.mjs"
+      ],
+      "manual": [
+        "M06"
+      ]
+    },
+    {
+      "id": "FF-MARKET-002",
+      "priority": "critical",
+      "area": "Basar",
+      "title": "Anzeigen und Bilder",
+      "acceptance": "Nur der aktive Eigentümer kann eigene Anzeige mit Bild veröffentlichen oder als vergeben markieren; Entwürfe sind für Dritte verborgen; fehlgeschlagene Uploads bleiben wiederaufnehmbar; fremde Änderung wird abgewiesen.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "database/ff_market_gallery_favorites_edit.sql",
+        "database/ff_market_close_listing.sql"
+      ],
+      "automated": [
+        "tests/check-market-community.mjs",
+        "tests/check-market-partner-app.mjs",
+        "tests/check-market-partner-pages.mjs"
+      ],
+      "manual": [
+        "M05",
+        "M06",
+        "M10"
+      ]
+    },
+    {
+      "id": "FF-MARKET-003",
+      "priority": "critical",
+      "area": "Basar",
+      "title": "Inhaltsregeln und Meldung",
+      "acceptance": "Kostenpflichtige automatische Basar-KI bleibt ausgeschaltet, solange nicht freigegeben; gesperrte Wörter werden serverseitig abgefangen; Meldewege funktionieren, unabhängige Meldungen lösen die dokumentierte Schwelle aus; kein Versprechen vollständiger Bild-/Textmoderation.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "FAMILIENBASAR-REGELN.md",
+        "supabase/functions/ff-market-review/index.ts"
+      ],
+      "automated": [
+        "tests/check-market-community.mjs",
+        "tests/check-mfa-ai-limits.mjs"
+      ],
+      "manual": [
+        "M06",
+        "M09"
+      ]
+    },
+    {
+      "id": "FF-MARKET-004",
+      "priority": "high",
+      "area": "Basar",
+      "title": "Merkliste und Preisalarm",
+      "acceptance": "Merkliste und Suchaufträge gehören ausschließlich zum jeweiligen Konto; Preisalarm kann deaktiviert werden; gesperrte Anzeigen sind nicht sichtbar.",
+      "implementation": "baseline",
+      "design": [
+        "SavedMarketSearches.jsx",
+        "PriceAlertPreference.jsx",
+        "database/ff_saved_market_searches.sql"
+      ],
+      "automated": [
+        "tests/check-saved-market-searches.mjs",
+        "tests/check-market-price-alerts.mjs"
+      ],
+      "manual": [
+        "M06",
+        "M03"
+      ]
+    },
+    {
+      "id": "FF-MARKET-005",
+      "priority": "high",
+      "area": "Basar",
+      "title": "Kistenmodus",
+      "acceptance": "Entwurf und zugeordnete Bilder bleiben beim Wechsel der Ansicht erhalten; Kiste kann nur kontrolliert veröffentlicht werden; lokal gespeicherte Entwürfe sind kontogetrennt.",
+      "implementation": "baseline",
+      "design": [
+        "MarketBoxStorage.js",
+        "MarketBoxPackage.js",
+        "App.jsx"
+      ],
+      "automated": [
+        "tests/check-box-ux.mjs"
+      ],
+      "manual": [
+        "M06",
+        "M10"
+      ]
+    },
+    {
+      "id": "FF-MAP-001",
+      "priority": "high",
+      "area": "Karte",
+      "title": "Ortssuche und Karte",
+      "acceptance": "Mindestens Berlin und Oder-Spree liefern Online-Kartenmerkmale; Zoom und Marker funktionieren; Anbieterlink und Quellenangaben sind zugänglich; Ausfall wird verständlich angezeigt.",
+      "implementation": "baseline",
+      "design": [
+        "FamilyMap.jsx",
+        "FamilyMapSearch.js",
+        "supabase/functions/ff-family-map-search/index.ts"
+      ],
+      "automated": [
+        "tests/check-interactive-map.mjs",
+        "tests/check-geocoding.mjs",
+        "tests/check-map-accessibility.mjs",
+        "tests/check-healthy-map.mjs"
+      ],
+      "manual": [
+        "M07",
+        "M11"
+      ]
+    },
+    {
+      "id": "FF-KNOW-001",
+      "priority": "high",
+      "area": "Wissen",
+      "title": "Quellen und Offline-Hilfe",
+      "acceptance": "Amtliche Hilfen, Inklusion und Familienthemen sind nach Stichwort erreichbar; Quellenlinks sind vorhanden; keine unbestätigten aktuellen Beträge als Tatsachen ausgeben.",
+      "implementation": "baseline",
+      "design": [
+        "FamilyKnowledgeAnswer.js",
+        "FamilyKnowledgeCatalog.js",
+        "GermanyFamilyDirectory.js"
+      ],
+      "automated": [
+        "tests/check-germany-state-services.mjs",
+        "tests/check-offline-knowledge.mjs",
+        "tests/check-regional-knowledge.mjs",
+        "tests/check-inclusion-knowledge.mjs",
+        "tests/check-family-topics.mjs",
+        "tests/check-home-assistant.mjs"
+      ],
+      "manual": [
+        "M07",
+        "M12"
+      ]
+    },
+    {
+      "id": "FF-EVT-001",
+      "priority": "high",
+      "area": "Veranstaltungen",
+      "title": "Treffen und offizielle Veranstaltungen",
+      "acceptance": "Datum, Anmeldung, Quellenlink und Anzeige freigegebener Ereignisse funktionieren; abgelaufene bzw. nicht freigegebene Inhalte werden nicht als aktuelle Empfehlung ausgegeben.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "OfficialFamilyEvents.jsx",
+        "database/ff_official_event_ingestion.sql"
+      ],
+      "automated": [
+        "tests/check-official-family-events.mjs",
+        "tests/check-official-event-sync.mjs",
+        "tests/check-event-photo-pages.mjs"
+      ],
+      "manual": [
+        "M07",
+        "M12"
+      ]
+    },
+    {
+      "id": "FF-EVT-002",
+      "priority": "high",
+      "area": "Wissen",
+      "title": "Amtliche Beschlüsse",
+      "acceptance": "Beschlüsse werden mit Quelle und Status angezeigt; Abonnements bleiben privat; fehlgeschlagene Aktualisierung ist kein neuer bestätigter Beschluss.",
+      "implementation": "baseline",
+      "design": [
+        "OfficialDecisionsScreen.jsx",
+        "database/ff_decisions_status_tracking.sql"
+      ],
+      "automated": [
+        "tests/check-official-decisions.mjs"
+      ],
+      "manual": [
+        "M12"
+      ]
+    },
+    {
+      "id": "FF-FAM-001",
+      "priority": "high",
+      "area": "Familienalltag",
+      "title": "Kalender und Ausflugsplaner",
+      "acceptance": "Private Termine bleiben dem angemeldeten Konto zugeordnet; Einträge können geändert und gelöscht werden; Ausflugsplan ist erreichbar und zeitlich korrekt.",
+      "implementation": "baseline",
+      "design": [
+        "FamilyCalendar.jsx",
+        "FamilyOutingScreen.jsx"
+      ],
+      "automated": [
+        "tests/check-family-calendar.mjs",
+        "tests/check-family-outing.mjs"
+      ],
+      "manual": [
+        "M07",
+        "M03"
+      ]
+    },
+    {
+      "id": "FF-FAM-002",
+      "priority": "normal",
+      "area": "Familienalltag",
+      "title": "Spiele",
+      "acceptance": "Ausgewählte Spiele lassen sich starten, spielen, beenden und neu beginnen; keine ungewollte Veröffentlichung von Spiel- oder Profildaten.",
+      "implementation": "baseline",
+      "design": [
+        "FamilyPlayScreen.jsx",
+        "FamilyMiniGames.js",
+        "FamilyClassicGames.js"
+      ],
+      "automated": [
+        "tests/check-family-play.mjs"
+      ],
+      "manual": [
+        "M07"
+      ]
+    },
+    {
+      "id": "FF-TV-001",
+      "priority": "high",
+      "area": "TV",
+      "title": "Familienvideos und Einwilligung",
+      "acceptance": "Wiedergabe erst nach ausdrücklicher Auswahl und gegebenenfalls Einwilligung; bei blockiertem Player sichtbarer Original-Link; Opt-out entfernt lokale TV-Personalisierung; keine Umgehung von Anbieterrestriktionen.",
+      "implementation": "baseline",
+      "design": [
+        "FamilyTVScreen.jsx",
+        "FamilyTVPreferences.js"
+      ],
+      "automated": [
+        "tests/check-family-tv.mjs"
+      ],
+      "manual": [
+        "M11"
+      ]
+    },
+    {
+      "id": "FF-NOT-001",
+      "priority": "high",
+      "area": "Benachrichtigungen",
+      "title": "Inbox und Push",
+      "acceptance": "Einzelne und alle eigenen Benachrichtigungen lassen sich nach Bestätigung löschen; Push ist abschaltbar; kein Nachrichtentext in privaten Push-Vorschauen ohne Freigabe.",
+      "implementation": "baseline",
+      "design": [
+        "NotificationCenter.js",
+        "NotificationCenterScreen.jsx",
+        "PushSettings.jsx",
+        "database/ff_private_push.sql"
+      ],
+      "automated": [
+        "tests/check-notification-center.mjs",
+        "tests/check-private-push.mjs"
+      ],
+      "manual": [
+        "M03",
+        "M07"
+      ]
+    },
+    {
+      "id": "FF-UX-001",
+      "priority": "high",
+      "area": "Bedienbarkeit",
+      "title": "Navigation und Rückmeldung",
+      "acceptance": "Fünf Hauptbereiche bleiben erreichbar; zentrale Aufgaben in höchstens zwei bewussten Navigationsaktionen als Zielwert; jede Aktion hat eindeutigen Status; Zurück schützt ungespeicherte Eingaben.",
+      "implementation": "baseline",
+      "design": [
+        "App.jsx",
+        "HomeNavigation.js",
+        "TopRightMenu.jsx",
+        "FamilyInteraction.jsx"
+      ],
+      "automated": [
+        "tests/check-design-refresh.mjs",
+        "tests/check-design-system.mjs",
+        "tests/check-detail-polish.mjs",
+        "tests/check-easy-ux.mjs",
+        "tests/check-feature-simplicity.mjs",
+        "tests/check-friendly-onboarding.mjs",
+        "tests/check-menu-discovery.mjs",
+        "tests/check-quality-pass.mjs",
+        "tests/check-ux-sweep.mjs",
+        "tests/check-warm-personal-design.mjs"
+      ],
+      "manual": [
+        "M07",
+        "M13"
+      ]
+    },
+    {
+      "id": "FF-A11Y-001",
+      "priority": "high",
+      "area": "Barrierefreiheit",
+      "title": "Schrift, Fokus und Touch",
+      "acceptance": "Wesentliche Inhalte bei 150% Systemschrift sichtbar; Touchziele nach Android-Ziel 48dp; TalkBack/VoiceOver können Buttons, Auswahlzustände und Fehlermeldungen nachvollziehbar lesen.",
+      "implementation": "baseline",
+      "design": [
+        "FamilyTheme.js",
+        "FamilyIcon.jsx",
+        "BARRIEREFREIHEIT-PRUEFUNG.md"
+      ],
+      "automated": [
+        "tests/check-accessibility.mjs",
+        "tests/check-map-photo-a11y.mjs",
+        "tests/check-map-accessibility.mjs"
+      ],
+      "manual": [
+        "M13"
+      ]
+    },
+    {
+      "id": "FF-REL-001",
+      "priority": "critical",
+      "area": "Zuverlässigkeit",
+      "title": "Netzwerk und Wiederanlauf",
+      "acceptance": "Idempotente Leseabfrage höchstens einmal automatisch wiederholen; keine automatische Wiederholung von Schreibvorgängen; Eingaben bei unbestätigter Aktion erhalten soweit möglich; Wiederanlaufansicht zeigt keine Exception-Inhalte.",
+      "implementation": "baseline",
+      "design": [
+        "NetworkResilience.js",
+        "AppRecoveryBoundary.jsx",
+        "RequestGeneration.js"
+      ],
+      "automated": [
+        "tests/check-network-resilience.mjs",
+        "tests/check-app-network.mjs",
+        "tests/check-app-data-flows.mjs"
+      ],
+      "manual": [
+        "M10"
+      ]
+    },
+    {
+      "id": "FF-PERF-001",
+      "priority": "high",
+      "area": "Leistung",
+      "title": "Staging-Last",
+      "acceptance": "Vorgeschlagene Anfangsschwelle: p95 <= 2000 ms und Fehlerrate <= 1% bei repräsentativem Datenbestand und vereinbarter Last; nur Staging, keine Produktion; dokumentierte Lese- und Schreiblast getrennt.",
+      "implementation": "baseline",
+      "design": [
+        "StagingLoadCore.mjs",
+        "scripts/staging-readonly-load.mjs"
+      ],
+      "automated": [
+        "tests/check-staging-load.mjs",
+        "tests/check-ops-readiness.mjs"
+      ],
+      "manual": [
+        "M14"
+      ]
+    },
+    {
+      "id": "FF-AI-001",
+      "priority": "critical",
+      "area": "KI",
+      "title": "Kontingente und Fehlermodus",
+      "acceptance": "KI-Quotas und Kostenübersicht bleiben serverseitig kontrolliert; bei fehlender Moderationsentscheidung keine neue Nachricht; keine geheimen Schlüssel im Client; kein bezahlter Dienst ohne Freigabe.",
+      "implementation": "baseline",
+      "design": [
+        "KI-KOSTEN-MONITORING.md",
+        "database/ff_moderation_limits.sql",
+        "database/ff_ai_usage_monitoring.sql"
+      ],
+      "automated": [
+        "tests/check-ai-usage.mjs",
+        "tests/check-mfa-ai-limits.mjs"
+      ],
+      "manual": [
+        "M08",
+        "M09"
+      ]
+    },
+    {
+      "id": "FF-PRIV-001",
+      "priority": "critical",
+      "area": "Datenschutz",
+      "title": "Antragsannahme",
+      "acceptance": "Eigener Auskunfts-, Export- oder Löschantrag speichert eine Vorgangs-ID; identische offene Anträge werden zusammengeführt; Dritte können keine Anträge lesen; Einreichung löscht nichts.",
+      "implementation": "baseline",
+      "design": [
+        "PrivacyRequests.jsx",
+        "database/ff_privacy_requests_20261201.sql"
+      ],
+      "automated": [
+        "tests/check-security-hardening.mjs"
+      ],
+      "manual": [
+        "M08",
+        "M15"
+      ]
+    },
+    {
+      "id": "FF-PRIV-002",
+      "priority": "critical",
+      "area": "Datenschutz",
+      "title": "Löschung und Export",
+      "acceptance": "Identität, Fristen, Aufbewahrung, Daten Dritter und sämtliche Dienste berücksichtigen; Löschfolgen vorab prüfen; echte Ausführung und Nachprüfung einschließlich Storage und Sitzung; geschützte Exportbereitstellung. Noch nicht vollständig umgesetzt.",
+      "implementation": "partial",
+      "design": [
+        "database/ff_deletion_preflight_20261201.sql",
+        "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md"
+      ],
+      "automated": [],
+      "manual": [
+        "M15",
+        "M16"
+      ]
+    },
+    {
+      "id": "FF-OPS-001",
+      "priority": "critical",
+      "area": "Betrieb",
+      "title": "Status und Alarm",
+      "acceptance": "Geschützter Status zeigt aktuellen Messpunkt; fehlende oder überalterte Werte werden als Störung behandelt; Alarmweg mit absichtlich erzeugter Testwarnung nachweisbar; Ausfall der Abfrage nicht als sichere Verfügbarkeit bewerten.",
+      "implementation": "baseline",
+      "design": [
+        "database/ff_ops_hourly_snapshots_20261122.sql",
+        "database/ff_admin_ops_status_20261201.sql"
+      ],
+      "automated": [
+        "tests/check-ops-readiness.mjs",
+        "tests/check-security-hardening.mjs"
+      ],
+      "manual": [
+        "M17"
+      ]
+    },
+    {
+      "id": "FF-OPS-002",
+      "priority": "critical",
+      "area": "Betrieb",
+      "title": "Sicherung und Wiederherstellung",
+      "acceptance": "Verschlüsselte Datenbank- und Datei-Sicherung außerhalb Git; tatsächlicher Restore in isolierter Umgebung inkl. Auth, RLS, Storage und Anwendung; vorgeschlagen RPO <= 24h / RTO <= 4h erst nach Nachweis verbindlich.",
+      "implementation": "baseline",
+      "design": [
+        "scripts/local-encrypted-backup.sh",
+        "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md"
+      ],
+      "automated": [
+        "tests/check-local-backup.mjs"
+      ],
+      "manual": [
+        "M16"
+      ]
+    },
+    {
+      "id": "FF-OPS-003",
+      "priority": "critical",
+      "area": "Betrieb",
+      "title": "Wartung und Außerbetriebnahme",
+      "acceptance": "Release-Rückkehr, Störungsbehandlung, Dienstleisterwechsel und geplante Stilllegung haben Verantwortliche, Ablauf und Nachweise; Datenzugang/-löschung, Fristen, Secrets und Dienste werden abgeschlossen.",
+      "implementation": "partial",
+      "design": [
+        "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md",
+        "docs/lifecycle/OPERATIONS.md"
+      ],
+      "automated": [],
+      "manual": [
+        "M16",
+        "M18"
+      ]
+    },
+    {
+      "id": "FF-MGMT-001",
+      "priority": "critical",
+      "area": "Entwicklung",
+      "title": "Nachvollziehbare Änderungen",
+      "acceptance": "Jede aktive Anforderung hat eine eindeutige ID, Akzeptanzkriterium, Pfadbezug und automatischen oder manuellen Test; jede aktive Testdatei wird in CI ausgeführt und zugeordnet; keine Freigabe bei offenen Nachweisen.",
+      "implementation": "baseline",
+      "design": [
+        "docs/lifecycle/README.md",
+        "scripts/check-lifecycle.mjs"
+      ],
+      "automated": [
+        "tests/check-lifecycle.mjs"
+      ],
+      "manual": [
+        "M19"
+      ]
+    },
+    {
+      "id": "FF-MGMT-002",
+      "priority": "critical",
+      "area": "Entwicklung",
+      "title": "Release und rechtliche Voraussetzungen",
+      "acceptance": "Freigabe nur für konkret benannte App- und Admin-Commits mit erfolgreicher CI, abgeschlossenen Pflichtprüfungen, nachvollziehbaren Testnachweisen und ausdrücklicher Betreiberentscheidung; Datenschutz/Impressum/Store und Moderation vor Öffnung abgenommen.",
+      "implementation": "partial",
+      "design": [
+        "docs/lifecycle/RELEASE.json",
+        "docs/lifecycle/OPERATIONS.md"
+      ],
+      "automated": [],
+      "manual": [
+        "M08",
+        "M15",
+        "M18",
+        "M19",
+        "M20"
+      ]
+    }
+  ],
+  "historicalTests": [
+    {
+      "path": "tests/check-market-auto-review.mjs",
+      "reason": "Erwartet alte KI-/manuelle Vorabfreigabe. Aktive Basar-Strategie ist serverseitige Direktveröffentlichung mit Meldeweg; derzeitiger Ersatz prüft diese Strategie, kein KI-Sicherheitsnachweis.",
+      "replacement": "tests/check-market-community.mjs"
+    },
+    {
+      "path": "tests/check-market-review-queue.mjs",
+      "reason": "Prüft alte automatische Queue und manuelle Vorabfreigabe; nicht als aktuell gültigen Lauf werten. Reaktivierung nur nach Review der jeweiligen Basar-Strategie.",
+      "replacement": "tests/check-market-community.mjs"
+    }
+  ]
+}

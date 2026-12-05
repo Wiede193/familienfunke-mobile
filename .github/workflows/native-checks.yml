@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: '22.13.1'
           cache: npm
+      - name: Anforderungen, Tests und Freigabebasis prüfen
+        run: node tests/check-lifecycle.mjs
       - name: Abhängigkeiten installieren
         run: npm ci
       - name: Expo-Paketversionen für den CI-Build abgleichen

@@ -1,5 +1,7 @@
 # Familienfunke – Native iOS- und Android-App
 
+**Prozessbasis ab 05.12.2026:** [Softwarelebenszyklus, Anforderungen, Risiken und Freigaberegeln](docs/lifecycle/README.md). Dieser aktuelle Status ergänzt bzw. ersetzt ältere Funktionsstandsangaben. Kein Nachweis vollständiger ISO-Konformität.
+
 **Neu:** Für den Weg von der Codebasis zur installierbaren Test-App siehe [BUILD-UND-INSTALLATION.md](./BUILD-UND-INSTALLATION.md). Dort stehen die Android-APK, iPhone-Signierung und GitHub-Actions-Builds beschrieben.
 
 **Version:** 1.0.0-beta.1 (2026-11-15)  

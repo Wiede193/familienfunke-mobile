@@ -1,0 +1,42 @@
+name: Öffentliche Freigabebasis prüfen (kein Deployment)
+on:
+  workflow_dispatch:
+    inputs:
+      mobile_commit:
+        description: 'Vollständiger SHA des mobilen Release-Kandidaten'
+        required: true
+        type: string
+      admin_commit:
+        description: 'Vollständiger SHA des Admin-Release-Kandidaten'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Freigabebasis prüfen
+        env:
+          MOBILE_COMMIT: ${{ inputs.mobile_commit }}
+          ADMIN_COMMIT: ${{ inputs.admin_commit }}
+        run: |
+          node scripts/check-lifecycle.mjs --release "$MOBILE_COMMIT" "$ADMIN_COMMIT"
+          git cat-file -e "$MOBILE_COMMIT^{commit}"
+          git merge-base --is-ancestor "$MOBILE_COMMIT" HEAD
+      - name: Erfolgreichen Native-CI-Lauf auf exakt diesem Commit nachweisen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOBILE_COMMIT: ${{ inputs.mobile_commit }}
+        run: |
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/native-checks.yml/runs" -f head_sha="$MOBILE_COMMIT" -f status=success -f per_page=20 --jq '.workflow_runs | map(select(.head_sha == env.MOBILE_COMMIT and .conclusion == "success")) | length' > /tmp/ff-ci-count
+          test "$(cat /tmp/ff-ci-count)" -gt 0
+      - name: Umfang
+        run: echo "Formale Nachweisprüfung bestanden. Admin-CI und manuelle Belege müssen durch Betreiber/Reviewer tatsächlich geprüft worden sein. Kein Store-Upload."
