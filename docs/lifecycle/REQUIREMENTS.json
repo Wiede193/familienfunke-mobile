@@ -503,7 +503,11 @@
         "NotificationCenter.js",
         "NotificationCenterScreen.jsx",
         "PushSettings.jsx",
-        "database/ff_private_push.sql"
+        "database/ff_private_push.sql",
+        "database/ff_privacy_review_and_logout_20261205.sql",
+        "PrivacySessionCore.mjs",
+        "PushDevice.js",
+        "PrivacyRequests.jsx"
       ],
       "automated": [
         "tests/check-notification-center.mjs",
@@ -659,9 +663,15 @@
         "docs/lifecycle/DELETION-DEPENDENCIES.json",
         "database/ff_privacy_export_draft_20261205.sql",
         "docs/lifecycle/PRIVACY-EXPORT-DRAFT.md",
-        "database/ff_deletion_plan_preview_20261205.sql"
+        "database/ff_deletion_plan_preview_20261205.sql",
+        "database/ff_privacy_review_and_logout_20261205.sql",
+        "PrivacySessionCore.mjs",
+        "PushDevice.js",
+        "PrivacyRequests.jsx"
       ],
-      "automated": [],
+      "automated": [
+        "tests/check-private-push.mjs"
+      ],
       "manual": [
         "M15",
         "M16"

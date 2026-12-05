@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Platform} from 'react-native';
 import {supabase} from './supabase';
+import {privacySessionPilotEnabled,revokeOwnSessions} from './PrivacySessionCore.mjs';
 const DEVICE_KEY='familienfunke.push.device.v1';
 const PROJECT_ID='b869a908-353f-489f-bdf4-b3e8d91a8ba1';
 let operation=Promise.resolve();
@@ -66,3 +67,14 @@ export async function signOutWithPush(userId){
  const {error}=await supabase.auth.signOut();
  if(error)throw error;
 }
+
+// This extra action is enabled only in the explicitly configured staging build.
+export const privacyGlobalLogoutEnabled=privacySessionPilotEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL,process.env.EXPO_PUBLIC_FF_PRIVACY_SESSION_PILOT);
+export const signOutAllDevicesForPrivacy=(userId)=>serial(async()=>{
+ if(!privacyGlobalLogoutEnabled)throw Error('Funktion nicht freigegeben');
+ const result=await revokeOwnSessions({client:supabase,userId});
+ // Local cleanup is best effort after confirmed Auth response. Never remove a different account's device entry.
+ try{const local=await localPushDevice();if(local?.userId===userId)await AsyncStorage.removeItem(DEVICE_KEY);}catch{}
+ try{const N=await nativeModule();await N.dismissAllNotificationsAsync();}catch{}
+ return result;
+});

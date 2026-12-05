@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Pressable,StyleSheet,Text,View} from 'react-native';
 import {supabase} from './supabase';
+import {privacyGlobalLogoutEnabled,signOutAllDevicesForPrivacy} from './PushDevice';
 import {FAMILY_COLORS as C} from './FamilyTheme';
 
 const actions=[['access','Auskunft anfragen'],['export','Datenexport anfragen'],['delete','Kontolöschung beantragen']];
@@ -27,6 +28,18 @@ export default function PrivacyRequests({userId}){
   }catch{if(alive.current)setNotice('Keine sichere Bestätigung erhalten. Bitte aktualisiere die Übersicht, bevor du es erneut versuchst.');}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
+ async function globalLogout(){
+  if(!privacyGlobalLogoutEnabled||lock.current||!alive.current)return;
+  lock.current=true;setBusy(true);setNotice('');
+  try{await signOutAllDevicesForPrivacy(userId);if(alive.current)setNotice('Abmeldung bestätigt.');}
+  catch{if(alive.current)setNotice('Die vollständige Abmeldung wurde nicht bestätigt. Push kann bereits deaktiviert sein. Bitte prüfe die Verbindung und wiederhole die Abmeldung.');}
+  finally{lock.current=false;if(alive.current)setBusy(false);}
+ }
+ function confirmGlobalLogout(){
+  Alert.alert('Alle Geräte abmelden?','Deine Push-Geräte werden abgemeldet. Anschließend wird die globale Konto-Abmeldung angefordert. Das Konto und seine Inhalte bleiben bestehen. Bereits versandte Hinweise lassen sich nicht zurückholen.',[
+   {text:'Abbrechen',style:'cancel'},{text:'Alle Geräte abmelden',style:'destructive',onPress:globalLogout}
+  ]);
+ }
  function confirm(action){
   Alert.alert('Datenschutzanfrage senden?',action==='delete'?'Du beantragst die Löschung deines Kontos. Dein Konto wird dadurch noch nicht gelöscht. Das Betreiberteam prüft Identität und gesetzliche Aufbewahrungspflichten.':'Das Betreiberteam prüft deine Identität und bearbeitet die Anfrage.',[
    {text:'Abbrechen',style:'cancel'},{text:'Anfrage senden',onPress:()=>submit(action)}
@@ -37,6 +50,7 @@ export default function PrivacyRequests({userId}){
   <Text style={styles.body}>Hier kannst du Auskunft, einen Datenexport oder die Löschung deines Kontos beantragen. Es wird nicht automatisch gelöscht oder eine Datei erstellt. Das Betreiberteam muss die Anfrage bearbeiten.</Text>
   {actions.map(([key,label])=><Pressable key={key} accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy} onPress={()=>confirm(key)} style={[styles.button,busy&&{opacity:.5}]}><Text style={styles.buttonText}>{label}</Text></Pressable>)}
   <Pressable accessibilityRole="button" onPress={()=>setRevision(n=>n+1)} style={styles.button}><Text style={styles.buttonText}>Anfragen aktualisieren</Text></Pressable>
+  {privacyGlobalLogoutEnabled?<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy} onPress={confirmGlobalLogout} style={[styles.button,busy&&{opacity:.5}]}><Text style={styles.buttonText}>Alle Geräte abmelden (Staging)</Text></Pressable>:null}
   {notice?<Text accessibilityLiveRegion="polite" style={styles.body}>{notice}</Text>:null}
   {rows.map(row=><View key={row.id} style={styles.row}><Text style={styles.body}>{row.subject.replace('Datenschutz: ','')} · {labels[row.status]||'Status prüfen'}</Text><Text style={styles.body}>{new Date(row.created_at).toLocaleDateString('de-DE')}</Text></View>)}
  </View>;
