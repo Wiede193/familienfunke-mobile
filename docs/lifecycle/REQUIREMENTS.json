@@ -507,7 +507,8 @@
         "database/ff_privacy_review_and_logout_20261205.sql",
         "PrivacySessionCore.mjs",
         "PushDevice.js",
-        "PrivacyRequests.jsx"
+        "PrivacyRequests.jsx",
+        "docs/lifecycle/PRIVACY-REVIEW-AND-SESSIONS.md"
       ],
       "automated": [
         "tests/check-notification-center.mjs",
@@ -667,7 +668,8 @@
         "database/ff_privacy_review_and_logout_20261205.sql",
         "PrivacySessionCore.mjs",
         "PushDevice.js",
-        "PrivacyRequests.jsx"
+        "PrivacyRequests.jsx",
+        "docs/lifecycle/PRIVACY-REVIEW-AND-SESSIONS.md"
       ],
       "automated": [
         "tests/check-private-push.mjs"
