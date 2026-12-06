@@ -19,3 +19,6 @@ Bis zu konkreten Advisories, erfolgreichen Tests, vollständiger Bewertung und B
 
 ## Nachtrag – SDK-Paketstand
 Isolierte npm-Auflösung, Installation und Expo-Prüfung in Run 47630576032 erfolgreich. Drei direkte Versionen exakt festgelegt, 66 semantische Lockfile-Einträge betroffen. Native CI verwendet nun ausschließlich den gespeicherten Lockfile-Stand und prüft Paketmanifest/Lockfile auf unveränderten Inhalt. Vier mittlere Funde verbleiben; Build- und Geräteabnahme sowie Admin-/Edge-Inventar bleiben offen.
+
+## Nachtrag – Admin und Terser
+Mobile Native CI 47630684595 und Dependency Assurance 47630684590 erfolgreich. Admin bfc43319764e3c85d6354c3fbea06eed502f7196 mit geprüftem Lockfile und npm ci; Audit 47630732361 und Build 47630732413 erfolgreich. Terser 5.51.4 (GHSA-6jpm-p5cq-9q44) einzeln aufgelöst, Vorschau 47630806448 mit drei moderaten Restfunden. minimatch 10.2.6 über @expo/fingerprint; npm schlägt erzwungenes inkompatibles Expo-52-Downgrade vor, nicht übernommen. Restbefunde nicht ignorieren: kompatiblen Upstream-Patch prüfen, Verwendung und Erreichbarkeit bewerten, Freigabe-Nachweis aktualisieren. Keine Behauptung vollständiger Schwachstellenfreiheit.
