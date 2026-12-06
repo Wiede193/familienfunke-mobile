@@ -801,7 +801,10 @@
         ".github/workflows/release-evidence-gate.yml",
         "docs/lifecycle/DEPENDENCY-ASSURANCE.md",
         "docs/lifecycle/SUPPLIER-REGISTER.md",
-        "docs/lifecycle/PRETEST-READINESS.md"
+        "docs/lifecycle/PRETEST-READINESS.md",
+        "docs/license-inventory.json",
+        "scripts/check-license-inventory.mjs",
+        "docs/lifecycle/LICENSE-AND-INTERFACE-ASSURANCE.md"
       ],
       "automated": [],
       "manual": [

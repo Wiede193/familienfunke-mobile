@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
+      - name: Versioniertes Lizenzinventar gegen Lockfile prüfen
+        run: node scripts/check-license-inventory.mjs
       - name: Alle Abhängigkeiten einschließlich Entwicklungswerkzeuge
         run: npm audit --package-lock-only --include=dev --audit-level=high
       - name: Produktionsabhängigkeiten separat prüfen

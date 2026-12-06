@@ -49,3 +49,6 @@ Produktion und Staging getrennte Projekt-Refs; keine automatische Kopie produkti
 
 ## Aktualisierung 06.12.2026
 Offizielle Veranstaltungen: feste serverseitige Filter und 25+1 Lookahead, Nachladen und 500 Einträge als sichtbare Anzeigegrenze; Offset-Seiten sind kein konsistenter Snapshot. Datenschutz: Staging-Teilpaketpilot mit Antwortschema, Session-/Ablaufprüfung und Auth-Ereignissen; Admin-Fristwarnungen sind interne Hinweise, keine gesetzliche Fristberechnung. Betrieb: synthetischer PostgreSQL-/age-Restore erfolgreich, echter Supabase-Restore offen. Siehe THREAT-MODEL.md. Kein aktueller Backend-Driftabgleich.
+
+## Katalogabgleich 06.12.2026
+Siehe [Lizenz- und Schnittstelleninventur](LICENSE-AND-INTERFACE-ASSURANCE.md) für überprüfte Tabellen-/RLS-/Funktions-/Bucket-Zahlen und Unterschiede. Dies ersetzt nicht den vollständigen API-/Backend-Releaseabgleich.
