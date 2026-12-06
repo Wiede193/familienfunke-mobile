@@ -109,8 +109,8 @@
       "id": "M14",
       "title": "Last- und Kapazitätsnachweis",
       "environment": "Staging",
-      "procedure": "Repräsentative synthetische Daten, vereinbarte Last, p95/p99 und Fehlerrate; getrennte Lese-/Schreibszenarien; zunächst kleine Last, kein Produktionsziel.",
-      "expected": "p95 <= 2s, Fehler <= 1% als vorläufiges Ziel; Abweichung führt zu Risikoentscheidung, nicht zu erfundener Kapazitätsangabe.",
+      "procedure": "Repräsentative synthetische Daten, vereinbarte Last, p95/p99 und Fehlerrate; getrennte Lese-/Schreibszenarien; zunächst kleine Last, kein Produktionsziel. Vorab kleine echte Staging-Leseprobe mit Auth-Preflight, festen synthetischen Konten, Starttakt ohne Nachholburst, Einzelmessung aller Szenarien und bestätigter Sessionbereinigung.",
+      "expected": "p95 <= 2s, Fehler <= 1% als vorläufiges Ziel; Abweichung führt zu Risikoentscheidung, nicht zu erfundener Kapazitätsangabe. Auch je Funktion p95 <= 2s/Fehler <= 1%, mindestens 10 Messungen und insgesamt >=90% geplanter Starts im kleinen Lauf. Keine Kapazitätsfreigabe durch diesen Lauf allein.",
       "requiredForPublicRelease": true
     },
     {

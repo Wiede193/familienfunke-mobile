@@ -613,7 +613,9 @@
       "design": [
         "StagingLoadCore.mjs",
         "scripts/staging-readonly-load.mjs",
-        "OfficialEventPageCore.mjs"
+        "OfficialEventPageCore.mjs",
+        ".github/workflows/staging-readonly-load.yml",
+        "docs/lifecycle/STAGING-LOAD-ASSURANCE.md"
       ],
       "automated": [
         "tests/check-staging-load.mjs",

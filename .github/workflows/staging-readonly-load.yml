@@ -1,0 +1,50 @@
+name: Staging read-only load (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Type SYNTHETIC_READ_LOAD_ONLY'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: familienfunke-staging-read-load
+  cancel-in-progress: false
+jobs:
+  read-load:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'SYNTHETIC_READ_LOAD_ONLY'
+    runs-on: ubuntu-latest
+    environment: staging-qa
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+          cache: npm
+      - run: npm ci --no-audit
+      - name: Real staging authentication preflight and isolation
+        env:
+          FF_STAGE_CONFIRM: STAGING_ONLY
+          FF_STAGE_READ_CONFIRM: SYNTHETIC_LOGIN_READ_ONLY
+          FF_STAGE_REF: ${{ vars.FF_STAGE_REF }}
+          FF_STAGE_URL: ${{ vars.FF_STAGE_URL }}
+          FF_STAGE_PUBLISHABLE_KEY: ${{ secrets.FF_STAGE_PUBLISHABLE_KEY }}
+          FF_STAGE_USERS_JSON: ${{ secrets.FF_STAGE_USERS_JSON }}
+        run: node scripts/staging-auth-preflight.mjs
+      - name: Small read-only staging workload (30 seconds, up to 5 RPS)
+        env:
+          FF_STAGE_CONFIRM: STAGING_ONLY
+          FF_STAGE_READ_CONFIRM: SYNTHETIC_LOGIN_READ_ONLY
+          FF_STAGE_LOAD_CONFIRM: SYNTHETIC_READ_LOAD_ONLY
+          FF_STAGE_REF: ${{ vars.FF_STAGE_REF }}
+          FF_STAGE_URL: ${{ vars.FF_STAGE_URL }}
+          FF_STAGE_PUBLISHABLE_KEY: ${{ secrets.FF_STAGE_PUBLISHABLE_KEY }}
+          FF_STAGE_USERS_JSON: ${{ secrets.FF_STAGE_USERS_JSON }}
+          FF_STAGE_CONCURRENCY: '3'
+          FF_STAGE_RPS: '5'
+          FF_STAGE_DURATION_SECONDS: '30'
+        run: node scripts/staging-readonly-load.mjs

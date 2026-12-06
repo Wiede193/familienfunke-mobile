@@ -102,3 +102,28 @@ for(const flags of [{foreignLeak:true},{httpError:true},{cleanupError:true},{wro
   assert.ok(logout.length>0);
  });
 }
+
+import {createReadRateGate} from '../StagingLoadCore.mjs';
+test('rate gate never catches up delayed slots, stops at deadline',()=>{
+ const gate=createReadRateGate({requestsPerSecond:5,durationSeconds:5,startedAt:0});
+ assert.equal(gate.budget,25);
+ assert.deepEqual(gate.claim(0),{ticket:0});
+ assert.deepEqual(gate.claim(0),{waitMs:200});
+ assert.deepEqual(gate.claim(1000),{ticket:1});
+ assert.deepEqual(gate.claim(1000),{waitMs:200});
+ assert.deepEqual(gate.claim(1200),{ticket:2});
+ assert.deepEqual(gate.claim(5000),{done:true});
+});
+test('a fast overall average does not hide a slow or missing scenario',()=>{
+ const fast=Array.from({length:100},()=>({scenario:'events',status:200,elapsedMs:50}));
+ const slow=Array.from({length:3},()=>({scenario:'market',status:200,elapsedMs:3000}));
+ const mixed=summarizeLoad([...fast,...slow],{expectedScenarios:['events','market'],minimumRequests:100});
+ assert.equal(mixed.p95Ms,50);
+ assert.equal(mixed.byScenario.market.p95Ms,3000);
+ assert.equal(mixed.passed,false);
+ assert.equal(summarizeLoad(fast,{expectedScenarios:['events','market']}).passed,false);
+ assert.equal(summarizeLoad(fast,{expectedScenarios:['events'],minimumRequests:120}).passed,false);
+ assert.equal(summarizeLoad(fast,{expectedScenarios:['events'],minimumPerScenario:101}).passed,false);
+ assert.equal(summarizeLoad([{scenario:'events',status:302,elapsedMs:50}]).passed,false);
+ assert.equal(summarizeLoad([{scenario:'events',status:200,elapsedMs:50}],{expectedScenarios:['events']}).passed,true);
+});

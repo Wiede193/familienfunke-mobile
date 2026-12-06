@@ -1,85 +1,80 @@
 #!/usr/bin/env node
-// Manual synthetic READ-ONLY staging exercise. It never accepts the production project.
-// Run ONLY after creating a separate staging project and synthetic approved accounts.
-import {requireStagingTarget,parseLoadSettings,readonlyScenarios,summarizeLoad} from '../StagingLoadCore.mjs';
-
+// Synthetic read-only workload, explicitly authorized on the designated staging project.
+// FF_STAGE_USERS_JSON contains exactly three designated test identities, never production credentials.
+import {createClient} from '@supabase/supabase-js';
+import {requireStagingTarget,parseLoadSettings,readonlyScenarios,summarizeLoad,createReadRateGate} from '../StagingLoadCore.mjs';
+import {validatePreflightConfig,assertSessionIdentity} from '../StagingAcceptanceCore.mjs';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function main() {
-  const env=process.env;
-  // Validate all guards BEFORE making even the authentication request.
-  const origin=requireStagingTarget(env);
-  const settings=parseLoadSettings(env);
-  const key=String(env.FF_STAGE_PUBLISHABLE_KEY||'');
-  if(!key.startsWith('sb_publishable_')||key.length<25) {
-    throw new Error('Use a STAGING publishable key only, never a secret/service-role key.');
+const boundedFetch=(input,init={})=>fetch(input,{...init,redirect:'error',signal:init.signal?AbortSignal.any([init.signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000)});
+async function main(){
+ const env=process.env;
+ const origin=requireStagingTarget(env);
+ const {url,key,creds}=validatePreflightConfig(env);
+ if(url!==origin||env.FF_STAGE_LOAD_CONFIRM!=='SYNTHETIC_READ_LOAD_ONLY')throw Error('Load confirmation missing');
+ const settings=parseLoadSettings(env);
+ const scenarioNames=readonlyScenarios(creds[0].user_id).map(s=>s.name);
+ const sampleBudget=Math.floor(settings.durationSeconds*1000/Math.ceil(1000/settings.requestsPerSecond));
+ if(sampleBudget<scenarioNames.length*10||sampleBudget>12000)throw Error('Read request budget outside approved bounds');
+ const clients=[],accounts=[];
+ let result,cleanupFailed=false;
+ try{
+  for(const expected of creds){
+   const client=createClient(origin,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:boundedFetch}});
+   const {data,error}=await client.auth.signInWithPassword({email:expected.email,password:expected.password});
+   if(data?.session?.access_token)clients.push(client);
+   if(error)throw Error('Synthetic staging login rejected');
+   assertSessionIdentity(data,expected);
+   const {data:verified,error:verifyError}=await client.auth.getUser();
+   if(verifyError||verified?.user?.id!==expected.user_id||!verified.user.email_confirmed_at||verified.user.email?.toLowerCase()!==expected.email.toLowerCase())throw Error('Server identity not confirmed');
+   accounts.push({accessToken:data.session.access_token,userId:expected.user_id});
   }
-  let users;
-  try {users=JSON.parse(env.FF_STAGE_USERS_JSON||'');}
-  catch {throw new Error('FF_STAGE_USERS_JSON must be a JSON array of synthetic staging credentials.');}
-  if(!Array.isArray(users)||users.length<1||users.length>50||
-    users.some(u=>typeof u?.email!=='string'||typeof u?.password!=='string'||!u.email.includes('@')||!u.password)) {
-    throw new Error('Supply 1–50 synthetic staging-only {email,password} accounts.');
-  }
-  if(settings.durationSeconds*settings.requestsPerSecond>12000) {
-    throw new Error('Limit manual experiments to at most 12,000 read requests per run.');
-  }
-  const accounts=[];
-  for(const user of users) {
-    // Logins are intentionally a setup step, not a measure of auth capacity.
-    const response=await fetch(origin+'/auth/v1/token?grant_type=password',{
-      method:'POST',headers:{apikey:key,'Content-Type':'application/json'},
-      body:JSON.stringify({email:user.email,password:user.password}),
-      signal:AbortSignal.timeout(10000)
+  async function singleRequest(account,scenario){
+   const began=performance.now();let status=0;
+   try{
+    const response=await fetch(origin+'/rest/v1/rpc/'+scenario.rpc,{
+     method:'POST',headers:{apikey:key,Authorization:'Bearer '+account.accessToken,'Content-Type':'application/json'},
+     body:JSON.stringify(scenario.args),signal:AbortSignal.timeout(10000),redirect:'error'
     });
-    if(!response.ok)throw new Error('Synthetic staging login rejected (HTTP '+response.status+').');
-    const auth=await response.json();
-    if(!auth.access_token||!auth.user?.id)throw new Error('Staging login did not return a user session.');
-    accounts.push({accessToken:auth.access_token,userId:auth.user.id});
+    await response.arrayBuffer();
+    status=response.status===200&&!response.headers.get('content-type')?.includes('application/json')?0:response.status;
+   }catch{}
+   return {scenario:scenario.name,status,elapsedMs:Math.round(performance.now()-began)};
   }
-  async function singleRequest(account,scenario) {
-    const began=performance.now();
-    try{
-      const response=await fetch(origin+'/rest/v1/rpc/'+scenario.rpc,{
-        method:'POST',headers:{
-          apikey:key,Authorization:'Bearer '+account.accessToken,
-          'Content-Type':'application/json'
-        },body:JSON.stringify(scenario.args),
-        signal:AbortSignal.timeout(10000)
-      });
-      // Include body transfer in the timing, but never log or store personal data.
-      await response.arrayBuffer();
-      return {scenario:scenario.name,status:response.status,elapsedMs:Math.round(performance.now()-began)};
-    }catch{
-      return {scenario:scenario.name,status:0,elapsedMs:Math.round(performance.now()-began)};
-    }
+  // No load starts if any selected RPC rejects its initial request.
+  for(const account of accounts)for(const scenario of readonlyScenarios(account.userId)){
+   const probe=await singleRequest(account,scenario);
+   if(probe.status!==200)throw Error('Preflight read failed; no load started');
+   await sleep(200);
   }
-  const probe=await singleRequest(accounts[0],readonlyScenarios(accounts[0].userId)[0]);
-  if(probe.status!==200)throw new Error('Preflight read failed (HTTP '+probe.status+'); no load started.');
-  const samples=[];
-  const started=Date.now(),ends=started+settings.durationSeconds*1000;
-  let nextTicket=0;
-  console.log('Staging-only read test started:',JSON.stringify({
-    project:env.FF_STAGE_REF,users:accounts.length,...settings
-  }));
-  async function worker(index) {
-    const account=accounts[index%accounts.length];
-    const scenarios=readonlyScenarios(account.userId);
-    for(;;){
-      const ticket=nextTicket++;
-      const plannedAt=started+Math.floor(ticket*1000/settings.requestsPerSecond);
-      if(plannedAt>=ends)break;
-      await sleep(Math.max(0,plannedAt-Date.now()));
-      if(Date.now()>ends)break;
-      const scenario=scenarios[ticket%scenarios.length];
-      samples.push(await singleRequest(account,scenario));
-    }
+  const samples=[],gate=createReadRateGate({...settings,startedAt:performance.now()});
+  let stop=false;
+  console.log('Staging-only read test started: '+JSON.stringify({users:accounts.length,...settings,expectedRequests:gate.budget,scenarios:scenarioNames}));
+  async function worker(index){
+   const account=accounts[index%accounts.length],scenarios=readonlyScenarios(account.userId);
+   while(!stop){
+    const slot=gate.claim(performance.now());
+    if(slot.done)break;
+    if(slot.waitMs!==undefined){await sleep(slot.waitMs);continue;}
+    const sample=await singleRequest(account,scenarios[slot.ticket%scenarios.length]);
+    samples.push(sample);
+    // Stop increasing load on explicit throttling, authentication/authorization failure or transport loss.
+    if([0,401,403,429].includes(sample.status)||sample.status>=500)stop=true;
+   }
   }
-  await Promise.all(Array.from({length:settings.concurrency},(_,i)=>worker(i)));
-  const report=summarizeLoad(samples);
-  console.log('Staging result (no user data):\n'+JSON.stringify(report,null,2));
-  if(!report.passed)process.exitCode=1;
+  await Promise.all(Array.from({length:Math.min(settings.concurrency,gate.budget)},(_,i)=>worker(i)));
+  result=summarizeLoad(samples,{expectedScenarios:scenarioNames,minimumPerScenario:10,minimumRequests:Math.ceil(gate.budget*0.9)});
+  console.log('Staging result (aggregate only):\n'+JSON.stringify({...result,targetRequests:gate.budget,stoppedEarly:stop},null,2));
+  if(stop||!result.passed)process.exitCode=1;
+ }finally{
+  for(const client of clients){
+   try{const {error}=await client.auth.signOut({scope:'local'});if(error)cleanupFailed=true;}catch{cleanupFailed=true;}
+  }
+  if(cleanupFailed)throw Error('Test session cleanup not confirmed');
+ }
 }
 main().catch(e=>{
-  console.error('Staging test rejected or failed:',String(e.message||e).slice(0,240));
-  process.exitCode=1;
+ // Do not emit exception details, which may contain URLs or credentials.
+ const allowed=new Set(['Load confirmation missing','Read request budget outside approved bounds','Synthetic staging login rejected','Authenticated identity differs from designated test account','Server identity not confirmed','Preflight read failed; no load started','Test session cleanup not confirmed','Three explicitly designated synthetic accounts with exact user IDs required','Acceptance project is not designated staging','Read-only confirmation missing','Distinct test identities required','PRODUCTION is forbidden as a load-test target.']);
+ console.error('Staging load failed: '+(allowed.has(e?.message)?e.message:'Configuration or request failed (details withheld).'));
+ process.exitCode=1;
 });
