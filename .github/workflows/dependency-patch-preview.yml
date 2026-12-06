@@ -28,10 +28,11 @@ jobs:
           import {execFileSync} from 'node:child_process';
           import {readFileSync} from 'node:fs';
           import assert from 'node:assert/strict';
+          import {isDeepStrictEqual} from 'node:util';
           const old=JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'}));
           const next=JSON.parse(readFileSync('package-lock.json','utf8'));
           const keys=[...new Set([...Object.keys(old.packages),...Object.keys(next.packages)])];
-          const changed=keys.filter(k=>JSON.stringify(old.packages[k])!==JSON.stringify(next.packages[k]));
+          const changed=keys.filter(k=>!isDeepStrictEqual(old.packages[k],next.packages[k]));
           const pkg=next.packages['node_modules/cross-spawn'];
           assert.ok(pkg&&/^7\.(?:[2-9]|[1-9]\d+)\.\d+$|^7\.1\.[1-9]\d*$/.test(pkg.version),'Expected patched cross-spawn 7.x');
           assert.ok(pkg.resolved==='https://registry.npmjs.org/cross-spawn/-/cross-spawn-'+pkg.version+'.tgz');
