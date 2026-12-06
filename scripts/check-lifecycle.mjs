@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {resolve,dirname} from 'node:path';
+import {readFileSync,readdirSync,existsSync,realpathSync,statSync} from 'node:fs';
+import {resolve,dirname,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
@@ -20,7 +20,18 @@ export function verifyMobileCiRun(run,{id,commit,path}){
  assert.ok(run&&String(run.id)===id&&run.head_sha===commit&&run.path===path&&run.status==='completed'&&run.conclusion==='success'&&run.head_branch==='main'&&['push','workflow_dispatch'].includes(run.event)&&run.repository?.full_name===MOBILE_REPO&&run.head_repository?.full_name===MOBILE_REPO,'CI run does not match the approved successful main baseline');
 }
 
-const evidence=x=>typeof x==='string'&&(/^https:\/\/[^\s]+$/.test(x)||(/^evidence\/[A-Za-z0-9._/-]+$/.test(x)&&!x.includes('..')));
+export function evidence(reference,base=root){
+ if(typeof reference!=='string')return false;
+ if(/^https:\/\/[^\s]+$/.test(reference))return URL.canParse(reference);
+ if(!/^evidence\/[A-Za-z0-9._/-]+$/.test(reference)||reference.includes('..'))return false;
+ try{
+  const path=realpathSync(resolve(base,reference));
+  const evidenceDir=resolve(realpathSync(base),'evidence');
+  if(!path.startsWith(evidenceDir+sep))return false;
+  const file=statSync(path);
+  return file.isFile()&&file.size>0;
+ }catch{return false;}
+}
 const refs=(ids,set,label)=>{assert.ok(Array.isArray(ids),label);unique(ids,label);for(const id of ids)assert.ok(set.has(id),label+': '+id);};
 const fromTestName=x=>'tests/'+x;
 export function validateBaseline(){
