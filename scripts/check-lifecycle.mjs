@@ -9,7 +9,17 @@ const readJson=p=>JSON.parse(read(p));
 const unique=(xs,label)=>assert.equal(new Set(xs).size,xs.length,'Duplicate '+label);
 const nonempty=x=>typeof x==='string'&&x.trim().length>0;
 const sha=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x);
-const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x));
+const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x&&x<=new Date().toISOString().slice(0,10);
+const MOBILE_REPO='Wiede193/familienfunke-mobile',ADMIN_REPO='Wiede193/Family-Sparkle';
+export function ciRunId(url,repo){
+ const prefix='https://github.com/'+repo+'/actions/runs/';
+ assert.ok(typeof url==='string'&&url.startsWith(prefix)&&/^[1-9]\d{0,15}$/.test(url.slice(prefix.length)),'Exact CI run URL required for '+repo);
+ return url.slice(prefix.length);
+}
+export function verifyMobileCiRun(run,{id,commit,path}){
+ assert.ok(run&&String(run.id)===id&&run.head_sha===commit&&run.path===path&&run.status==='completed'&&run.conclusion==='success'&&run.head_branch==='main'&&['push','workflow_dispatch'].includes(run.event)&&run.repository?.full_name===MOBILE_REPO&&run.head_repository?.full_name===MOBILE_REPO,'CI run does not match the approved successful main baseline');
+}
+
 const evidence=x=>typeof x==='string'&&(/^https:\/\/[^\s]+$/.test(x)||(/^evidence\/[A-Za-z0-9._/-]+$/.test(x)&&!x.includes('..')));
 const refs=(ids,set,label)=>{assert.ok(Array.isArray(ids),label);unique(ids,label);for(const id of ids)assert.ok(set.has(id),label+': '+id);};
 const fromTestName=x=>'tests/'+x;
@@ -63,15 +73,22 @@ export function validateRelease(record,mobile,admin){
  assert.equal(record.mobileCommit,mobile,'Mobile candidate does not match approval');
  assert.equal(record.adminCommit,admin,'Admin candidate does not match approval');
  assert.ok(nonempty(record.approvedBy)&&date(record.approvedOn),'Operator approval missing');
- assert.ok(evidence(record.nativeCi)&&evidence(record.adminCi),'CI references missing');
+ const native=ciRunId(record.nativeCi,MOBILE_REPO),dependency=ciRunId(record.dependencyCi,MOBILE_REPO);
+ const adminBuild=ciRunId(record.adminCi,ADMIN_REPO),adminDependency=ciRunId(record.adminDependencyCi,ADMIN_REPO);
+ assert.notEqual(native,dependency,'Separate mobile CI runs required');
+ assert.notEqual(adminBuild,adminDependency,'Separate admin CI runs required');
  assert.ok(nonempty(record.backendBaseline)&&evidence(record.backendEvidence)&&evidence(record.configurationEvidence)&&evidence(record.artifactEvidence),'Backend, configuration or build artifact evidence missing');
  assert.equal(record.openCriticalRisks.length,0,'Critical risks remain open');
+ const expected=readJson('docs/lifecycle/ACCEPTANCE.json').scenarios.filter(s=>s.requiredForPublicRelease).map(s=>s.id);
+ assert.ok(Array.isArray(record.checks),'Release checks missing');
+ const actual=record.checks.map(c=>c.id);unique(actual,'release check');
+ assert.deepEqual([...actual].sort(),[...expected].sort(),'Required release checks missing or unexpected');
  for(const c of record.checks){
   assert.equal(c.status,'pass',c.id+' not passed');
   assert.equal(c.mobileCommit,mobile,c.id+' wrong mobile baseline');
   assert.equal(c.adminCommit,admin,c.id+' wrong admin baseline');
   assert.equal(c.backendBaseline,record.backendBaseline,c.id+' wrong backend baseline');
-  assert.ok(evidence(c.evidence)&&nonempty(c.reviewedBy)&&date(c.reviewedOn),c.id+' incomplete evidence');
+  assert.ok(evidence(c.evidence)&&nonempty(c.reviewedBy)&&date(c.reviewedOn)&&c.reviewedOn<=record.approvedOn,c.id+' incomplete evidence or review after approval');
  }
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){

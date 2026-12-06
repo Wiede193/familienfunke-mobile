@@ -15,11 +15,13 @@ permissions:
   actions: read
 jobs:
   evidence:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
@@ -31,19 +33,24 @@ jobs:
           node scripts/check-lifecycle.mjs --release "$MOBILE_COMMIT" "$ADMIN_COMMIT"
           git cat-file -e "$MOBILE_COMMIT^{commit}"
           git merge-base --is-ancestor "$MOBILE_COMMIT" HEAD
-      - name: Erfolgreichen Native-CI-Lauf auf exakt diesem Commit nachweisen
+      - name: Exakt verlinkte mobile Native- und Dependency-CI-Nachweise bestätigen
         env:
           GH_TOKEN: ${{ github.token }}
           MOBILE_COMMIT: ${{ inputs.mobile_commit }}
         run: |
-          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/native-checks.yml/runs" -f head_sha="$MOBILE_COMMIT" -f status=success -f per_page=20 > /tmp/ff-ci-runs.json
-          node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("/tmp/ff-ci-runs.json","utf8"));if(!r.workflow_runs.some(x=>x.head_sha===process.env.MOBILE_COMMIT&&x.conclusion==="success"))process.exit(1)'
-      - name: Erfolgreichen Abhängigkeits- und Kompatibilitätslauf auf exakt diesem Commit nachweisen
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MOBILE_COMMIT: ${{ inputs.mobile_commit }}
-        run: |
-          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/dependency-assurance.yml/runs" -f head_sha="$MOBILE_COMMIT" -f status=success -f per_page=20 > /tmp/ff-dependency-runs.json
-          node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("/tmp/ff-dependency-runs.json","utf8"));if(!r.workflow_runs.some(x=>x.head_sha===process.env.MOBILE_COMMIT&&x.conclusion==="success"))process.exit(1)'
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          import {ciRunId,verifyMobileCiRun} from './scripts/check-lifecycle.mjs';
+          const repo='Wiede193/familienfunke-mobile';
+          if(process.env.GITHUB_REPOSITORY!==repo)throw Error('Unexpected repository');
+          const record=JSON.parse(readFileSync('docs/lifecycle/RELEASE.json','utf8'));
+          for(const [field,path] of [['nativeCi','.github/workflows/native-checks.yml'],['dependencyCi','.github/workflows/dependency-assurance.yml']]){
+           const id=ciRunId(record[field],repo);
+           const run=JSON.parse(execFileSync('gh',['api','repos/'+repo+'/actions/runs/'+id],{encoding:'utf8'}));
+           verifyMobileCiRun(run,{id,commit:process.env.MOBILE_COMMIT,path});
+           console.log('Confirmed '+field+' run '+id);
+          }
+          JS
       - name: Umfang
-        run: echo "Formale Nachweisprüfung bestanden. Admin-CI und manuelle Belege müssen durch Betreiber/Reviewer tatsächlich geprüft worden sein. Kein Store-Upload."
+        run: echo "Formale Nachweisprüfung bestanden. Beide verlinkten Admin-CI-Läufe und manuelle Belege müssen durch Betreiber/Reviewer tatsächlich geprüft worden sein; das private Admin-Repository ist nicht automatisch verifiziert. Kein Store-Upload."

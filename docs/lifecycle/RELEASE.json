@@ -224,5 +224,7 @@
   "backendBaseline": null,
   "backendEvidence": null,
   "configurationEvidence": null,
-  "artifactEvidence": null
+  "artifactEvidence": null,
+  "dependencyCi": null,
+  "adminDependencyCi": null
 }

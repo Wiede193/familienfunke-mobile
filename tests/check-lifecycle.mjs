@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {validateBaseline,validateRelease} from '../scripts/check-lifecycle.mjs';
+import {validateBaseline,validateRelease,verifyMobileCiRun,ciRunId} from '../scripts/check-lifecycle.mjs';
 const result=validateBaseline();
 const a='a'.repeat(40),b='b'.repeat(40);
 assert.throws(()=>validateRelease(result.record,'bad',b),/commit SHAs/);
 if(result.record.decision==='NO_GO')assert.throws(()=>validateRelease(result.record,a,b),/NO_GO/);
 // Synthetic in-memory record only, no real release decision or evidence.
-const fixture={decision:'GO',mobileCommit:a,adminCommit:b,approvedBy:'fixture',approvedOn:'2026-12-05',nativeCi:'https://example.invalid/native',adminCi:'https://example.invalid/admin',backendBaseline:'fixture-backend',backendEvidence:'https://example.invalid/backend',configurationEvidence:'https://example.invalid/configuration',artifactEvidence:'https://example.invalid/artifact',openCriticalRisks:[],checks:result.record.checks.map(c=>({id:c.id,status:'pass',mobileCommit:a,adminCommit:b,backendBaseline:'fixture-backend',evidence:'https://example.invalid/test',reviewedBy:'fixture',reviewedOn:'2026-12-05'}))};
+const fixture={decision:'GO',mobileCommit:a,adminCommit:b,approvedBy:'fixture',approvedOn:'2026-12-05',nativeCi:'https://github.com/Wiede193/familienfunke-mobile/actions/runs/111',dependencyCi:'https://github.com/Wiede193/familienfunke-mobile/actions/runs/112',adminCi:'https://github.com/Wiede193/Family-Sparkle/actions/runs/211',adminDependencyCi:'https://github.com/Wiede193/Family-Sparkle/actions/runs/212',backendBaseline:'fixture-backend',backendEvidence:'https://example.invalid/backend',configurationEvidence:'https://example.invalid/configuration',artifactEvidence:'https://example.invalid/artifact',openCriticalRisks:[],checks:result.record.checks.map(c=>({id:c.id,status:'pass',mobileCommit:a,adminCommit:b,backendBaseline:'fixture-backend',evidence:'https://example.invalid/test',reviewedBy:'fixture',reviewedOn:'2026-12-05'}))};
 assert.doesNotThrow(()=>validateRelease(fixture,a,b));
 assert.throws(()=>validateRelease({...fixture,backendEvidence:null},a,b),/Backend, configuration/);
 assert.throws(()=>validateRelease({...fixture,backendBaseline:'different'},a,b),/wrong backend baseline/);
@@ -18,3 +18,21 @@ assert.throws(()=>validateRelease({...fixture,checks},a,b),/not passed/);
 checks[0].status='pass';checks[0].evidence=null;
 assert.throws(()=>validateRelease({...fixture,checks},a,b),/incomplete evidence/);
 console.log('Lifecycle traceability and negative release-gate checks passed.');
+
+assert.throws(()=>validateRelease({...fixture,checks:[]},a,b),/Required release checks/);
+assert.throws(()=>validateRelease({...fixture,checks:[...fixture.checks,fixture.checks[0]]},a,b),/Duplicate release check/);
+assert.throws(()=>validateRelease({...fixture,checks:fixture.checks.slice(1)},a,b),/Required release checks/);
+assert.throws(()=>validateRelease({...fixture,approvedOn:'2026-02-30'},a,b),/approval missing/);
+assert.throws(()=>validateRelease({...fixture,approvedOn:'2099-01-01'},a,b),/approval missing/);
+assert.throws(()=>validateRelease({...fixture,checks:fixture.checks.map(c=>({...c,reviewedOn:'2026-12-06'}))},a,b),/review after approval/);
+assert.throws(()=>validateRelease({...fixture,dependencyCi:null},a,b),/Exact CI run URL/);
+assert.throws(()=>validateRelease({...fixture,dependencyCi:fixture.nativeCi},a,b),/Separate mobile/);
+assert.throws(()=>validateRelease({...fixture,adminDependencyCi:fixture.adminCi},a,b),/Separate admin/);
+assert.throws(()=>validateRelease({...fixture,nativeCi:fixture.adminCi},a,b),/Exact CI run URL/);
+assert.throws(()=>ciRunId(fixture.nativeCi+'/attempts/1','Wiede193/familienfunke-mobile'),/Exact CI run URL/);
+const expected={id:'111',commit:a,path:'.github/workflows/native-checks.yml'};
+const repo={full_name:'Wiede193/familienfunke-mobile'};
+const run={id:111,head_sha:a,path:expected.path,status:'completed',conclusion:'success',head_branch:'main',event:'push',repository:repo,head_repository:repo};
+assert.doesNotThrow(()=>verifyMobileCiRun(run,expected));
+for(const bad of [{id:222},{head_sha:b},{path:'.github/workflows/dependency-assurance.yml'},{status:'in_progress'},{conclusion:'failure'},{head_branch:'other'},{event:'pull_request'},{repository:{full_name:'other/repo'}},{head_repository:{full_name:'other/repo'}}])assert.throws(()=>verifyMobileCiRun({...run,...bad},expected),/approved successful main baseline/);
+console.log('Exact CI links, dates, complete manual check set and negative run metadata checks passed (synthetic only).');

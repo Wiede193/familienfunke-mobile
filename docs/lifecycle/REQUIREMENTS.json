@@ -790,7 +790,7 @@
       "priority": "critical",
       "area": "Entwicklung",
       "title": "Release und rechtliche Voraussetzungen",
-      "acceptance": "Freigabe nur für konkret benannte App- und Admin-Commits mit erfolgreicher CI, abgeschlossenen Pflichtprüfungen, nachvollziehbaren Testnachweisen und ausdrücklicher Betreiberentscheidung; Datenschutz/Impressum/Store und Moderation vor Öffnung abgenommen.",
+      "acceptance": "Freigabe nur für konkret benannte App- und Admin-Commits mit erfolgreicher CI, abgeschlossenen Pflichtprüfungen, nachvollziehbaren Testnachweisen und ausdrücklicher Betreiberentscheidung; Datenschutz/Impressum/Store und Moderation vor Öffnung abgenommen. Vier getrennte kanonische CI-Run-Links; mobile Runs auf exaktem Commit und Workflow verifizieren; Admin-Runs und externe Belege manuell unabhängig prüfen.",
       "implementation": "partial",
       "design": [
         "docs/lifecycle/RELEASE.json",
