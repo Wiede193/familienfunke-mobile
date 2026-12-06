@@ -1,0 +1,27 @@
+name: Synthetische Backup- und Restore-Probe
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/synthetic-restore-rehearsal.sh'
+      - 'scripts/backup_integrity.py'
+      - '.github/workflows/synthetic-restore.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Lokales Verschlüsselungswerkzeug installieren
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+      - name: Zwei isolierte Datenbanken und verschlüsseltes Fixture-Archiv prüfen
+        env:
+          FF_SYNTHETIC_RESTORE: DISPOSABLE_FIXTURES_ONLY
+        run: bash scripts/synthetic-restore-rehearsal.sh

@@ -729,7 +729,9 @@
         "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md",
         "scripts/backup_integrity.py",
         "scripts/local-verify-backup.sh",
-        "docs/lifecycle/BACKUP-VERIFICATION.md"
+        "docs/lifecycle/BACKUP-VERIFICATION.md",
+        "scripts/synthetic-restore-rehearsal.sh",
+        ".github/workflows/synthetic-restore.yml"
       ],
       "automated": [
         "tests/check-local-backup.mjs"

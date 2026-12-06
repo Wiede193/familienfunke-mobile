@@ -72,7 +72,7 @@
         "M16"
       ],
       "owner": "Betreiber / Betrieb",
-      "treatment": "Sicherungsskript und lokale, extraktionsfreie Archiv-Integritätsprüfung mit SHA-256-Manifest vorbereitet; echter age-/DB-/Storage-Backup und Restore fehlen weiterhin. Siehe BACKUP-VERIFICATION.md.",
+      "treatment": "Sicherungsskript und lokale, extraktionsfreie Archiv-Integritätsprüfung mit SHA-256-Manifest vorbereitet; echter age-/DB-/Storage-Backup und Restore fehlen weiterhin. Siehe BACKUP-VERIFICATION.md. 06.12.2026: isolierter synthetischer PostgreSQL-/age-Wiederherstellungstest vorbereitet. Kein tatsächlicher Supabase-Backup-/Restore-Nachweis; M16 offen.",
       "status": "open"
     },
     {
