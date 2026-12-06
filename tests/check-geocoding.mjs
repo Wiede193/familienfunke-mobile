@@ -53,3 +53,27 @@ assert.match(app,/searchNearMatch\(selectedSearchMatch\)/);
 assert.match(app,/Photon \/ © OpenStreetMap-Mitwirkende/);
 assert.match(app,/Bitte keine privaten Wohnadressen/);
 console.log('Deutschlandweite Kartensuche: Ergebnisvalidierung, Limits, Kartenintegration und Datenschutz geprüft.');
+
+
+// Offline candidate tests: no external request or database mutation.
+const {boundedJson}=await import('../supabase/functions/ff-family-map-search/bounded-json.mjs');
+assert.deepEqual(await boundedJson(new Response('{"latitude":52}'),64),{latitude:52});
+await assert.rejects(boundedJson(new Response('{"x":"12345"}'),4),/oversize/);
+await assert.rejects(boundedJson(new Response('{"x":1}',{headers:{'content-length':'999'}}),64),/oversize/);
+await assert.rejects(boundedJson(new Response('{"x":"12345"}',{headers:{'content-length':'1'}}),4),/oversize/);
+await assert.rejects(boundedJson(new Response(new Uint8Array([0xff,0xff])),64));
+await assert.rejects(boundedJson(new Response('not json'),64));
+const mapEdge=read('supabase/functions/ff-family-map-search/index.ts');
+const mapQuota=read('database/ff_map_search_quota_candidate.sql');
+assert.match(mapEdge,/boundedJson\(req,MAX_REQUEST_BYTES\)/);
+assert.match(mapEdge,/boundedJson\(res,MAX_RESPONSE_BYTES\)/);
+assert.ok(mapEdge.indexOf('ff_map_search_claim')<mapEdge.indexOf('await fetch(endpoint'));
+assert.match(mapEdge,/if\(allowed!==true\)return response/);
+assert.match(mapEdge,/redirect:"error"/);
+assert.match(mapQuota,/private\.is_active_adult\(p_user_id\)/);
+assert.match(mapQuota,/for update/);
+assert.match(mapQuota,/g\.calls>=150/);
+assert.match(mapQuota,/u\.calls>=20/);
+assert.match(mapQuota,/revoke all on function public\.ff_map_search_claim\(uuid\) from public,anon,authenticated/);
+assert.match(mapQuota,/grant execute on function public\.ff_map_search_claim\(uuid\) to service_role/);
+console.log('Map candidate bounded JSON and quota source checks passed; no database or Edge runtime tested.');

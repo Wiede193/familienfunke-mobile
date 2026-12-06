@@ -126,7 +126,7 @@
         "M17"
       ],
       "owner": "Betreiber / Betrieb",
-      "treatment": "Quota und Messwerte, aber repräsentativer Lasttest/Alarmzustellung ausstehend. 06.12.2026: offizieller Kalender serverseitig gefiltert, 25+1 Abfrage je Seite, Ladegrenze 500 und Teilmengenhinweis; keine nachgewiesene Lastkapazität. Offset bei gleichzeitigen Änderungen kann Einträge überspringen, Refresh notwendig; HTTP-/Geräte-/Lastprüfung offen. Lastskript exakt auf Staging und drei synthetische Konten begrenzt; kein Catch-up, Einzelmessung, Mindestauslastung, Abbruch und lokale Sessionbereinigung. Kleiner manueller Test vorbereitet, nicht ausgeführt.",
+      "treatment": "Quota und Messwerte, aber repräsentativer Lasttest/Alarmzustellung ausstehend. 06.12.2026: offizieller Kalender serverseitig gefiltert, 25+1 Abfrage je Seite, Ladegrenze 500 und Teilmengenhinweis; keine nachgewiesene Lastkapazität. Offset bei gleichzeitigen Änderungen kann Einträge überspringen, Refresh notwendig; HTTP-/Geräte-/Lastprüfung offen. Lastskript exakt auf Staging und drei synthetische Konten begrenzt; kein Catch-up, Einzelmessung, Mindestauslastung, Abbruch und lokale Sessionbereinigung. Kleiner manueller Test vorbereitet, nicht ausgeführt. Karten-Edge-Quota und Byte-Limits als nicht deployter Kandidat vorbereitet; SQL-/HTTP-Prüfung und Anbieterlimits offen.",
       "status": "open"
     },
     {

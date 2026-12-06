@@ -368,7 +368,10 @@
       "design": [
         "FamilyMap.jsx",
         "FamilyMapSearch.js",
-        "supabase/functions/ff-family-map-search/index.ts"
+        "supabase/functions/ff-family-map-search/index.ts",
+        "supabase/functions/ff-family-map-search/bounded-json.mjs",
+        "database/ff_map_search_quota_candidate.sql",
+        "docs/lifecycle/EDGE-ASSURANCE.md"
       ],
       "automated": [
         "tests/check-interactive-map.mjs",
