@@ -1,0 +1,43 @@
+name: Sicherheitsupdate Vorschau (keine Veröffentlichung)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dependency-patch-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proposal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Gezielten kompatiblen Lockfile-Patch auf dem Wegwerf-Runner erzeugen
+        run: npm update cross-spawn --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Prüffähigen Paketdiff ausgeben
+        run: |
+          git diff --exit-code HEAD -- package.json
+          git diff --stat HEAD -- package-lock.json
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const old=JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'}));
+          const next=JSON.parse(readFileSync('package-lock.json','utf8'));
+          const keys=[...new Set([...Object.keys(old.packages),...Object.keys(next.packages)])];
+          const changed=keys.filter(k=>JSON.stringify(old.packages[k])!==JSON.stringify(next.packages[k]));
+          const pkg=next.packages['node_modules/cross-spawn'];
+          assert.ok(pkg&&/^7\.(?:[2-9]|[1-9]\d+)\.\d+$|^7\.1\.[1-9]\d*$/.test(pkg.version),'Expected patched cross-spawn 7.x');
+          assert.ok(pkg.resolved==='https://registry.npmjs.org/cross-spawn/-/cross-spawn-'+pkg.version+'.tgz');
+          assert.match(pkg.integrity,/^sha512-[A-Za-z0-9+/=]+$/);
+          assert.deepEqual(changed,['node_modules/cross-spawn'],'More than the intended dependency changed; manual review required');
+          console.log('FF_PATCH_PROPOSAL '+JSON.stringify({before:old.packages[changed[0]],after:pkg}));
+          JS
+      - name: Kandidat ohne Installation auf bekannte Schwachstellen prüfen
+        run: npm audit --package-lock-only --include=dev --audit-level=high
