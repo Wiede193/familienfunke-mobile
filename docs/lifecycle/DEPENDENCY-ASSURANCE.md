@@ -16,3 +16,6 @@ Anschließend Native- und EAS-Build ohne automatische Reparatur anhand eines fix
 
 ## Ergebnis
 Bis zu konkreten Advisories, erfolgreichen Tests, vollständiger Bewertung und Betreiberprüfung bleibt R12/M19 offen. Keine Freigabeentscheidung geändert.
+
+## Nachtrag – SDK-Paketstand
+Isolierte npm-Auflösung, Installation und Expo-Prüfung in Run 47630576032 erfolgreich. Drei direkte Versionen exakt festgelegt, 66 semantische Lockfile-Einträge betroffen. Native CI verwendet nun ausschließlich den gespeicherten Lockfile-Stand und prüft Paketmanifest/Lockfile auf unveränderten Inhalt. Vier mittlere Funde verbleiben; Build- und Geräteabnahme sowie Admin-/Edge-Inventar bleiben offen.
