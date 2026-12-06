@@ -21,3 +21,7 @@ Für neue Sicherungsarchive zusätzlich die [lokale Integritätsprüfung](BACKUP
 
 ## Nachtrag 06.12.2026 – Messwertprüfung und Alarmprobe
 Admin-Web 290a8292b90c9d5e7cc2e95ba000ac0a73ffe879: Messwerte werden typisiert validiert; unbekannter, fehlender, fehlerhafter oder unplausibel zukünftiger Messpunkt ist keine Entwarnung. Alter wird auch bei ausstehendem Netzwerkabruf minütlich lokal bewertet (>=2h Warnung, >=4h kritisch). Serverstatus wird nicht heruntergestuft. 26 synthetische Offline-Prüffälle in Admin-CI und Audit-Workflow; Ergebnis separat nachweisen. Dies ist keine tatsächliche Alarmzustellung. M17 erfordert weiterhin separaten Betreiberempfang, Testalarm, Störungs-/Entwarnungsreaktion und Dokumentation; kein künstlicher Produktionsausfall.
+
+## Ergänzung 06.12.2026
+- [Lieferantenregister](SUPPLIER-REGISTER.md): 14 Dienst-/Anbietergruppen und noch zu bestätigende Vertrags-, Datenschutz-, Betriebs- und Exitangaben. Keine Vertragserklärung oder vollständige Art.-30-Inventur.
+- [Notfall- und Datenschutzabläufe](INCIDENT-AND-PRIVACY-RUNBOOK.md): sechs redaktionell durchgearbeitete Planspielszenarien, Betreiberprotokoll und interne Eskalation der Datenschutzanträge. Tatsächliche Betreiberübungen bleiben offen.

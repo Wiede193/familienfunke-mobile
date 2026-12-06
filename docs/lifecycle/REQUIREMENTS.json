@@ -687,7 +687,8 @@
         "database/ff_privacy_scope_and_fixture_erasure_20261205.sql",
         "docs/lifecycle/PRIVACY-SCOPE-AND-ERASURE-LAB.md",
         "database/ff_privacy_media_inventory_20261205.sql",
-        "docs/lifecycle/MEDIA-RETENTION-PLAN.md"
+        "docs/lifecycle/MEDIA-RETENTION-PLAN.md",
+        "docs/lifecycle/INCIDENT-AND-PRIVACY-RUNBOOK.md"
       ],
       "automated": [
         "tests/check-private-push.mjs",
@@ -707,7 +708,8 @@
       "implementation": "baseline",
       "design": [
         "database/ff_ops_hourly_snapshots_20261122.sql",
-        "database/ff_admin_ops_status_20261201.sql"
+        "database/ff_admin_ops_status_20261201.sql",
+        "docs/lifecycle/INCIDENT-AND-PRIVACY-RUNBOOK.md"
       ],
       "automated": [
         "tests/check-ops-readiness.mjs",
@@ -749,7 +751,9 @@
       "implementation": "partial",
       "design": [
         "docs/BETRIEB-DATENSCHUTZ-NOTFALLPLAN-20261201.md",
-        "docs/lifecycle/OPERATIONS.md"
+        "docs/lifecycle/OPERATIONS.md",
+        "docs/lifecycle/SUPPLIER-REGISTER.md",
+        "docs/lifecycle/INCIDENT-AND-PRIVACY-RUNBOOK.md"
       ],
       "automated": [],
       "manual": [
@@ -787,7 +791,8 @@
         "docs/lifecycle/OPERATIONS.md",
         ".github/workflows/dependency-assurance.yml",
         ".github/workflows/release-evidence-gate.yml",
-        "docs/lifecycle/DEPENDENCY-ASSURANCE.md"
+        "docs/lifecycle/DEPENDENCY-ASSURANCE.md",
+        "docs/lifecycle/SUPPLIER-REGISTER.md"
       ],
       "automated": [],
       "manual": [

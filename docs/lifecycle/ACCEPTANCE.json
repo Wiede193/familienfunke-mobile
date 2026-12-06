@@ -117,7 +117,7 @@
       "id": "M15",
       "title": "Betroffenenrechte",
       "environment": "Staging + Betreiber",
-      "procedure": "Testantrag Auskunft/Export/Löschung, Duplikat und fremde Abfrage; Identitätsprüfung; vollständigen Export und kontrollierte Löschung inkl. Dateien, Sessions und Ausnahmen durchführen.",
+      "procedure": "Testantrag Auskunft/Export/Löschung, Duplikat und fremde Abfrage; Identitätsprüfung; vollständigen Export und kontrollierte Löschung inkl. Dateien, Sessions und Ausnahmen durchführen. Fristwarnungen mit alten/ungültigen Eingängen und Teilwarteschlange prüfen; außerhalb der App eingegangene Anträge berücksichtigen.",
       "expected": "Anträge nur berechtigt; Export geschützt; Löschumfang und verbleibende rechtmäßige Speicherung nachvollziehbar; kein echtes Konto löschen.",
       "requiredForPublicRelease": true
     },
@@ -133,7 +133,7 @@
       "id": "M17",
       "title": "Alarm und Betriebsstatus",
       "environment": "Betreiber + Staging",
-      "procedure": "Testwarnung, überalterten Messpunkt, fehlgeschlagene Abfrage und Entwarnung simulieren; Empfang und Reaktion dokumentieren.",
+      "procedure": "Testwarnung, überalterten Messpunkt, fehlgeschlagene Abfrage und Entwarnung simulieren; Empfang und Reaktion dokumentieren. D03 einschließlich externer Zustellung und Entwarnung tatsächlich erproben.",
       "expected": "Alarm erreicht benannten Empfänger; keine privaten Inhalte; Störung/fehlende Messung unterscheidbar.",
       "requiredForPublicRelease": true
     },
@@ -141,7 +141,7 @@
       "id": "M18",
       "title": "Wartung, Lieferanten und Stilllegung",
       "environment": "Betreiber",
-      "procedure": "Ansprechpartner, Vertrags-/Lizenz-/Datenschutzunterlagen und Beendigungsschritte prüfen; Wiederherstellung und Stilllegung als Planspiel.",
+      "procedure": "Ansprechpartner, Vertrags-/Lizenz-/Datenschutzunterlagen und Beendigungsschritte prüfen; Wiederherstellung und Stilllegung als Planspiel. Lieferantenregister S01–S14 auf Vollständigkeit und tatsächliche Vertrags-/Betriebsdaten prüfen; Notfall-Planspiele D01–D06 mit Betreiber protokollieren.",
       "expected": "Verantwortliche benannt; Übergabe, Datenrechte, Schlüssel, Dienste und Aufbewahrung geklärt; keine versehentliche Löschung.",
       "requiredForPublicRelease": true
     },

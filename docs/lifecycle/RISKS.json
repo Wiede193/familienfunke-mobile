@@ -89,7 +89,7 @@
         "M16"
       ],
       "owner": "Betreiber / Datenschutz",
-      "treatment": "71 FK zwischen Staging/Produktion abgeglichen; 15 Rollback-Checks bestätigen Löschblocker, Kaskaden fremder Nachrichten/Anmeldungen sowie verbleibende Storage-/Geocoding-Daten. Lösch-/Export-/Aufbewahrungsentscheidung und E2E-Abnahme offen; siehe DELETION-PLAN.md. Teilweiser antragsgebundener Exportentwurf mit Owner-MFA und lebender Sitzung in Staging, 31 SQL-Prüfungen; vollständiger Export/Zustellung, Aufbewahrung und Löschvollzug weiter offen. Erweiterter antragsgebundener Löschplan (rein lesend) mit 25 SQL-Checks in Staging; keine Löschfreigabe. Staging: protokollierter Bearbeitungsbeginn und expliziter Selbst-Logout mit Push-Cutoff; 34 SQL-Checks, echte globale Auth-Abmeldung/JWT- und Push-Konkurrenztests ausstehend; Zustellung/Löschung weiterhin nicht abgenommen. Strukturierter, antragsgebundener Teilpaketabruf in Staging mit 30 SQL-Checks, Digest-Abgleich, 24h-Freigabe, frischer Sitzung und Widerruf. Keine persistente Inhaltskopie. Vollständigkeit, fachliche Identitäts-/Rechteprüfung, Metadatenaufbewahrung, Live-Abruf und Löschvollzug offen. Exportentwurf um eigene gesendete Nachrichten und Benachrichtigungsmetadaten erweitert, 12 SQL-Checks bestanden. Privates, unzugängliches Löschlabor ohne zugelassene Konten; Ausführungstest blockiert, Löschvollzug nicht verifiziert. Antragsgebundene Bild-Metadateninventur (20 SQL-Checks), aktualisierter FK-Abgleich und Aufbewahrungsmatrix als unbestätigter Entwurf. Physische Dateioperationen, Rechts-/Fristenentscheidung und Löschabnahme offen.",
+      "treatment": "71 FK zwischen Staging/Produktion abgeglichen; 15 Rollback-Checks bestätigen Löschblocker, Kaskaden fremder Nachrichten/Anmeldungen sowie verbleibende Storage-/Geocoding-Daten. Lösch-/Export-/Aufbewahrungsentscheidung und E2E-Abnahme offen; siehe DELETION-PLAN.md. Teilweiser antragsgebundener Exportentwurf mit Owner-MFA und lebender Sitzung in Staging, 31 SQL-Prüfungen; vollständiger Export/Zustellung, Aufbewahrung und Löschvollzug weiter offen. Erweiterter antragsgebundener Löschplan (rein lesend) mit 25 SQL-Checks in Staging; keine Löschfreigabe. Staging: protokollierter Bearbeitungsbeginn und expliziter Selbst-Logout mit Push-Cutoff; 34 SQL-Checks, echte globale Auth-Abmeldung/JWT- und Push-Konkurrenztests ausstehend; Zustellung/Löschung weiterhin nicht abgenommen. Strukturierter, antragsgebundener Teilpaketabruf in Staging mit 30 SQL-Checks, Digest-Abgleich, 24h-Freigabe, frischer Sitzung und Widerruf. Keine persistente Inhaltskopie. Vollständigkeit, fachliche Identitäts-/Rechteprüfung, Metadatenaufbewahrung, Live-Abruf und Löschvollzug offen. Exportentwurf um eigene gesendete Nachrichten und Benachrichtigungsmetadaten erweitert, 12 SQL-Checks bestanden. Privates, unzugängliches Löschlabor ohne zugelassene Konten; Ausführungstest blockiert, Löschvollzug nicht verifiziert. Antragsgebundene Bild-Metadateninventur (20 SQL-Checks), aktualisierter FK-Abgleich und Aufbewahrungsmatrix als unbestätigter Entwurf. Physische Dateioperationen, Rechts-/Fristenentscheidung und Löschabnahme offen. 06.12.2026: Interne Fristwarnung im Admin-Code nach 14/21 Tagen, keine gesetzliche Fristberechnung; Betreiberprozess und Löschvollzug offen.",
       "status": "open"
     },
     {
@@ -233,7 +233,7 @@
         "M20"
       ],
       "owner": "Betreiber / fachliche Prüfung",
-      "treatment": "Rechtsgrundlagen, Verträge, Store-Angaben, Lizenzen und Löschseite noch abnehmen.",
+      "treatment": "Rechtsgrundlagen, Verträge, Store-Angaben, Lizenzen und Löschseite noch abnehmen. 06.12.2026: 14 Dienst-/Anbietergruppen im initialen Lieferantenregister dokumentiert, öffentliche Unterlagen verlinkt; tatsächliche Verträge, Datenschutzrollen, Transfers und Store-Freigabe offen.",
       "status": "open"
     },
     {
@@ -251,7 +251,7 @@
         "M19"
       ],
       "owner": "Betreiber",
-      "treatment": "Rollen als Vorschlag; konkrete Personen/Vertretung und Freigabe ausstehend.",
+      "treatment": "Rollen als Vorschlag; konkrete Personen/Vertretung und Freigabe ausstehend. 06.12.2026: Sechs Notfall- und Stilllegungs-Planspielszenarien redaktionell durchgearbeitet; keine reale Betreiberübung oder bestätigte Personenzuordnung.",
       "status": "open"
     },
     {
