@@ -18,3 +18,6 @@ Git-Commit, App-Version, Admin-Commit, Backend-Migrationsstand, Edge-Versionen, 
 Noch offen: fachliche Freigabe von Datenlöschung/Export, konkrete Betreiberrollen, verbindliche Speicherfristen, Restore, tatsächliche Alarmprobe und Stilllegungs-Planspiel.
 
 Für neue Sicherungsarchive zusätzlich die [lokale Integritätsprüfung](BACKUP-VERIFICATION.md) durchführen. Integrität ist kein Restore-Nachweis.
+
+## Nachtrag 06.12.2026 – Messwertprüfung und Alarmprobe
+Admin-Web 290a8292b90c9d5e7cc2e95ba000ac0a73ffe879: Messwerte werden typisiert validiert; unbekannter, fehlender, fehlerhafter oder unplausibel zukünftiger Messpunkt ist keine Entwarnung. Alter wird auch bei ausstehendem Netzwerkabruf minütlich lokal bewertet (>=2h Warnung, >=4h kritisch). Serverstatus wird nicht heruntergestuft. 26 synthetische Offline-Prüffälle in Admin-CI und Audit-Workflow; Ergebnis separat nachweisen. Dies ist keine tatsächliche Alarmzustellung. M17 erfordert weiterhin separaten Betreiberempfang, Testalarm, Störungs-/Entwarnungsreaktion und Dokumentation; kein künstlicher Produktionsausfall.

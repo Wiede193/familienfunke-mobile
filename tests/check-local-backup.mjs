@@ -19,7 +19,8 @@ try{
   assert.equal(r.status,1,r.stderr);assert.match(r.stderr,pattern);assert.deepEqual(readdirSync(out),[]);
  }
  assert.equal(spawnSync('bash',['-n',script]).status,0);
- rejects({CI:'true'},/Do not run backups in CI/);
+ for(const flags of [{CI:'true'},{CI:'1'},{CI:'yes'},{CI:'false',GITHUB_ACTIONS:'true'},{CI:'false',RUNNER_ENVIRONMENT:'github-hosted'},{CI:'false',GITLAB_CI:'true'}])rejects(flags,/Do not run backups in CI/);
+ rejects({FF_BACKUP_ROOT:'/'},/Backup directory must not be filesystem root|Local backup directory not writable/);
  rejects({FF_BACKUP_REF:prod,FF_BACKUP_DB_URL:url(prod)},/Production backup needs explicit confirmation/);
  rejects({FF_BACKUP_REF:'unknown'},/Unknown project/);
  rejects({FF_BACKUP_DB_URL:url(prod)},/Database URL must match project/);
@@ -28,8 +29,10 @@ try{
  rejects({FF_BACKUP_CONFIRM:'no'},/Confirm encrypted/);
  rejects({},/Role dump failed/); // failing fixture must not publish an archive
  assert.equal(spawnSync('bash',['-n',resolve('scripts/local-verify-backup.sh')]).status,0);
- const verify=spawnSync('bash',[resolve('scripts/local-verify-backup.sh')],{env:{...env,CI:'true'},encoding:'utf8'});
- assert.equal(verify.status,1);assert.match(verify.stderr,/Do not decrypt backups in CI/);
+ for(const flags of [{CI:'true'},{CI:'1'},{CI:'false',GITHUB_ACTIONS:'true'}]){
+  const verify=spawnSync('bash',[resolve('scripts/local-verify-backup.sh')],{env:{...env,...flags},encoding:'utf8'});
+  assert.equal(verify.status,1);assert.match(verify.stderr,/Do not decrypt backups in CI/);
+ }
  const integrity=spawnSync('python3',['-B','tests/check-backup-integrity.py'],{encoding:'utf8'});
  assert.equal(integrity.status,0,integrity.stderr);
  console.log('Backup guard tests passed; no real dump, download or encryption executed.');

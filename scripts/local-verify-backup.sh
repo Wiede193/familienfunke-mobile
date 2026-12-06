@@ -3,7 +3,8 @@
 set -euo pipefail
 umask 077
 fail(){ printf '%s\n' "$1" >&2; exit 1; }
-[[ "${CI:-}" != true ]] || fail 'Do not decrypt backups in CI.'
+case "${CI:-}" in ''|false|0) ;; *) fail 'Do not decrypt backups in CI.' ;; esac
+[[ -z "${GITHUB_ACTIONS:-}" && -z "${RUNNER_ENVIRONMENT:-}" && -z "${GITLAB_CI:-}" && -z "${BUILD_BUILDID:-}" && -z "${JENKINS_URL:-}" ]] || fail 'Do not decrypt backups in CI.'
 [[ "${FF_VERIFY_CONFIRM:-}" == LOCAL_NO_EXTRACTION ]] || fail 'Confirm local verification without extraction.'
 case "${FF_VERIFY_REF:-}" in trzficaeaczqpizgydbz|cycqdhjvbikrlzgliloo) ;; *) fail 'Unknown project.' ;; esac
 for cmd in age python3; do command -v "$cmd" >/dev/null || fail "Missing tool: $cmd"; done

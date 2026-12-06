@@ -5,7 +5,8 @@
 set -euo pipefail
 umask 077
 fail(){ printf '%s\n' "$1" >&2; exit 1; }
-[[ "${CI:-}" != true ]] || fail 'Do not run backups in CI.'
+case "${CI:-}" in ''|false|0) ;; *) fail 'Do not run backups in CI.' ;; esac
+[[ -z "${GITHUB_ACTIONS:-}" && -z "${RUNNER_ENVIRONMENT:-}" && -z "${GITLAB_CI:-}" && -z "${BUILD_BUILDID:-}" && -z "${JENKINS_URL:-}" ]] || fail 'Do not run backups in CI.'
 : "${FF_BACKUP_REF:?Set project ref}"
 : "${FF_BACKUP_DB_URL:?Set local database connection URL}"
 : "${FF_BACKUP_ROOT:?Set encrypted local volume directory}"
@@ -33,6 +34,7 @@ try{
 JS
 [[ -d "$FF_BACKUP_ROOT" && -w "$FF_BACKUP_ROOT" ]] || fail 'Local backup directory not writable.'
 root="$(cd "$FF_BACKUP_ROOT" && pwd -P)"
+[[ "$root" != / ]] || fail 'Backup directory must not be filesystem root.'
 if git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then fail 'Backup directory must be outside Git.'; fi
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 output="$root/familienfunke-$FF_BACKUP_REF-$stamp.tar.age"
