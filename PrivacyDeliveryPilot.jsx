@@ -11,7 +11,8 @@ export default function PrivacyDeliveryPilot({userId,requestId}){
  useEffect(()=>{
   mounted.current=true;
   const sub=AppState.addEventListener('change',state=>{if(state!=='active'&&mounted.current)clear();});
-  return()=>{mounted.current=false;seq.current++;sub.remove();};
+  const {data:{subscription}}=supabase.auth.onAuthStateChange(event=>{if(event!=='INITIAL_SESSION'&&mounted.current)clear();});
+  return()=>{mounted.current=false;seq.current++;sub.remove();subscription.unsubscribe();};
  },[]);
  useEffect(()=>{
   if(!result)return;
@@ -25,7 +26,7 @@ export default function PrivacyDeliveryPilot({userId,requestId}){
   lock.current=true;const ticket=++seq.current;setBusy(true);setResult(null);setNotice('');
   try{
    const data=await readOwnPrivacyDelivery({client:supabase,userId,requestId});
-   if(mounted.current&&seq.current===ticket&&AppState.currentState==='active')setResult(data);
+   if(mounted.current&&seq.current===ticket&&AppState.currentState==='active'&&Date.parse(data.expiresAt)>Date.now())setResult(data);
   }catch{if(mounted.current&&seq.current===ticket)setNotice('Kein freigegebenes Teilpaket verfügbar. Melde dich neu an oder frage beim Betreiberteam nach.');}
   finally{if(mounted.current&&seq.current===ticket){lock.current=false;setBusy(false);}}
  }

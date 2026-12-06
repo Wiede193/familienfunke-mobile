@@ -97,6 +97,8 @@ jobs:
         run: npm run check:market-auto-review
       - name: Automatische Wiederholung und Moderationsausnahmen prüfen
         run: npm run check:market-review-queue
+      - name: Geschützten Datenschutz-Teilpaketabruf prüfen
+        run: node tests/check-privacy-delivery.mjs
       - name: Sicherungs-Schutzregeln ohne Netzwerk prüfen
         run: node tests/check-local-backup.mjs
       - name: iOS-Bundle erstellen

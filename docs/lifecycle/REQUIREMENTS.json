@@ -690,7 +690,8 @@
         "docs/lifecycle/MEDIA-RETENTION-PLAN.md"
       ],
       "automated": [
-        "tests/check-private-push.mjs"
+        "tests/check-private-push.mjs",
+        "tests/check-privacy-delivery.mjs"
       ],
       "manual": [
         "M15",
