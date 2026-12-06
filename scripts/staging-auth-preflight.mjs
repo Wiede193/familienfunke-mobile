@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {createClient} from '@supabase/supabase-js';
-import {validatePreflightConfig} from '../StagingAcceptanceCore.mjs';
+import {readStagingAccounts,validatePreflightConfig} from '../StagingAcceptanceCore.mjs';
 import {runAuthPreflight} from '../StagingAuthPreflight.mjs';
 async function main(){
  const {url,key,creds}=validatePreflightConfig(process.env);
@@ -32,7 +32,7 @@ for(let i=1;i<=3;i++){
  for(let j=1;j<=3;j++)if(i!==j)for(const suffix of ['profile read','profile visibility','memberships read','memberships isolated','verifications read','verifications isolated'])safeErrors.add('Account '+i+' to '+j+' '+suffix);
 }
 function explainShape(env){
- let rows;try{rows=JSON.parse(env.FF_STAGE_USERS_JSON||'');}catch{return;}
+ let rows;try{rows=readStagingAccounts(env);}catch{return;}
  if(!Array.isArray(rows)||rows.length!==3){console.error('Configuration: expected an array of exactly three test accounts.');return;}
  for(let i=0;i<3;i++){
   const x=rows[i],label='Configuration: account '+(i+1)+' ';
