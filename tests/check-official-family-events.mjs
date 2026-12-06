@@ -47,9 +47,9 @@ for(const token of ['oder-spree','frankfurt-oder','maerkisch-oderland','barnim',
 assert.doesNotMatch(seed,/kunstausstellung|vernissage|escape.game/i);
 assert.ok((seed.match(/https:\/\//g)||[]).length>=28,'Direct source links present');
 const ui=read('OfficialFamilyEvents.jsx'),cal=read('FamilyCalendar.jsx'),app=read('App.jsx');
-assert.match(ui,/from\('ff_official_family_events'\)/);
-assert.match(ui,/\.gte\('end_date',range\.from\)\.lte\('start_date',range\.to\)/);
-assert.match(ui,/officialEventVisible\(e,district,category\)/);
+assert.match(read('OfficialEventPageCore.mjs'),/from\('ff_official_family_events'\)/);
+assert.match(read('OfficialEventPageCore.mjs'),/\.gte\('end_date',from\)\.lte\('start_date',to\)/);
+assert.match(ui,/officialEventVisible\(e,district,category,today\)/);
 assert.match(ui,/Originalquelle öffnen/);
 assert.ok(ui.includes('https://www.seenland-oderspree.de/veranstaltungen'),'Direct link to the complete regional source calendar');
 assert.match(ui,/Privat vormerken/);

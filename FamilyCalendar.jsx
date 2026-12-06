@@ -121,7 +121,7 @@ export default function FamilyCalendar({userId,seed,onOpenEvent,onOpenPlace}){
     <View style={s.week}>{monthDays(month).map((day,i)=>{
      const count=monthRows.filter(r=>entryDay(r)===day).length;
      const publicCount=officialEvents.filter(e=>e.start_date<=day&&e.end_date>=day).length;
-     return day?<Pressable key={day} accessibilityRole="button" accessibilityLabel={day+', '+count+' private Termine und '+publicCount+' offizielle Familienveranstaltungen'} accessibilityState={{selected:day===chosen}}
+     return day?<Pressable key={day} accessibilityRole="button" accessibilityLabel={day+', '+count+' private Termine und '+publicCount+' geladene offizielle Familienveranstaltungen'} accessibilityState={{selected:day===chosen}}
       onPress={()=>setChosen(day)} style={[s.day,day===chosen&&s.selected]}><Text style={[s.dayText,day===chosen&&{color:C.white}]}>{Number(day.slice(-2))}</Text>{count>0?<View style={[s.dot,day===chosen&&{backgroundColor:C.white}]}/>:null}{publicCount>0?<View style={[s.dot,{backgroundColor:'#D88D15'},day===chosen&&{backgroundColor:C.white}]}/>:null}</Pressable>:<View key={'blank'+i} style={s.day}/>;
     })}</View></>:<Text style={s.sub}>Bei großer Schrift werden die Termine als Monatsliste angezeigt.</Text>}
    <Action secondary onPress={()=>{setMonth(today.slice(0,7));setChosen(today);}}>Heute</Action>
@@ -129,7 +129,7 @@ export default function FamilyCalendar({userId,seed,onOpenEvent,onOpenPlace}){
   {notice?<Text accessibilityLiveRegion="assertive" style={s.text}>{notice}</Text>:null}
   <Action secondary disabled={loading} onPress={refresh}>{loading?'Kalender wird geladen …':'Aktualisieren'}</Action>
   <Text accessibilityRole="header" style={s.heading}>{chosen}</Text>
-  {selectedRows.length?selectedRows.map(render):!loading?<Text style={s.text}>An diesem Tag ist kein privater Termin eingetragen. Offizielle Veranstaltungen erkennst du an einem zusätzlichen Kalendermarker und findest du unten.</Text>:null}
+  {selectedRows.length?selectedRows.map(render):!loading?<Text style={s.text}>An diesem Tag ist kein privater Termin eingetragen. Geladene offizielle Veranstaltungen erkennst du an einem zusätzlichen Kalendermarker und findest du unten.</Text>:null}
   <Action secondary onPress={()=>openForm(emptyForm(chosen,null))}>Termin für diesen Tag anlegen</Action>
   <Text accessibilityRole="header" style={s.heading}>Weitere Termine im Monat</Text>
   {monthRows.filter(r=>entryDay(r)!==chosen).map(render)}

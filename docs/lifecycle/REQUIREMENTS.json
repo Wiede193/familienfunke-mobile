@@ -410,17 +410,19 @@
       "priority": "high",
       "area": "Veranstaltungen",
       "title": "Treffen und offizielle Veranstaltungen",
-      "acceptance": "Datum, Anmeldung, Quellenlink und Anzeige freigegebener Ereignisse funktionieren; abgelaufene bzw. nicht freigegebene Inhalte werden nicht als aktuelle Empfehlung ausgegeben.",
+      "acceptance": "Datum, Anmeldung, Quellenlink und Anzeige freigegebener Ereignisse funktionieren; abgelaufene bzw. nicht freigegebene Inhalte werden nicht als aktuelle Empfehlung ausgegeben. Orts- und Aktivitätsfilter vor Seitengrenze serverseitig anwenden; Teilergebnisse und Ladegrenzen sichtbar kennzeichnen.",
       "implementation": "baseline",
       "design": [
         "App.jsx",
         "OfficialFamilyEvents.jsx",
-        "database/ff_official_event_ingestion.sql"
+        "database/ff_official_event_ingestion.sql",
+        "OfficialEventPageCore.mjs"
       ],
       "automated": [
         "tests/check-official-family-events.mjs",
         "tests/check-official-event-sync.mjs",
-        "tests/check-event-photo-pages.mjs"
+        "tests/check-event-photo-pages.mjs",
+        "tests/check-official-event-pagination.mjs"
       ],
       "manual": [
         "M07",
@@ -610,11 +612,13 @@
       "implementation": "baseline",
       "design": [
         "StagingLoadCore.mjs",
-        "scripts/staging-readonly-load.mjs"
+        "scripts/staging-readonly-load.mjs",
+        "OfficialEventPageCore.mjs"
       ],
       "automated": [
         "tests/check-staging-load.mjs",
-        "tests/check-ops-readiness.mjs"
+        "tests/check-ops-readiness.mjs",
+        "tests/check-official-event-pagination.mjs"
       ],
       "manual": [
         "M14"

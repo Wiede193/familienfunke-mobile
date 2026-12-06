@@ -4,6 +4,7 @@ import {supabase} from './supabase';
 import {FAMILY_COLORS as C} from './FamilyTheme';
 import {FAMILY_UI as UI,FAMILY_RADII as R} from './FamilyTheme';
 import SearchResultFeedback from './SearchResultFeedback';
+import {fetchPublicEventPage,mergePublicEventRows,PUBLIC_EVENT_MAX_ROWS} from './OfficialEventPageCore.mjs';
 import {OFFICIAL_EVENT_DISTRICTS,OFFICIAL_EVENT_CATEGORIES,officialEventRange,officialEventDay,officialEventDateLabel,officialEventVisible} from './OfficialFamilyEventUtils';
 
 // Official/third-party events are distinct from Familienfunke's own family meetings.
@@ -26,26 +27,48 @@ export default function OfficialFamilyEvents({userId,month=null,compact=false,on
  const [district,setDistrict]=useState('all'),[category,setCategory]=useState('all');
  const [filtersOpen,setFiltersOpen]=useState(false);
  const [expandedEvents,setExpandedEvents]=useState({});
- const [events,setEvents]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const [revision,setRevision]=useState(0),[savingKey,setSavingKey]=useState(null);
- const seq=useRef(0),lock=useRef(false);
- const range=useMemo(()=>officialEventRange(month),[month]);
+ const [page,setPage]=useState(null);
+ const seq=useRef(0),pending=useRef(null),lock=useRef(false);
+ const range=officialEventRange(month),today=officialEventRange(null).from;
+ const from=range.from>today?range.from:today,to=range.to;
+ const queryKey=JSON.stringify([userId,from,to,district,category,revision]);
+ const currentPage=page?.key===queryKey?page:null;
+ const loading=!currentPage||currentPage.loading;
+ const error=currentPage?.error||'';
+ const hasMore=!!currentPage?.hasMore;
+ const atLimit=hasMore&&currentPage.nextOffset>=PUBLIC_EVENT_MAX_ROWS;
+ const shown=useMemo(()=>currentPage?.rows?.filter(e=>officialEventVisible(e,district,category,today))||[],[currentPage?.rows,district,category,today]);
+ useEffect(()=>{onEventsLoaded?.(shown);},[shown,onEventsLoaded]);
  useEffect(()=>{
-  let active=true;const current=++seq.current;
-  setLoading(true);setError('');
-  (async()=>{
-   const {data,error:failure}=await supabase.from('ff_official_family_events')
-    .select('id,source_key,title,summary,category,district,city,venue,start_date,end_date,start_time,end_time,source_url,source_name,source_kind,age_note,cost_note,booking_note,accessibility_note,checked_on,published')
-    .gte('end_date',range.from).lte('start_date',range.to)
-    .order('start_date',{ascending:true}).order('start_time',{ascending:true}).limit(100);
-   if(failure||!Array.isArray(data))throw Error('Termine können derzeit nicht geladen werden.');
-   if(active&&current===seq.current){setEvents(data);onEventsLoaded?.(data);}
-  })().catch(e=>{if(active&&current===seq.current){setEvents([]);onEventsLoaded?.([]);setError(e.message);}})
-    .finally(()=>{if(active&&current===seq.current)setLoading(false);});
-  const sub=AppState.addEventListener('change',next=>{if(next==='active'&&active)setRevision(x=>x+1);});
-  return()=>{active=false;seq.current++;sub.remove();};
- },[range.from,range.to,revision,userId]);
- const shown=events.filter(e=>officialEventVisible(e,district,category));
+  const sub=AppState.addEventListener('change',next=>{if(next==='active')setRevision(x=>x+1);});
+  return()=>sub.remove();
+ },[]);
+ async function loadPage(offset,generation,key){
+  if(pending.current||generation!==seq.current)return;
+  const controller=new AbortController();
+  const ticket={controller,generation,key,offset};pending.current=ticket;
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  setPage(old=>old?.key===key?{...old,loading:true,error:''}:{key,rows:[],nextOffset:0,hasMore:false,loading:true,error:''});
+  try{
+   const data=await fetchPublicEventPage(supabase,{from,to,district,category,offset,signal:controller.signal});
+   if(pending.current!==ticket||seq.current!==generation)return;
+   setPage(old=>{if(old?.key!==key)return old;return {...old,rows:mergePublicEventRows(offset===0?[]:old.rows,data.rows),nextOffset:data.nextOffset,hasMore:data.hasMore,loading:false,error:''};});
+  }catch{
+   if(pending.current===ticket&&seq.current===generation)setPage(old=>old?.key===key?{...old,loading:false,error:'Termine können derzeit nicht vollständig geladen werden.'}:old);
+  }finally{clearTimeout(timeout);if(pending.current===ticket)pending.current=null;}
+ }
+ useEffect(()=>{
+  const generation=++seq.current;
+  setExpandedEvents({});
+  setPage({key:queryKey,rows:[],nextOffset:0,hasMore:false,loading:true,error:''});
+  loadPage(0,generation,queryKey);
+  return()=>{seq.current++;if(pending.current?.generation===generation){pending.current.controller.abort();pending.current=null;}};
+ },[queryKey]);
+ function loadMore(){
+  if(!currentPage||loading||pending.current||atLimit)return;
+  if(error||hasMore)loadPage(currentPage.nextOffset,seq.current,queryKey);
+ }
  async function save(event){
   if(lock.current||!userId)return;
   lock.current=true;setSavingKey(event.id);
@@ -84,9 +107,9 @@ export default function OfficialFamilyEvents({userId,month=null,compact=false,on
   <Pressable accessibilityRole="button" style={[s.btn,s.secondary]} onPress={()=>{setDistrict('all');setCategory('all');}}><Text style={s.secondaryText}>Filter zurücksetzen</Text></Pressable>
   </>:null}
   {loading?<View style={s.loading}><ActivityIndicator color={C.accentDark}/><Text style={s.sub}>Offizielle Termine laden …</Text></View>:null}
-  {!loading&&error?<View style={s.card}><Text style={s.description}>{error}</Text><Pressable accessibilityRole="button" onPress={()=>setRevision(n=>n+1)} style={s.btn}><Text style={s.btnText}>Erneut laden</Text></Pressable></View>:null}
-  <SearchResultFeedback active={district!=='all'||category!=='all'||!loading} count={shown.length} loading={loading} error={error} context="Familienveranstaltungen" hint={month?'Ausgewählter Monat: '+month:'Geprüfte Veranstaltungen im aktuellen Zeitraum; weitere Termine können beim Veranstalter stehen.'}/>
-  {!loading&&!error&&!shown.length?<Text style={s.description}>Für diese Auswahl sind aktuell keine redaktionell geprüften Termine hinterlegt. In der Originalquelle können weitere Angebote stehen.</Text>:null}
+  {!loading&&error?<View style={s.card}><Text style={s.description}>{error}</Text><Pressable accessibilityRole="button" onPress={loadMore} style={s.btn}><Text style={s.btnText}>Erneut laden</Text></Pressable></View>:null}
+  <SearchResultFeedback active={district!=='all'||category!=='all'||!loading} count={shown.length} loading={loading} error={error} hasMore={hasMore} context="Familienveranstaltungen" hint={month?'Ausgewählter Monat: '+month:'Geprüfte Veranstaltungen im aktuellen Zeitraum; weitere Termine können beim Veranstalter stehen.'}/>
+  {!loading&&!error&&!hasMore&&!shown.length?<Text style={s.description}>Für diese Auswahl sind aktuell keine redaktionell geprüften Termine geladen. In der Originalquelle können weitere Angebote stehen.</Text>:null}
   {shown.map(event=><View key={event.id} style={s.card}>
     <Text style={s.kicker}>{categoryName(event.category)} · {regionName(event.district)}</Text>
     <Text style={s.eventTitle}>{event.title}</Text>
@@ -113,6 +136,9 @@ export default function OfficialFamilyEvents({userId,month=null,compact=false,on
      </Pressable>
     </View>
   </View>)}
+  {!loading&&!error&&hasMore&&!atLimit?<Pressable accessibilityRole="button" onPress={loadMore} style={s.btn}><Text style={s.btnText}>Weitere Termine laden</Text></Pressable>:null}
+  {atLimit?<Text style={s.description}>500 Termine sind geladen. Weitere sind vorhanden. Bitte wähle einen Ort oder eine Kategorie, um die Suche einzugrenzen.</Text>:null}
+  {compact?<Text style={s.sub}>Kalendermarker zeigen nur die bisher geladenen Termine der gewählten Filter. Weitere Termine können vorhanden sein.</Text>:null}
  </View>;
 }
 const s=StyleSheet.create({
