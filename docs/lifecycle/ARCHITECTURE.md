@@ -44,5 +44,8 @@ Produktion und Staging getrennte Projekt-Refs; keine automatische Kopie produkti
 - ADR-03 Bestand: blockierte Kontakte dürfen Altchat lesen, keine neuen Kontakte/Nachrichten; Kontolöschung separat.
 - ADR-04 Bestand: kein automatisches Wiederholen unsicherer Schreiboperation; Chat-Idempotenz.
 - ADR-05 Vorschlag: monolithisches App.jsx bei konkretem Fehler/Änderungsbedarf schrittweise in getestete Module zerlegen; keine Großmigration vor Beta.
-- ADR-06 Vorschlag: vor Release reproduzierbaren Build ohne stilles Reparieren von Paketversionen festlegen; derzeit nutzt Native CI expo install --fix. Abhängigkeiten/Lizenzen/Schwachstellen überprüfen.
+- ADR-06 Vorschlag: vor Release reproduzierbaren Build ohne stilles Reparieren von Paketversionen festlegen; Native CI nutzt inzwischen den versionierten Lockfile-Stand ohne automatische Reparatur; Dependency Assurance ergänzt. Native EAS-/Geräteprüfung weiterhin offen. Abhängigkeiten/Lizenzen/Schwachstellen überprüfen.
 - ADR-07 Vorschlag: aktuelle Direktveröffentlichung nur mit überprüftem Kinderschutz, Missbrauchsgrenzen und Moderationskapazität freigeben. Keine Freigabe allein wegen gesparten KI-Kosten.
+
+## Aktualisierung 06.12.2026
+Offizielle Veranstaltungen: feste serverseitige Filter und 25+1 Lookahead, Nachladen und 500 Einträge als sichtbare Anzeigegrenze; Offset-Seiten sind kein konsistenter Snapshot. Datenschutz: Staging-Teilpaketpilot mit Antwortschema, Session-/Ablaufprüfung und Auth-Ereignissen; Admin-Fristwarnungen sind interne Hinweise, keine gesetzliche Fristberechnung. Betrieb: synthetischer PostgreSQL-/age-Restore erfolgreich, echter Supabase-Restore offen. Siehe THREAT-MODEL.md. Kein aktueller Backend-Driftabgleich.

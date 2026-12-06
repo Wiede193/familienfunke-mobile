@@ -1,0 +1,44 @@
+# Abnahmemappe – Vorbereitung ohne Live-Tests
+Stand 06.12.2026. **NO_GO, alle 20 Pflichtabnahmen offen.** Keine Zugangsdaten, keine Benutzer- oder Bilddaten in diesem Dokument. Kein festgelegter Release-Kandidat.
+## Startvoraussetzungen (später)
+- Das bekannte zu kurze Passwort des dritten ausdrücklich synthetischen Kontos korrigieren, geschütztes GitHub-Secret aktualisieren, echte Anmeldung vor allen weiteren Tests bestätigen. Keine Abschwächung.
+- Exaktes Staging-Projekt und getrennten Moderationsschlüssel prüfen. Aktuelle App-/Admin-Commits, installierbare Staging-Artefakte, Backend-/Edge-/Konfigurationsstand erfassen. Keine Produktionsdaten oder -schlüssel.
+- Betreiber und Reviewer benennen; Zustimmung zu Umfang, Schreibtests, höherer Last und gesondertem Backup/Restore einholen. Ein kleiner Lese-Lasttest muss vor dem schreibenden Kontentrennungstest erfolgen, solange der Auth-Preflight leere Kontakte/Blocks verlangt. Danach Fixtures kontrolliert zurücksetzen oder neu bereitstellen, nicht blind wiederholen.
+## Ausführungsfolge
+| Phase | Pflichtabnahmen | Startbedingung / Umfang |
+|---|---|---|
+| A Zugang | M01, M02 | Auth-Preflight mit drei Konten und echte Anmeldung/Kontowechsel |
+| B Kleine Lese-Lastprobe | M14 (Teilnachweis) | bestandener Preflight, noch frische Fixtures; 30s/5 RPS, kein Produktionsziel |
+| C Rechte und Moderation | M03, M04, M05, M09, M08 | getrennte Moderationskonfiguration, kontrollierter Schreibtest, zwei Geräte und drittes Kontrollkonto, echte Admin-MFA |
+| D Produkt und Qualität | M06, M07, M10, M11, M12, M13 | installierbare Testversion, reale Geräte/Netze, erwachsene Testpersonen, Quellen und Barrierefreiheit |
+| E Datenschutz und Betrieb | M15, M16, M17, M18, M14 (Rest) | fachlich bestätigter Export-/Löschumfang, isolierter Restore, Alarmempfang, Betreiberübungen, repräsentative Last inkl. gesonderter Schreiblast |
+| F Freigabe | M20, M19 | Fach-/Store-Prüfung, alle Pflichtbelege auf konkreter Baseline, offene kritische Risiken geschlossen, ausdrücklich bestätigte Entscheidung |
+
+## Vollständige Prüfliste (aus ACCEPTANCE.json)
+- [ ] **M01 – App-Login und Kontowechsel** (iOS und Android)
+- [ ] **M02 – Verifizierung und Sperrstatus** (Staging/API + Geräte)
+- [ ] **M03 – Drei-Konten-Abnahme** (Staging HTTP + iOS/Android)
+- [ ] **M04 – Fotos und Blockierung** (Staging HTTP + Geräte)
+- [ ] **M05 – Upload- und Schreibrechte** (Staging HTTP + Geräte)
+- [ ] **M06 – Basar-Journey** (iOS und Android + Staging)
+- [ ] **M07 – Produkt-Funktionsjourneys** (iOS und Android)
+- [ ] **M08 – Admin- und MFA-Abnahme** (Staging Admin-Web)
+- [ ] **M09 – Moderations- und KI-Fehlerpfad** (Staging HTTP)
+- [ ] **M10 – Netzwerk und Wiederanlauf** (iOS und Android)
+- [ ] **M11 – Online-Karte und TV** (iOS und Android mit Netz)
+- [ ] **M12 – Quellenprüfung** (Redaktion)
+- [ ] **M13 – Barrierefreiheit und echte Nutzer** (Geräte + mindestens fünf freiwillige erwachsene Testpersonen)
+- [ ] **M14 – Last- und Kapazitätsnachweis** (Staging)
+- [ ] **M15 – Betroffenenrechte** (Staging + Betreiber)
+- [ ] **M16 – Backup/Restore/Versionsrückkehr** (Isolierte Wiederherstellungsumgebung)
+- [ ] **M17 – Alarm und Betriebsstatus** (Betreiber + Staging)
+- [ ] **M18 – Wartung, Lieferanten und Stilllegung** (Betreiber)
+- [ ] **M19 – Release-Evidenz und Risikoentscheidung** (Betreiber + Reviewer)
+- [ ] **M20 – Store, Recht und Kinderschutz** (Betreiber + fachlicher Reviewer)
+Maßgeblich bleiben die aktuellen Soll-/Ist-Kriterien und Verfahren in ACCEPTANCE.json, nicht die Kurzliste. Kein Häkchen ohne dokumentierten tatsächlichen Test.
+
+## Protokollvorlage je Test (geschützt ausfüllen)
+Test-ID / FF-Anforderungs-ID / Datum / Reviewer / App-SHA / Admin-SHA / Backend-Baseline / Artefaktversion und Plattform / synthetischer Fixture-Umfang / Soll / tatsächliches Ist / Ergebnis PASS, FAIL oder BLOCKED / geschützter Nachweis / Fehler- und Wiederholungsbedarf. Kein PASS bei fehlendem oder nur synthetischem Nachweis einer geforderten Live-Prüfung. Bei Änderungen der Baseline betroffene Nachweise erneut bewerten. RELEASE.json bleibt NO_GO, bis die verbindlichen Kriterien tatsächlich vorliegen.
+
+## Organisatorisch weiterhin offen
+Vollständigen Normtext rechtmäßig beschaffen und anwendbare Anforderungen mit Belegen abgleichen, zuständige Personen/Verträge/Datenschutz-/Store-Entscheidungen bestätigen und gegebenenfalls unabhängiges Konformitätsbewertungsverfahren klären. Nicht mit einem normalen App-Build gleichsetzen.

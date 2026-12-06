@@ -148,7 +148,8 @@
         "StagingAcceptanceCore.mjs",
         "scripts/staging-two-account-acceptance.mjs",
         "StagingAuthPreflight.mjs",
-        "scripts/staging-auth-preflight.mjs"
+        "scripts/staging-auth-preflight.mjs",
+        "docs/lifecycle/THREAT-MODEL.md"
       ],
       "automated": [
         "tests/check-security-hardening.mjs",
@@ -776,7 +777,8 @@
       "implementation": "baseline",
       "design": [
         "docs/lifecycle/README.md",
-        "scripts/check-lifecycle.mjs"
+        "scripts/check-lifecycle.mjs",
+        "docs/lifecycle/PRETEST-READINESS.md"
       ],
       "automated": [
         "tests/check-lifecycle.mjs"
@@ -798,7 +800,8 @@
         ".github/workflows/dependency-assurance.yml",
         ".github/workflows/release-evidence-gate.yml",
         "docs/lifecycle/DEPENDENCY-ASSURANCE.md",
-        "docs/lifecycle/SUPPLIER-REGISTER.md"
+        "docs/lifecycle/SUPPLIER-REGISTER.md",
+        "docs/lifecycle/PRETEST-READINESS.md"
       ],
       "automated": [],
       "manual": [

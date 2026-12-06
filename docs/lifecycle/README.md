@@ -39,3 +39,6 @@ Vor GO zusätzlich ein eindeutiges Backend-Baseline-Kennzeichen mit Migrations-/
 
 ## Nachtrag – striktere Freigabeevidenz (06.12.2026)
 Formales Gate prüft jetzt die vollständige Menge der Pflichtabnahmen (auch bei direktem Aufruf), echte nicht zukünftige Kalenderdaten und Review vor Betreiberfreigabe. Vier getrennte kanonische GitHub-Run-URLs (mobile Native/Dependency und Admin Build/Dependency) sind erforderlich. Der manuelle main-Workflow prüft die exakt hinterlegten mobilen Run-IDs via GitHub API einschließlich Workflowpfad, Commit, main, Ereignis, Repository und aktuellem erfolgreichen Abschluss. Das private Admin-Repository ist mit dem mobilen Repository-Token nicht automatisch nachgewiesen; beide Admin-Links und sämtliche externen Nachweise bleiben ausdrücklich manuell zu prüfen. Kein Store-Deployment oder Zugriffsrechtewechsel. NO_GO bleibt unverändert. 
+
+- [Aktualisierte Abnahmemappe](PRETEST-READINESS.md) – geordneter späterer Einstieg in echte Pflichtprüfungen, keine Freigabe.
+- [Technisches Bedrohungsmodell](THREAT-MODEL.md) – Reviewentwurf mit Risiken, Grenzen und offenen Abnahmen.

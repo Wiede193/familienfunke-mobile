@@ -13,3 +13,6 @@ GitHub Settings > Environments > staging-qa, geschütztes Environment nur für v
 5. Blockierter Löschtest bleibt offen. Keine Umgehung der Sicherheitskontrolle; keine Aktivierung oder Zulassung von Konten im Löschlabor.
 ## Nachweis
 GitHub-CI-Run-ID, SHA, Backendstand und Testprotokoll ohne Secrets/PII; bei Fehler konkrete Testphase, nicht persönliche Inhalte notieren. M03/M04/M05 und R01/R02/R15 erst nach tatsächlichem Live-Test und Geräteprüfung schließen. Keine Änderung der RELEASE.json (NO_GO).
+
+## Nachtrag 06.12.2026
+Auth-Preflight scheiterte am zu kurzen Passwort des dritten Testkontos; Korrektur bewusst verschoben. Vor dem schreibenden Kontentrennungstest die neue kleine Lese-Lastprobe gemäß STAGING-LOAD-ASSURANCE.md durchführen, damit die benötigte leere Kontakt-/Block-Ausgangslage erhalten bleibt. Der echte Test ist noch nicht gestartet. Aktuelle vollständige Reihenfolge: PRETEST-READINESS.md; die frühere Reihenfolge oben ist insoweit ergänzt. Keine Produktion, keine realen Konten löschen.

@@ -1,19 +1,18 @@
 # Interne Gap-Bewertung und neun Arbeitspakete
-Datum 05.12.2026 · keine unabhängige Prüfung und keine Konformitätsaussage nach ISO/IEC/IEEE 12207.
-| Arbeitspaket | Lieferung | Status / verbleibender Nachweis |
+Stand 06.12.2026 · interner Entwicklungsreview, keine unabhängige Prüfung und keine Konformitätsaussage nach ISO/IEC/IEEE 12207.
+Historischer Ausgangsreview vom 05.12.2026 bleibt in Git erhalten. Die folgenden Statusangaben unterscheiden dokumentierte Grundlagen, automatisierte Teilnachweise und offene tatsächliche Abnahmen. Keine Prozentangabe zur Normkonformität.
+| Arbeitspaket | Aktueller Nachweis / Fortschritt | Verbleibender Nachweis |
 |---|---|---|
-| 1 Ist-Analyse / Normbezug | README, Architektur, Evidence | Projektbezogene Lücken erfasst. Vollständiger lizenzierter Normtext und detailliertes Tailoring offen. |
-| 2 Anforderungen | REQUIREMENTS.json | 36 initiale Anforderungen mit IDs, Kriterien und Pfaden; Betreiber-/Nutzerreview und weitere Detaillierung offen. |
-| 3 Architektur | ARCHITECTURE.md | Kernsystem und Datenflüsse dokumentiert. Vollständiges API-/Dateninventar, Bedrohungsmodell und aktuelle Backend-Driftprüfung offen. |
-| 4 Risiken | RISKS.json | 16 initiale Risiken mit Bewertung und Maßnahmen. Subjektive Startbewertung; keine akzeptierten Restrisiken oder bestätigten Rollenzuweisungen. |
-| 5 Traceability | REQUIREMENTS/ACCEPTANCE, Lifecycle-Prüfung | 20 manuelle Abnahmeszenarien; aktuelle automatische Tests zugeordnet, historische explizit gekennzeichnet. Keine Testabdeckung in Prozent des Programmcodes behauptet. |
-| 6 Funktionsprüfung | EVIDENCE | 20/20 neue Staging-SQL-Tests, historische CI-Belege. HTTP/Moderation/Geräte/Last/Nutzer/Restore nicht abgeschlossen. |
-| 7 Release | RELEASE.json, Gate | NO_GO; maschinenprüfbare formale Vollständigkeit und manuelle CI-Prüfung, keine echte Store-Sperre außerhalb des Workflows. |
-| 8 Betrieb | OPERATIONS.md | Wartung, Lieferanten, Alarm, Backup, Stilllegung und Zuständigkeiten vorgeschlagen; Ausführung und konkrete Verantwortliche fehlen teilweise. |
-| 9 Konformitätsprüfung | dieses Dokument | Interne Lückenbewertung, kein vollständiger Norm-Abgleich. Alle Produkt-Abnahmen offen, bis Belege dem konkreten Release zugeordnet sind. |
-## Priorisierte Restarbeiten
-1. Kritische Kontotrennung, Upload, Moderation und Kinderschutz live in Staging/auf Geräten prüfen. Testkonten sind bereit, dritte Sichtbarkeit und Secrets/echte Sitzungen noch klären.
-2. Backup/Restore praktisch durchführen, Datenschutz-Löschung/Export einschließlich gemeinsamer Chats und Aufbewahrung umsetzen und abnehmen.
-3. Admin-MFA, Alarmempfang, Quellen, Barrierefreiheit, Karte/TV und Last-/Nutzer-Validierung abschließen.
-4. Betreiberrollen, Vertrags-/Lizenz-/Datenschutz- und Store-Prüfung abschließen. Originalnorm legal beschaffen, alle anwendbaren Anforderungen und formales Tailoring gegen Belege prüfen; ggf. unabhängigen Reviewer beauftragen.
-5. Erst danach konkrete Version im Release-Record freigeben. Keine pauschale Aussage "ISO-zertifiziert" oder "100% normkonform".
+| 1 Ist-Analyse / Normbezug | Projektumfang, Prozessgruppen, Risiken und Lieferanten erfasst; öffentliche ISO-Kurzbeschreibung bestätigt 12207:2026 als Software-Lebenszyklus-Prozessnorm | Lizenzierter Volltext, konkrete anwendbare Anforderungen, formales Tailoring und unabhängige Bewertung |
+| 2 Anforderungen | 36 Anforderungen, davon 21 kritisch; 33 mit Implementierungsstand baseline, 3 partial; eindeutige Kriterien, Dateien und Tests | Inhaltlicher Betreiber-/Nutzerreview; baseline bedeutet keine Abnahme |
+| 3 Architektur | System- und Vertrauensgrenzen beschrieben; technisches Bedrohungsmodell ergänzt, aktuelle Kalender-/Build-/Datenschutzänderungen nachgeführt | Vollständiges API-/Dateninventar, aktuelle Backend-Driftprüfung, tatsächliche HTTP-/Geräte-Nachweise |
+| 4 Risiken | 16 Risiken, 9 kritisch (Score >=15); Maßnahmen und Teilbelege fortgeschrieben; alle 16 weiterhin offen | Wirksamkeit praktisch nachweisen, benannte Risikoverantwortliche, unabhängige Restrisikoprüfung |
+| 5 Traceability | 62 aktive zugeordnete MJS-Prüfdateien, 2 historisch markierte; 20 manuelle Pflichtabnahmen; formale Vollständigkeitsprüfung | Tatsächliche Testtiefe, Vollständigkeit der fachlichen Kriterien und Zuordnung zum konkreten Release |
+| 6 Funktionsprüfung | Mobile Native und Dependency CI 47640634798/47640634832 erfolgreich; Admin-Build/Audit 47637518122/47637517997 erfolgreich; synthetische Restore-Probe 47633945773 mit 7 PASS; weitere SQL-/Mock-Teilbelege in EVIDENCE | HTTP-Kontotrennung, Upload, Moderation, MFA, Geräte, Last, Nutzer, echter Supabase-Restore; keine dieser manuellen Pflichtabnahmen formal abgeschlossen |
+| 7 Release | NO_GO; exakte mobile CI-Run-Links, getrennte Admin-Nachweise, verpflichtende Prüfliste, Reviewdatum und Release-Baseline geprüft | Echte Kandidaten/Artefakte, Admin-Run-/Belegprüfung, Betreiberentscheidung; keine technische Sperre aller Store-Wege |
+| 8 Betrieb | 14 Anbietergruppen, 6 redaktionelle Notfallszenarien, Datenschutz-Fristwarnungen, Messwertprüfung, synthetischer Restore und gestaffelte Lastprobe vorbereitet | Verträge/Personen/Vertretung, echte Alarmzustellung, Betreiberübung, Backup/Restore, Datenschutzvollzug |
+| 9 Konformitätsprüfung | Aktualisierte interne Gap-Bewertung, Prüfreihenfolge und Freigabe-Negativtests | Vollständiger Normabgleich und unabhängige Bewertung; 20/20 manuelle Pflichtabnahmen offen |
+## Vorläufiger Abschluss der Vorbereitung / Übergang zur praktischen Abnahme
+Die noch möglichen Dokumentations- und Offline-Nachweise sind nicht gleichbedeutend mit erfüllten Normanforderungen. Praktische Tests werden auf Betreiberwunsch zurückgestellt; keine Sicherheitsprüfung überspringen, kein Passwortlimit abschwächen, keine echte Last oder Konto-/Dateilöschung auslösen.
+Verbindliche nächste Reihenfolge siehe [Abnahmemappe](PRETEST-READINESS.md). R01–R06, R11, R13 und R15 bleiben kritische Sperren; konkrete Belege und Freigaben müssen zu derselben Release-Baseline gehören.
+Normquelle: https://www.iso.org/standard/90219.html ; zur Unterscheidung interner Prüfung und Zertifizierung: https://www.iso.org/certification.html . ISO selbst stellt keine Zertifikate aus. Ob ein geeignetes unabhängiges Konformitätsbewertungsangebot für 12207 besteht und wie dessen Scope lautet, ist noch zu klären. Keine Aussage "ISO-zertifiziert" oder "100% normkonform".

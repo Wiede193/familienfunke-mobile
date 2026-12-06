@@ -1,0 +1,15 @@
+# Technisches Bedrohungsmodell – Reviewentwurf 06.12.2026
+Geltung: Familienfunke Mobile, separates Admin-Web, Supabase und externe Dienste. Quellen: Architektur, Anforderungen, Risikoregister und bisherige Prüfbelege. Kein Penetrationstest und kein vollständiges Inventar aller Schnittstellen.
+| Grenze / Asset | Bedrohung / Fehlermodus | Bestehende oder vorgesehene Kontrolle | Offene Abnahme |
+|---|---|---|---|
+| Login und Kontositzung | Kontoübernahme, falsches Projekt, veraltete Sitzung, Kontowechsel zeigt fremde Daten | getrennte Projekte, Rollen/Verifizierung, Zustand bei Kontowechsel leeren, exakte Staging-Schutzregeln | R02/R03/R11/R15 · M01–M03 |
+| Private Bilder / Storage | fremder Pfad, blockierter Kontakt, alter Cache oder signierte URL, manipuliertes Uploadformat | private Buckets, Eigentümerpfade und RLS, authentifizierter Profilabruf, Dateigrößen/MIME-Grenzen, begrenzte Basar-Linklaufzeit | R01 · M03–M05; vorhandene Kopien nicht widerrufbar |
+| Chat/Kontakt | fremde Teilnehmer, blockierte Neuanfrage, Wiederholung, Moderationsausfall | serverseitige Teilnehmer-/Blockprüfung, Idempotenz und moderierter Versand; Altchat nach Block lesbar | R02/R03 · M03/M09 |
+| Basar | unzulässiger Inhalt, fremde Änderung, unvollständige Moderation | strukturierte Suche, Eigentümerrechte, Meldeweg; derzeitiger Direktveröffentlichungspfad gesondert bewerten | R06/R16 · M05/M06/M09/M20 |
+| Admin/Datenschutz | Rollenmissbrauch, alte Exportfreigabe, Löschkaskade, Offenlegung Dritter | serverseitige Owner-/MFA-Prüfung, antragsgebundene Vorprüfung, Staging-Pilot, eng begrenzter Teilpaketabruf; Löschvollzug nicht freigegeben | R05 · M08/M15/M20 |
+| Inhalte, externe Karte und Video | veraltete Quelle, falscher Treffer, externer Dienst/JS-Ausfall, Tracking | Originalquellen, Listenalternative, Einwilligungs-/Lizenzprüfung, begrenzte Abfragen; externe MapLibre-Dateien bleiben Lieferkettenrisiko | R08/R10/R13 · M11/M12/M20 |
+| CI und Paketlieferkette | manipulierte Abhängigkeit, anderer Build als geprüft, Geheimnis im Client, falscher Nachweis | versionierte Lockfiles, npm ci, Expo-Kompatibilität ohne Reparatur, getrennte Audits, exakte CI-Links, private Schlüssel nicht im Client | R11/R12 · M19; native/Edge-Abhängigkeiten und reale Artefakte noch prüfen |
+| Verfügbarkeit und Wiederherstellung | Drosselung, unvollständige Abfrage, fehlerhafte Alarmentwarnung, Datenverlust | begrenzte Seiten/Quoten, kontrollierter Staging-Lasttest, Messwertalter prüfen, verschlüsselte Sicherung und synthetischer Restore | R04/R07/R14 · M10/M14/M16–M18 |
+| Betreiber und Dienstleister | unklare Verantwortung, Anbieterwechsel, unwirksame Lösch-/Aufbewahrungspolitik | Lieferantenregister, Notfallszenarien, geschütztes Betreiberregister, interne Fristwarnung | R05/R13/R14 · M15/M18/M20 |
+
+Bei Änderungen an einer Vertrauensgrenze müssen Anforderungen, Risikoregister und Regressionstests erneut überprüft werden. Offene Punkte nicht durch eine ausschließlich clientseitige Kontrolle oder einen bestandenen Mock als erledigt einstufen. Alle Risiken verbleiben entsprechend RISKS.json; keine neue Risikofreigabe.
