@@ -81,3 +81,9 @@ assert.match(guide,/accessibilityRole="header"/,
 assert.match(help,/accessibilityLiveRegion="polite"/,
   'FAQ result count should be announced');
 console.log('Barrierefreiheit: kritische Funktions- und UI-Verträge geprüft. Geräteprüfung bleibt erforderlich.');
+
+const blocks = read('BlockedAccountsPanel.jsx');
+assert.match(blocks, /accessibleLabel=\{'Konto mit Endung '\+row\.blocked_id\.slice\(-7\)/);
+assert.match(blocks, /accessibilityRole="alert" accessibilityLiveRegion="assertive"/);
+assert.match(blocks, /stackRows=width<375 \|\| fontScale>=1\.5/);
+assert.match(blocks, /onPress=\{rows\.length \? loadMore :/);
