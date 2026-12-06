@@ -4,10 +4,12 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const load=p=>import('data:text/javascript;base64,'+Buffer.from(read(p)).toString('base64'));
 const {OFFICIAL_EVENT_DISTRICTS,OFFICIAL_EVENT_CATEGORIES,officialEventRange,
  officialEventDay,officialEventDateLabel,officialEventVisible}=await load('OfficialFamilyEventUtils.js');
-assert.equal(OFFICIAL_EVENT_DISTRICTS.length,6);
-assert.deepEqual(OFFICIAL_EVENT_DISTRICTS.slice(1).map(x=>x.id).sort(),
+assert.equal(OFFICIAL_EVENT_DISTRICTS.length,21);
+assert.deepEqual(OFFICIAL_EVENT_DISTRICTS.slice(1,6).map(x=>x.id).sort(),
  ['barnim','dahme-spreewald','frankfurt-oder','maerkisch-oderland','oder-spree']);
-assert.equal(OFFICIAL_EVENT_CATEGORIES.length,9);
+assert.equal(OFFICIAL_EVENT_CATEGORIES.length,10);
+assert.equal(new Set(OFFICIAL_EVENT_DISTRICTS.map(x=>x.id)).size,21);
+assert.equal(OFFICIAL_EVENT_DISTRICTS.find(x=>x.id==='frankfurt-main').label,'Frankfurt am Main');
 assert.deepEqual(officialEventRange('2026-11'),{from:'2026-11-01',to:'2026-11-30'});
 assert.deepEqual(officialEventRange('2028-02'),{from:'2028-02-01',to:'2028-02-29'});
 assert.deepEqual(officialEventRange('2026-12'),{from:'2026-12-01',to:'2026-12-31'});
@@ -23,6 +25,10 @@ assert.equal(officialEventVisible({...evt,title:'Sommerfest'},'oder-spree','holi
 assert.equal(officialEventVisible(evt,'barnim','theater','2026-11-23'),false);
 assert.equal(officialEventVisible(evt,'all','all','2026-11-30'),false);
 assert.equal(officialEventVisible({...evt,published:false},'all','all','2026-11-23'),false);
+const flea={...evt,district:'berlin',category:'market',source_key:'flohmarkt-grossstadt-berlin-test',title:'Kiezmarkt'};
+assert.equal(officialEventVisible(flea,'berlin','flea','2026-11-23'),true);
+assert.equal(officialEventVisible(flea,'hamburg','flea','2026-11-23'),false);
+assert.equal(officialEventVisible({...flea,source_key:'christmas',title:'Weihnachtsmarkt'},'berlin','flea','2026-11-23'),false);
 const schema=read('database/ff_official_family_events.sql'),seed=read('database/ff_official_family_events_seed_2026.sql');
 assert.match(schema,/create table if not exists public\.ff_official_family_events/);
 assert.match(schema,/enable row level security/);

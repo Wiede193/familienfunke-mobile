@@ -5,13 +5,29 @@ export const OFFICIAL_EVENT_DISTRICTS=[
  {id:'frankfurt-oder',label:'Frankfurt (Oder)'},
  {id:'maerkisch-oderland',label:'Märkisch-Oderland'},
  {id:'dahme-spreewald',label:'Dahme-Spreewald'},
- {id:'barnim',label:'Barnim'}
+ {id:'barnim',label:'Barnim'},
+ {id:'berlin',label:'Berlin'},
+ {id:'hamburg',label:'Hamburg'},
+ {id:'muenchen',label:'München'},
+ {id:'koeln',label:'Köln'},
+ {id:'frankfurt-main',label:'Frankfurt am Main'},
+ {id:'duesseldorf',label:'Düsseldorf'},
+ {id:'leipzig',label:'Leipzig'},
+ {id:'dresden',label:'Dresden'},
+ {id:'stuttgart',label:'Stuttgart'},
+ {id:'dortmund',label:'Dortmund'},
+ {id:'essen',label:'Essen'},
+ {id:'bremen',label:'Bremen'},
+ {id:'hannover',label:'Hannover'},
+ {id:'nuernberg',label:'Nürnberg'},
+ {id:'potsdam',label:'Potsdam'}
 ];
 export const OFFICIAL_EVENT_CATEGORIES=[
  {id:'all',label:'Alle Aktivitäten'},
  {id:'holiday',label:'Feiertage & Ferien'},
  {id:'festival',label:'Familienfeste'},
  {id:'market',label:'Märkte'},
+ {id:'flea',label:'Flohmärkte & Kinderbasare'},
  {id:'theater',label:'Kindertheater'},
  {id:'workshop',label:'Mitmachen'},
  {id:'sport',label:'Bewegung'},
@@ -42,5 +58,5 @@ export function officialEventDateLabel(item){
 export function officialEventVisible(event,district='all',category='all',today=isoDay(new Date())){
  return !!event?.published&&String(event.end_date)>=today&&
   (district==='all'||event.district===district)&&
-  (category==='all'||event.category===category||(category==='holiday'&&/weihnacht|advent|nikolaus|oster|pfingst|silvester|winterzauber|laternen|martinsfest|fasching|karneval|halloween/i.test(event.title||'')));
+  (category==='all'||event.category===category||(category==='flea'&&event.category==='market'&&(/^flohmarkt-/.test(event.source_key||'')||/flohmarkt|trödelmarkt|kindersachenbasar|kinderbasar|babybasar|second.hand.markt/i.test(event.title||'')))||(category==='holiday'&&/weihnacht|advent|nikolaus|oster|pfingst|silvester|winterzauber|laternen|martinsfest|fasching|karneval|halloween/i.test(event.title||'')));
 }
