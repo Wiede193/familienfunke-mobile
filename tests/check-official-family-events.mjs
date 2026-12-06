@@ -51,6 +51,7 @@ assert.match(ui,/from\('ff_official_family_events'\)/);
 assert.match(ui,/\.gte\('end_date',range\.from\)\.lte\('start_date',range\.to\)/);
 assert.match(ui,/officialEventVisible\(e,district,category\)/);
 assert.match(ui,/Originalquelle öffnen/);
+assert.ok(ui.includes('https://www.seenland-oderspree.de/veranstaltungen'),'Direct link to the complete regional source calendar');
 assert.match(ui,/Privat vormerken/);
 assert.match(ui,/supabase\.auth\.getSession\(\)/);
 assert.match(ui,/from\('ff_personal_calendar'\)/);

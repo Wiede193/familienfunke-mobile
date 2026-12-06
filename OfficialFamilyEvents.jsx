@@ -76,6 +76,7 @@ export default function OfficialFamilyEvents({userId,month=null,compact=false,on
  return <View style={s.section}>
   <Text accessibilityRole="header" style={s.heading}>{compact?'Offizielle Familienveranstaltungen im Monat':'Offizielle Familienveranstaltungen in Deutschland'}</Text>
   <Text style={s.description}>Öffentlich angekündigte, redaktionell ausgewählte Familienangebote mit Originalquelle. Nicht alle Termine aus Google oder regionalen Kalendern werden automatisch erfasst. Preise, Uhrzeiten und Absagen beim Veranstalter prüfen.</Text>
+  {!compact?<Pressable accessibilityRole="link" accessibilityLabel="Vollständigen Veranstaltungskalender des Seenlands Oder-Spree öffnen" style={[s.btn,s.secondary]} onPress={()=>openSource('https://www.seenland-oderspree.de/veranstaltungen')}><Text style={s.secondaryText}>Alle Termine im Seenland Oder-Spree (Originalkalender)</Text></Pressable>:null}
   <Pressable accessibilityRole="button" accessibilityState={{expanded:filtersOpen}} style={[s.btn,s.secondary]} onPress={()=>setFiltersOpen(v=>!v)}><Text style={s.secondaryText}>Ort &amp; Kategorie {filtersOpen?'−':'+'}{district!=='all'||category!=='all'?' · aktiv':''}</Text></Pressable>
   {filtersOpen?<>
   <SelectRow label="Landkreis oder Stadt" options={OFFICIAL_EVENT_DISTRICTS} value={district} onChange={setDistrict}/>
