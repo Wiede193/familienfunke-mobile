@@ -35,7 +35,7 @@ assert.match(edge,/inserted\.error\.code === "23505"/);
 assert.match(edge,/inserted\.error\.code === "P0001"/);
 assert.match(edge,/duplicate: true/);
 assert.match(edge,/if \(!identical\(previous\.data\)\) return fail\("Anfrage-ID bereits anders verwendet", 409\)/);
-assert.match(edge,/withSupabase\(\{ auth: "user" \}/);
+assert.match(edge,/withSupabase\(\{ auth: "user", supabaseOptions: clientOptions\}/);
 assert.match(edge,/moderated.*status/);
 assert.match(app,/chatSendIntents\.reserve\(actionOwner,contactId,body\)/);
 assert.match(app,/chatSendIntents\.acknowledge\(actionOwner,contactId,requestId\)/);

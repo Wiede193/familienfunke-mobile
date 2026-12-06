@@ -1,8 +1,8 @@
+import {boundedJson} from "../_shared/bounded-json.mjs";
+import {clientOptions} from "../_shared/client-options.ts";
 // Öffentliche OpenStreetMap-Daten für eine ausdrücklich angeforderte Kartensuche.
 // Keine Adressen, Profile oder GPS-Geräteposition an OpenStreetMap übermitteln.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import {withSupabase} from "npm:@supabase/server@^1";
-import {boundedJson} from "./bounded-json.mjs";
+import {withSupabase} from "npm:@supabase/server@1.10.0";
 const MAX_REQUEST_BYTES=2048,MAX_RESPONSE_BYTES=1500000;
 
 const endpoint="https://overpass-api.de/api/interpreter";
@@ -39,7 +39,7 @@ function sanitize(items:unknown):Place[]{
 }
 
 export default{
- fetch:withSupabase({auth:"user"},async(req,ctx)=>{
+ fetch:withSupabase({auth:"user", supabaseOptions: clientOptions},async(req,ctx)=>{
    if(req.method!=="POST")return response("Methode nicht erlaubt",405);
    const uid=ctx.userClaims?.id;
    if(!uid)return response("Anmeldung erforderlich",401);

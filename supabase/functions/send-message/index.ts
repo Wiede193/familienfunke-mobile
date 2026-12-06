@@ -1,3 +1,5 @@
+import {boundedJson} from "../_shared/bounded-json.mjs";
+import {clientOptions} from "../_shared/client-options.ts";
 // Familienfunke – send-message (Pilotversion)
 // Nur angemeldete Benutzer duerfen diese Funktion aufrufen.
 // Erst berechtigten Kontakt pruefen, dann moderate-content V2,
@@ -5,8 +7,7 @@
 // WICHTIG: Direkte INSERT-Rechte der App erst NACH erfolgreichem
 // App-Umbau und Funktionstest entziehen. Sicherheitsreview vor Launch.
 
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "npm:@supabase/server@^1";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 
 type Payload = { contact_id?: unknown; body?: unknown; request_id?: unknown };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -19,7 +20,7 @@ function fail(message: string, status: number) {
 }
 
 export default {
-  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+  fetch: withSupabase({ auth: "user", supabaseOptions: clientOptions}, async (req, ctx) => {
     if (req.method !== "POST") return fail("Methode nicht erlaubt", 405);
 
     const senderId = ctx.userClaims?.id;
@@ -27,7 +28,7 @@ export default {
 
     let payload: Payload;
     try {
-      payload = (await req.json()) as Payload;
+      payload = (await boundedJson(req,16384)) as Payload;
     } catch {
       return fail("Ungueltige Anfrage", 400);
     }
@@ -50,11 +51,7 @@ export default {
       .eq("id", contactId).maybeSingle();
 
 if (contactResult.error) {
-  console.error(
-    "Kontaktabfrage fehlgeschlagen:",
-    contactResult.error.code,
-    contactResult.error.message
-  );
+  console.error("send-message: Kontaktabfrage fehlgeschlagen");
   return fail("Kontaktpruefung nicht verfuegbar", 503);
 }
 
@@ -131,7 +128,7 @@ if (contactResult.error) {
       });
       if (moderationResponse.status === 429) return fail("Zu viele Nachrichtenprüfungen. Bitte später erneut versuchen.",429);
       if (!moderationResponse.ok) return fail("Moderationspruefung derzeit nicht verfuegbar", 503);
-      moderated = await moderationResponse.json();
+      moderated = await boundedJson(moderationResponse,262144);
     } catch {
       return fail("Moderationspruefung derzeit nicht verfuegbar", 503);
     }
@@ -172,7 +169,7 @@ if (contactResult.error) {
       }
       if (inserted.error.code === "42501") return fail("Kontakt nicht mehr zum Schreiben berechtigt",403);
       // Keine Fehlermeldung/SQL-Details an andere App-Clients preisgeben.
-      console.error("send-message INSERT:", inserted.error.code);
+      console.error("send-message INSERT:");
       return fail("Nachricht konnte nicht gespeichert werden", 500);
     }
     return Response.json({ message: inserted.data }, { status: 201 });

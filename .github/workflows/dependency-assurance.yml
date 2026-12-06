@@ -50,3 +50,14 @@ jobs:
       - name: Paketmanifest und Lockfile unverändert
         if: always()
         run: git diff --exit-code HEAD -- package.json package-lock.json
+  edge:
+    name: Edge-Einstiegspunkte mit fixierten Abhängigkeiten laden
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - uses: actions/checkout@v5
+      - run: npx --yes --package deno@2.9.6 deno cache --frozen */index.ts
+      - run: npx --yes --package deno@2.9.6 deno test --no-check --frozen --allow-read --allow-env _shared/entrypoints_test.ts
