@@ -64,6 +64,12 @@ const authFixtures=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8
 test('read-only preflight has distinct confirmation and exact staging guard',()=>{
  const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_READ_CONFIRM:'SYNTHETIC_LOGIN_READ_ONLY',FF_STAGE_PUBLISHABLE_KEY:'sb_publishable_fixture',FF_STAGE_USERS_JSON:JSON.stringify(authFixtures)};
  assert.equal(validatePreflightConfig(env).creds.length,3);
+ const configured={...env,FF_STAGE_PASSWORD_C:'separate-fixture-password',FF_STAGE_USERS_JSON:JSON.stringify([...authFixtures.slice(0,2),{...authFixtures[2],password:'short'}])};
+ const expected=[...authFixtures.slice(0,2),{...authFixtures[2],password:configured.FF_STAGE_PASSWORD_C}];
+ assert.deepEqual(validatePreflightConfig(configured).creds,expected);
+ assert.deepEqual(validateAcceptanceConfig({...configured,FF_STAGE_WRITE_CONFIRM:'FRESH_SYNTHETIC_ACCOUNTS_ONLY'}).creds,expected);
+ assert.deepEqual(validatePreflightConfig({...env,FF_STAGE_PASSWORD_C:''}).creds,authFixtures);
+ assert.throws(()=>validatePreflightConfig({...env,FF_STAGE_PASSWORD_C:'short'}),/explicitly designated/);
  assert.throws(()=>validatePreflightConfig({...env,FF_STAGE_READ_CONFIRM:''}),/Read-only confirmation/);
  assert.throws(()=>validateAcceptanceConfig(env),/Write confirmation/);
  assert.throws(()=>validatePreflightConfig({...env,FF_STAGE_URL:'https://'+PRODUCTION_PROJECT_REF+'.supabase.co'}),/exact HTTPS/);

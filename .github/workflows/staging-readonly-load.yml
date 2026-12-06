@@ -34,6 +34,7 @@ jobs:
           FF_STAGE_URL: ${{ vars.FF_STAGE_URL }}
           FF_STAGE_PUBLISHABLE_KEY: ${{ secrets.FF_STAGE_PUBLISHABLE_KEY }}
           FF_STAGE_USERS_JSON: ${{ secrets.FF_STAGE_USERS_JSON }}
+          FF_STAGE_PASSWORD_C: ${{ secrets.FF_STAGE_PASSWORD_C }}
         run: node scripts/staging-auth-preflight.mjs
       - name: Small read-only staging workload (30 seconds, up to 5 RPS)
         env:
@@ -44,6 +45,7 @@ jobs:
           FF_STAGE_URL: ${{ vars.FF_STAGE_URL }}
           FF_STAGE_PUBLISHABLE_KEY: ${{ secrets.FF_STAGE_PUBLISHABLE_KEY }}
           FF_STAGE_USERS_JSON: ${{ secrets.FF_STAGE_USERS_JSON }}
+          FF_STAGE_PASSWORD_C: ${{ secrets.FF_STAGE_PASSWORD_C }}
           FF_STAGE_CONCURRENCY: '3'
           FF_STAGE_RPS: '5'
           FF_STAGE_DURATION_SECONDS: '30'

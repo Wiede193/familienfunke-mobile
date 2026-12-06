@@ -1,7 +1,7 @@
 # Abnahmemappe – Vorbereitung ohne Live-Tests
 Stand 06.12.2026. **NO_GO, alle 20 Pflichtabnahmen offen.** Keine Zugangsdaten, keine Benutzer- oder Bilddaten in diesem Dokument. Kein festgelegter Release-Kandidat.
 ## Startvoraussetzungen (später)
-- Das bekannte zu kurze Passwort des dritten ausdrücklich synthetischen Kontos korrigieren, geschütztes GitHub-Secret aktualisieren, echte Anmeldung vor allen weiteren Tests bestätigen. Keine Abschwächung.
+- Das bekannte zu kurze Passwort des dritten ausdrücklich synthetischen Kontos korrigieren, das gültige Staging-Passwort von C (mindestens zwölf Zeichen) als separates Environment-Secret `FF_STAGE_PASSWORD_C` in `staging-qa` hinterlegen, echte Anmeldung vor allen weiteren Tests bestätigen. Der Wert ersetzt zur Laufzeit nur das Passwort des dritten Eintrags in `FF_STAGE_USERS_JSON`. Ist das separate Secret leer, gilt das Passwort aus der Liste.
 - Exaktes Staging-Projekt und getrennten Moderationsschlüssel prüfen. Aktuelle App-/Admin-Commits, installierbare Staging-Artefakte, Backend-/Edge-/Konfigurationsstand erfassen. Keine Produktionsdaten oder -schlüssel.
 - Betreiber und Reviewer benennen; Zustimmung zu Umfang, Schreibtests, höherer Last und gesondertem Backup/Restore einholen. Ein kleiner Lese-Lasttest muss vor dem schreibenden Kontentrennungstest erfolgen, solange der Auth-Preflight leere Kontakte/Blocks verlangt. Danach Fixtures kontrolliert zurücksetzen oder neu bereitstellen, nicht blind wiederholen.
 ## Ausführungsfolge
