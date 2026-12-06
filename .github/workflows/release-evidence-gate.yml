@@ -38,5 +38,12 @@ jobs:
         run: |
           gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/native-checks.yml/runs" -f head_sha="$MOBILE_COMMIT" -f status=success -f per_page=20 > /tmp/ff-ci-runs.json
           node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("/tmp/ff-ci-runs.json","utf8"));if(!r.workflow_runs.some(x=>x.head_sha===process.env.MOBILE_COMMIT&&x.conclusion==="success"))process.exit(1)'
+      - name: Erfolgreichen Abhängigkeits- und Kompatibilitätslauf auf exakt diesem Commit nachweisen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOBILE_COMMIT: ${{ inputs.mobile_commit }}
+        run: |
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/dependency-assurance.yml/runs" -f head_sha="$MOBILE_COMMIT" -f status=success -f per_page=20 > /tmp/ff-dependency-runs.json
+          node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("/tmp/ff-dependency-runs.json","utf8"));if(!r.workflow_runs.some(x=>x.head_sha===process.env.MOBILE_COMMIT&&x.conclusion==="success"))process.exit(1)'
       - name: Umfang
         run: echo "Formale Nachweisprüfung bestanden. Admin-CI und manuelle Belege müssen durch Betreiber/Reviewer tatsächlich geprüft worden sein. Kein Store-Upload."

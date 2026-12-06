@@ -149,8 +149,8 @@
       "id": "M19",
       "title": "Release-Evidenz und Risikoentscheidung",
       "environment": "Betreiber + Reviewer",
-      "procedure": "App/Admin-Commit, CI-Links, Staging-Stand, Testprotokolle, Restrisiken, Rückkehrplan und Betreiberentscheidung prüfen.",
-      "expected": "Alle Pflichtnachweise für identische Release-Baseline vorliegend; kein offener kritischer Blocker, ausdrückliche Freigabe.",
+      "procedure": "App/Admin-Commit, CI-Links, Staging-Stand, Testprotokolle, Restrisiken, Rückkehrplan und Betreiberentscheidung prüfen. Mobile Lockfile-Audit (alle und ohne dev) und Expo-Kompatibilität ohne Reparatur für denselben SHA nachweisen; Admin-/Edge-/native Abhängigkeiten und verbleibende Funde prüfen.",
+      "expected": "Alle Pflichtnachweise für identische Release-Baseline vorliegend; kein offener kritischer Blocker, ausdrückliche Freigabe. Kein fehlgeschlagener oder fehlender Dependency-Assurance-Lauf; keine ungeklärten hohen/kritischen Befunde.",
       "requiredForPublicRelease": true
     },
     {

@@ -781,7 +781,10 @@
       "implementation": "partial",
       "design": [
         "docs/lifecycle/RELEASE.json",
-        "docs/lifecycle/OPERATIONS.md"
+        "docs/lifecycle/OPERATIONS.md",
+        ".github/workflows/dependency-assurance.yml",
+        ".github/workflows/release-evidence-gate.yml",
+        "docs/lifecycle/DEPENDENCY-ASSURANCE.md"
       ],
       "automated": [],
       "manual": [

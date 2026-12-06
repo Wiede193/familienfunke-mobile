@@ -1,0 +1,48 @@
+name: Abhängigkeiten und unveränderter Buildstand
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Vollständigen npm-Lockfile-Bestand prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Alle Abhängigkeiten einschließlich Entwicklungswerkzeuge
+        run: npm audit --package-lock-only --include=dev --audit-level=high
+      - name: Produktionsabhängigkeiten separat prüfen
+        if: always()
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
+      - name: Unveränderten Lockfile-Stand bestätigen
+        if: always()
+        run: git diff --exit-code HEAD -- package.json package-lock.json
+  immutable:
+    name: Expo-Kompatibilität ohne automatische Reparatur
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+          cache: npm
+      - run: npm ci --no-audit
+      - name: Versionsabgleich ohne Änderung
+        run: npx --no-install expo install --check
+        env:
+          CI: '1'
+      - name: Paketmanifest und Lockfile unverändert
+        if: always()
+        run: git diff --exit-code HEAD -- package.json package-lock.json

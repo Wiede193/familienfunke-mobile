@@ -214,7 +214,7 @@
         "M19"
       ],
       "owner": "Entwickler",
-      "treatment": "Lockfile; Native CI verändert Abhängigkeiten via expo install --fix; reproduzierbare Freigabe und Audit offen.",
+      "treatment": "Lockfile; Native CI verändert Abhängigkeiten via expo install --fix; reproduzierbare Freigabe und Audit offen. 06.12.2026: Native-CI 47628179563 meldet 6 npm-Funde (1 kritisch, 4 mittel, 1 niedrig); nach expo install --fix 5 (1 kritisch, 4 mittel). Expo, Dateisystem und Notifications wurden automatisch angepasst. Separate unverändernde Lockfile-Audits (alle und ohne dev) mit Sperrschwelle high sowie Expo-Prüfung ohne --fix in dependency-assurance.yml eingerichtet. Freigabeworkflow verlangt erfolgreichen Lauf für exakt den mobilen SHA. Einzeladvisories, Erreichbarkeit, Fixes, Admin-/Edge-/native Abhängigkeiten und reproduzierbarer vollständiger Build weiter offen.",
       "status": "open"
     },
     {
