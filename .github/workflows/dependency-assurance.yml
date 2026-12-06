@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
+      - name: Statische Schnittstelleninventur aus dem Quellcode
+        run: node scripts/inventory-client-interfaces.mjs
       - name: Versioniertes Lizenzinventar gegen Lockfile prüfen
         run: node scripts/check-license-inventory.mjs
       - name: Alle Abhängigkeiten einschließlich Entwicklungswerkzeuge
