@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22.13.1'
       - name: Gezielten kompatiblen Lockfile-Patch auf dem Wegwerf-Runner erzeugen
-        run: npm update cross-spawn --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: npm update terser --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Prüffähigen Paketdiff ausgeben
         run: |
           git diff --exit-code HEAD -- package.json
@@ -33,11 +33,11 @@ jobs:
           const next=JSON.parse(readFileSync('package-lock.json','utf8'));
           const keys=[...new Set([...Object.keys(old.packages),...Object.keys(next.packages)])];
           const changed=keys.filter(k=>!isDeepStrictEqual(old.packages[k],next.packages[k]));
-          const pkg=next.packages['node_modules/cross-spawn'];
-          assert.ok(pkg&&/^7\.(?:[2-9]|[1-9]\d+)\.\d+$|^7\.1\.[1-9]\d*$/.test(pkg.version),'Expected patched cross-spawn 7.x');
-          assert.ok(pkg.resolved==='https://registry.npmjs.org/cross-spawn/-/cross-spawn-'+pkg.version+'.tgz');
+          const pkg=next.packages['node_modules/terser'];
+          assert.ok(pkg&&/^5\.\d+\.\d+$/.test(pkg.version)&& (Number(pkg.version.split('.')[1])>51 || Number(pkg.version.split('.')[1])===51&&Number(pkg.version.split('.')[2])>2),'Expected patched Terser 5.x');
+          assert.ok(pkg.resolved==='https://registry.npmjs.org/terser/-/terser-'+pkg.version+'.tgz');
           assert.match(pkg.integrity,/^sha512-[A-Za-z0-9+/=]+$/);
-          assert.deepEqual(changed,['node_modules/cross-spawn'],'More than the intended dependency changed; manual review required');
+          assert.deepEqual(changed,['node_modules/terser'],'More than the intended dependency changed; manual review required');
           console.log('FF_PATCH_PROPOSAL '+JSON.stringify({before:old.packages[changed[0]],after:pkg}));
           JS
       - name: Kandidat ohne Installation auf bekannte Schwachstellen prüfen
