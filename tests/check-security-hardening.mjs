@@ -73,3 +73,17 @@ import {privacyDeliveryEnabled,readOwnPrivacyDelivery} from '../PrivacyDeliveryC
  for(const guard of ["STABLE SECURITY DEFINER","SET search_path TO ''","s.role='owner'","s.aal='aal2'","r.id=p_request_id","r.status='reviewing'","uid=target","missing_current_metadata","foreign_reference_conflict","object_owner_mismatch","'physical_files_verified',false","'execution_permitted',false","FROM PUBLIC,anon,authenticated,service_role"])assert.ok(media.includes(guard),guard);
  assert.doesNotMatch(media.replace(/^\s*--.*$/gm,''),/\b(DELETE\s+FROM|UPDATE\s+(public|private|auth|storage)\.|INSERT\s+INTO|TRUNCATE|DROP\s+TABLE)\b/i);
 }
+
+ // Build-config regression; actual merged AndroidManifest and device behaviour require native acceptance.
+{
+ const config=JSON.parse(read('app.json')).expo;
+ const blocked=config.android.blockedPermissions||[];
+ for(const permission of ['RECORD_AUDIO','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','ACCESS_BACKGROUND_LOCATION']){
+  assert.ok(blocked.includes('android.permission.'+permission),'Unneeded Android permission not explicitly blocked: '+permission);
+  assert.ok(!(config.android.permissions||[]).includes('android.permission.'+permission),'Conflicting Android permission: '+permission);
+ }
+ assert.ok(!blocked.includes('android.permission.CAMERA'),'Photo capture must remain available');
+ const picker=config.plugins.find(p=>Array.isArray(p)&&p[0]==='expo-image-picker');
+ assert.equal(picker?.[1]?.microphonePermission,false);
+ console.log('Android permission configuration verified (native manifest/device acceptance pending)');
+}
