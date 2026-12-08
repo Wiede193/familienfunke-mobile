@@ -39,3 +39,7 @@ assert.ok(recovery.includes('FF-UI-01'));
 assert.doesNotMatch(recovery,/fetch\(|\.rpc\(|console\.|error\.stack/,'No telemetry or raw error logging');
 assert.match(app,/if\(!me\|\|!connectionIssue\|\|loading\|\|busy\|\|profileDirty\|\|chatDraftDirty\|\|eventDraftDirty\|\|tab!=='home'\)return/);
 assert.match(app,/if\(state==='active'&&accountRef.current===me\)load\(true\)/);
+
+assert.match(market,/p_offset:searchPage\*40/);
+assert.match(market,/if\(searchPage===0\)setRemoteListings\(\[\]\)/);
+assert.match(market,/onPress=\{\(\)=>setSearchRetry\(n=>n\+1\)\}/);
