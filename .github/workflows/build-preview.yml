@@ -42,7 +42,7 @@ jobs:
       - name: Installierbares Preview bei EAS bauen
         env:
           PLATFORM: ${{ inputs.platform }}
-        run: eas build --platform "$PLATFORM" --profile preview --non-interactive --json > eas-build.json
+        run: eas build --platform "$PLATFORM" --profile preview --non-interactive --json > "$RUNNER_TEMP/eas-build.json"
       - name: Installationsdatei und Buildnachweis ablegen
         env:
           PLATFORM: ${{ inputs.platform }}
@@ -54,9 +54,9 @@ jobs:
             ios) archive=preview-evidence/Familienfunke.ipa ;;
             *) exit 1 ;;
           esac
-          url=$(jq -er '(if type == "array" then .[0] else . end) | .artifacts.applicationArchiveUrl // .artifacts.buildUrl' eas-build.json)
+          url=$(jq -er '(if type == "array" then .[0] else . end) | .artifacts.applicationArchiveUrl // .artifacts.buildUrl' "$RUNNER_TEMP/eas-build.json")
           curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' "$url" -o "$archive"
-          python3 scripts/preview-build-evidence.py eas-build.json "$archive" "$PLATFORM" "$(git rev-parse HEAD)" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" preview-evidence/build-evidence.json
+          python3 scripts/preview-build-evidence.py "$RUNNER_TEMP/eas-build.json" "$archive" "$PLATFORM" "$(git rev-parse HEAD)" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" preview-evidence/build-evidence.json
       - name: Installationsdatei und Nachweis gemeinsam bereitstellen
         uses: actions/upload-artifact@v4
         with:
