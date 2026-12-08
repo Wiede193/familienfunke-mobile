@@ -1,11 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Alert,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {AccessibilityInfo,Alert,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {supabase} from './supabase';
 import {FAMILY_COLORS as C} from './FamilyTheme';
 import {FAMILY_UI as UI,FAMILY_RADII as R} from './FamilyTheme';
 import OfficialFamilyEvents from './OfficialFamilyEvents';
 import FamilyDateFields from './FamilyDateFields';
-import {dayKey,monthDays,moveMonth,entryDay,entryTime,compareEntries,calendarFields} from './CalendarDates';
+import {dayKey,monthDays,moveMonth,entryDay,entryTime,compareEntries,calendarFieldIssue,calendarFields} from './CalendarDates';
 
 async function verifyAccount(userId){
  const {data,error}=await supabase.auth.getSession();
@@ -42,6 +42,8 @@ const monthLabel=m=>new Date(Number(m.slice(0,4)),Number(m.slice(5))-1,1,12).toL
 export default function FamilyCalendar({userId,seed,onOpenEvent,onOpenPlace}){
  const today=dayKey(new Date()),[month,setMonth]=useState(today.slice(0,7)),[chosen,setChosen]=useState(today);
  const [form,setForm]=useState(()=>seed?emptyForm(today,seed):null),[rows,setRows]=useState([]),[officialEvents,setOfficialEvents]=useState([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const [formIssue,setFormIssue]=useState(null);
+ const titleInput=useRef(null),noteInput=useRef(null);
  const seq=useRef(0),alive=useRef(true),lock=useRef(false),scroll=useRef(null);
  const {width,fontScale}=useWindowDimensions();
  async function refresh(){
@@ -59,10 +61,19 @@ export default function FamilyCalendar({userId,seed,onOpenEvent,onOpenPlace}){
   return()=>{alive.current=false;seq.current++;sub.remove();};
  },[userId]);
  function changeMonth(delta){const next=moveMonth(month,delta);if(next<'1900-01'||next>'2100-12')return;setMonth(next);setChosen(next+'-01');}
- function openForm(value){setForm(value);scroll.current?.scrollTo({y:0,animated:false});}
- function change(k,v){setForm(old=>({...old,[k]:v}));}
+ function openForm(value){setFormIssue(null);setForm(value);scroll.current?.scrollTo({y:0,animated:false});}
+ function change(k,v){setForm(old=>({...old,[k]:v}));setFormIssue(old=>old?.field===k?null:old);}
  async function save(){
-  if(lock.current||!form)return;lock.current=true;setBusy(true);
+  if(lock.current||!form)return;
+  const issue=calendarFieldIssue(form);
+  setFormIssue(issue);
+  if(issue){
+   if(issue.field==='title')titleInput.current?.focus();
+   if(issue.field==='note')noteInput.current?.focus();
+   AccessibilityInfo.announceForAccessibility(issue.message);
+   return;
+  }
+  lock.current=true;setBusy(true);
   try{
    const fields=calendarFields(form);
    await verifyAccount(userId);
@@ -108,9 +119,11 @@ export default function FamilyCalendar({userId,seed,onOpenEvent,onOpenPlace}){
   <Action onPress={()=>openForm(emptyForm(chosen,null))}>＋ Privaten Termin anlegen</Action>
   {form?<View style={s.card}>
    <Text accessibilityRole="header" style={s.heading}>{form.id?'Termin bearbeiten':form.kind==='outing'?'Ausflug einplanen':'Neuer privater Termin'}</Text>
-   <Text style={s.sub}>Titel</Text><TextInput accessibilityLabel="Termintitel" style={s.input} value={form.title} maxLength={100} onChangeText={v=>change('title',v)}/>
-   <FamilyDateFields title="Terminzeit auswählen" date={form.day} onDateChange={v=>change('day',v)} time={form.time} onTimeChange={v=>change('time',v)} timeOptional/>
-   <Text style={s.sub}>Private Notiz (optional)</Text><TextInput accessibilityLabel="Private Notiz" multiline maxLength={500} style={[s.input,{minHeight:80,textAlignVertical:'top'}]} value={form.note} onChangeText={v=>change('note',v)}/>
+   <Text style={s.sub}>Titel</Text><TextInput ref={titleInput} accessibilityLabel="Termintitel" style={s.input} value={form.title} maxLength={100} onChangeText={v=>change('title',v)}/>
+   {formIssue?.field==='title'?<Text style={{color:C.danger}}>{formIssue.message}</Text>:null}
+   <FamilyDateFields title="Terminzeit auswählen" issue={['day','time'].includes(formIssue?.field)?formIssue:null} date={form.day} onDateChange={v=>change('day',v)} time={form.time} onTimeChange={v=>change('time',v)} timeOptional/>
+   <Text style={s.sub}>Private Notiz (optional)</Text><TextInput ref={noteInput} accessibilityLabel="Private Notiz" multiline maxLength={500} style={[s.input,{minHeight:80,textAlignVertical:'top'}]} value={form.note} onChangeText={v=>change('note',v)}/>
+   {formIssue?.field==='note'?<Text style={{color:C.danger}}>{formIssue.message}</Text>:null}
    <Action disabled={busy} onPress={save}>{busy?'Wird gespeichert …':'Termin speichern'}</Action><Action secondary disabled={busy} onPress={()=>setForm(null)}>Abbrechen</Action>
   </View>:null}
   <View style={s.card}>
