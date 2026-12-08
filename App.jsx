@@ -2511,7 +2511,7 @@ const [sellChoicesOpen,setSellChoicesOpen]=useState(false);
       {!editingId&&!boxEditor?<Button title="Viele Artikel? Zum Kistenmodus" mode="ghost" disabled={busy||choosing||scanBusy} onPress={()=>Alert.alert('Zum Kistenmodus wechseln?','Die Angaben dieser einzelnen Anzeige werden verworfen.',[{text:'Abbrechen',style:'cancel'},{text:'Wechseln',onPress:()=>{resetForm();showBox();}}])}/>:null}
     </Card>:null}
     {!boxOpen&&!boxEditor&&selected?<View>
-      <Pressable accessibilityRole="button" onPress={()=>{setSelectedListing(null);setBuyerFocus(null);}} style={{marginBottom:14,paddingVertical:8}}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Zurück zu den Anzeigen" onPress={()=>{setSelectedListing(null);setBuyerFocus(null);}} style={{marginBottom:14,minHeight:44,justifyContent:'center'}}>
         <Text style={{color:C.accentDark,fontWeight:'800',fontSize:15}}>‹ Zurück zu den Anzeigen</Text>
       </Pressable>
       <Card style={styles.marketDetailCard}>

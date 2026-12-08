@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
+      - name: APK- und IPA-Buildnachweis mit Testdateien prüfen
+        run: python3 tests/check-preview-build-evidence.py
       - name: Statische Schnittstelleninventur aus dem Quellcode
         run: node scripts/inventory-client-interfaces.mjs
       - name: Versioniertes Lizenzinventar gegen Lockfile prüfen
