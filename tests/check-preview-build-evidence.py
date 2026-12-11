@@ -58,4 +58,23 @@ with tempfile.TemporaryDirectory() as directory:
             source.write_text(json.dumps({**metadata, **bad}))
             result = subprocess.run(args, capture_output=True)
             assert result.returncode != 0 and not output.exists()
+        if platform == "android":
+            staging_args = [*args, "mfa-staging"]
+            source.write_text(json.dumps({**metadata, "buildProfile": "mfa-staging"}))
+            result = subprocess.run(staging_args, capture_output=True, text=True)
+            assert result.returncode != 0 and "designated staging" in result.stderr
+            for target in [host, "cycqdhjvbikrlzgliloo.supabase.co"]:
+                with zipfile.ZipFile(binary, "w") as archive:
+                    archive.writestr("AndroidManifest.xml", b"fixture")
+                    archive.writestr("assets/app.config", json.dumps({
+                        "version": "1.0", "android": {"package": "de.familienfunke.app.staging"},
+                    }))
+                    archive.writestr(bundle, f"https://{target}")
+                result = subprocess.run(staging_args, capture_output=True)
+                if target == host:
+                    assert result.returncode == 0
+                    assert json.loads(output.read_text())["buildProfile"] == "mfa-staging"
+                    output.unlink()
+                else:
+                    assert result.returncode != 0 and not output.exists()
 print("Android/iOS preview evidence and mismatched EAS metadata verified offline.")

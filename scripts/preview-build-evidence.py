@@ -6,7 +6,10 @@ import re
 import sys
 import zipfile
 
-metadata, binary, platform, checkout, run, attempt, destination = sys.argv[1:]
+metadata, binary, platform, checkout, run, attempt, destination, *profile_args = sys.argv[1:]
+profile = profile_args[0] if profile_args else "preview"
+if profile not in ("preview", "mfa-staging") or (profile == "mfa-staging" and platform != "android"):
+    sys.exit("Unsupported preview platform/profile")
 build = json.loads(Path(metadata).read_text())
 if isinstance(build, list) and len(build) == 1:
     build = build[0]
@@ -15,7 +18,7 @@ if not isinstance(build, dict):
 commit = build.get("gitCommitHash") or ""
 build_id = build.get("id") or ""
 if (build.get("status") != "FINISHED" or build.get("platform") != platform.upper()
-        or build.get("buildProfile") != "preview"
+        or build.get("buildProfile") != profile
         or not re.fullmatch(r"[a-f0-9]{40}", commit) or commit != checkout
         or not re.fullmatch(r"[a-f0-9-]{36}", build_id)):
     sys.exit("EAS build metadata does not match the preview checkout")
@@ -44,10 +47,16 @@ with zipfile.ZipFile(binary) as archive:
     hosts = sorted({match.decode() for name in bundles for match in
                     re.findall(rb"https://([a-z]{20}\.supabase\.co)", archive.read(name))})
 
+if profile == "mfa-staging" and (
+    package != "de.familienfunke.app.staging"
+    or hosts != ["trzficaeaczqpizgydbz.supabase.co"]
+):
+    sys.exit("Android binary does not match the designated staging configuration")
+
 with binary.open("rb") as stream:
     digest = hashlib.file_digest(stream, "sha256").hexdigest()
 Path(destination).write_text(json.dumps({
-    "easBuildId": build_id, "sourceCommit": commit, "buildProfile": "preview",
+    "easBuildId": build_id, "sourceCommit": commit, "buildProfile": profile,
     "platform": platform, "packageId": package, "appVersion": version,
     "githubRunId": run, "githubRunAttempt": attempt,
     "file": binary.name, "bytes": binary.stat().st_size, "sha256": digest,
