@@ -1,10 +1,11 @@
+import {boundedJson} from "../_shared/bounded-json.mjs";
+import {clientOptions} from "../_shared/client-options.ts";
 // Familienfunke - moderate-photo (Pilotversion)
 // Prüft ausschließlich Fotos des angemeldeten Nutzers aus privatem Storage.
 // Unauffällige Fotos werden freigegeben, auffällige bleiben auf "pending".
 // Bei Fehlern bleibt das Foto ebenfalls "pending" (fail closed).
 
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "npm:@supabase/server@^1";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 
 const BUCKET = "familienfunke-photos";
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -30,14 +31,14 @@ function toBase64(bytes: Uint8Array): string {
 }
 
 export default {
-  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+  fetch: withSupabase({ auth: "user", supabaseOptions: clientOptions}, async (req, ctx) => {
     if (req.method !== "POST") return fail("Methode nicht erlaubt", 405);
 
     const userId = ctx.userClaims?.id;
     if (!userId) return fail("Anmeldung erforderlich", 401);
 
     let payload: unknown;
-    try { payload = await req.json(); }
+    try { payload = await boundedJson(req,1024); }
     catch { return fail("Ungültiges JSON", 400); }
 
     const photoId = (payload && typeof payload === "object" &&
@@ -56,7 +57,7 @@ export default {
       .maybeSingle();
 
     if (photoError) {
-      console.error("moderate-photo: Fotoabfrage", photoError.code, photoError.message);
+      console.error("moderate-photo: Fotoabfrage");
       return fail("Fotoabfrage nicht verfügbar", 503);
     }
     if (!photo || photo.owner_id !== userId) return fail("Foto nicht gefunden", 404);
@@ -75,7 +76,7 @@ export default {
     if(allowed!==true)return fail("Prüflimit erreicht",429);
     const { data: file, error: fileError } = await db.storage.from(BUCKET).download(path);
     if (fileError || !file) {
-      console.error("moderate-photo: Datei nicht abrufbar", fileError?.message);
+      console.error("moderate-photo: Datei nicht abrufbar");
       return fail("Foto nicht abrufbar", 503);
     }
     if (file.size < 3 || file.size > MAX_BYTES) {
@@ -116,10 +117,10 @@ export default {
         console.error("moderate-photo: OpenAI HTTP", response.status);
         return fail("Bildmoderation derzeit nicht verfügbar", 503);
       }
-      const result = await response.json();
+      const result = await boundedJson(response,262144);
       verdict = result?.results?.[0]?.flagged;
     } catch (error) {
-      console.error("moderate-photo: OpenAI-Aufruf fehlgeschlagen", String(error));
+      console.error("moderate-photo: OpenAI-Aufruf fehlgeschlagen");
       return fail("Bildmoderation derzeit nicht verfügbar", 503);
     }
 
@@ -143,7 +144,7 @@ export default {
       .select("id")
       .maybeSingle();
     if (updateError) {
-      console.error("moderate-photo: Freigabe fehlgeschlagen", updateError.code, updateError.message);
+      console.error("moderate-photo: Freigabe fehlgeschlagen");
       return fail("Fotofreigabe nicht verfügbar", 503);
     }
     if (!changed) return fail("Fotostatus wurde inzwischen geändert", 409);

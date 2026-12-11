@@ -42,3 +42,11 @@ Test-ID / FF-Anforderungs-ID / Datum / Reviewer / App-SHA / Admin-SHA / Backend-
 
 ## Organisatorisch weiterhin offen
 Vollständigen Normtext rechtmäßig beschaffen und anwendbare Anforderungen mit Belegen abgleichen, zuständige Personen/Verträge/Datenschutz-/Store-Entscheidungen bestätigen und gegebenenfalls unabhängiges Konformitätsbewertungsverfahren klären. Nicht mit einem normalen App-Build gleichsetzen.
+
+## Buildnachweis und Qualitätsziel
+
+Der manuelle Preview-Workflow erzeugt `build-evidence.json` neben der APK/IPA. Der Nachweis verbindet die Datei per SHA-256 mit der EAS-Build-ID und dem EAS-Quellcommit. Der Quellcommit muss zum Workflow-Checkout passen. Erfasste Supabase-Hosts sind Hinweise aus dem eingebetteten Bundle. Bei leerer Liste ist das Ziel daraus nicht bestimmbar. Der tatsächlich getestete Backendstand wird für die Abnahme separat anhand von Migrationsstand und Edge-Versionen dokumentiert. Das Feld `backendDeployment` bleibt im automatisch erzeugten Nachweis leer.
+
+Vorschlag für ein messbares Qualitätsziel zur Bestätigung durch die Leitung: Alle internen Geräteabnahmen dokumentieren die Build-ID, den Backendstand, das erwartete Verhalten und das beobachtete Ergebnis. Die Quote vollständiger Protokolle wird pro Prüfrunde aus den ausgeführten Szenarien ermittelt. Zielwert 100 Prozent. Offene Abnahmen und NO_GO bleiben erkennbar.
+
+Die isolierte Supabase-Wiederherstellung bleibt ein separater praktischer Nachweis nach BACKUP-VERIFICATION.md. Das bestehende PostgreSQL-Labor deckt einen Teil der Wiederherstellung ab.

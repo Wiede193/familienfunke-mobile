@@ -1,24 +1,25 @@
+import {boundedJson} from "../_shared/bounded-json.mjs";
+import {clientOptions} from "../_shared/client-options.ts";
 // Familienfunke – Moderation V2 (Pilotversion)
 // Authentifizierte Supabase Edge Function. JWT-Legacy-Check im Dashboard OFF,
 // da withSupabase({ auth: "user" }) die Nutzeranmeldung validiert.
 // Diese Funktion kontrolliert TEXT, noch keine Bilddateien.
 // Keine Produktionsfreigabe ohne serverseitige Erzwingung und Tests.
 
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "npm:@supabase/server@^1";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 import { filterFWordsToSegments } from "npm:ts-profanity-filter@1.2.0";
 
 type InputBody = { text?: unknown };
 
 export default {
-  fetch: withSupabase({ auth: "user" }, async (req: Request, ctx) => {
+  fetch: withSupabase({ auth: "user", supabaseOptions: clientOptions}, async (req: Request, ctx) => {
     if (req.method !== "POST") {
       return Response.json({ error: "Method not allowed" }, { status: 405 });
     }
 
     let body: InputBody;
     try {
-      body = await req.json() as InputBody;
+      body = await boundedJson(req,65536) as InputBody;
     } catch {
       return Response.json({ error: "Ungueltige Anfrage" }, { status: 400 });
     }
@@ -92,7 +93,7 @@ export default {
         );
       }
 
-      const result = await response.json();
+      const result = await boundedJson(response,262144);
       const moderation = result?.results?.[0];
       if (!moderation || typeof moderation.flagged !== "boolean") {
         return Response.json(
