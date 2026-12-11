@@ -1,5 +1,8 @@
+import {mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
-import {validateBaseline,validateRelease,verifyMobileCiRun,ciRunId} from '../scripts/check-lifecycle.mjs';
+import {validateBaseline,validateRelease,verifyMobileCiRun,ciRunId,evidence} from '../scripts/check-lifecycle.mjs';
 const result=validateBaseline();
 const a='a'.repeat(40),b='b'.repeat(40);
 assert.throws(()=>validateRelease(result.record,'bad',b),/commit SHAs/);
@@ -36,3 +39,18 @@ const run={id:111,head_sha:a,path:expected.path,status:'completed',conclusion:'s
 assert.doesNotThrow(()=>verifyMobileCiRun(run,expected));
 for(const bad of [{id:222},{head_sha:b},{path:'.github/workflows/dependency-assurance.yml'},{status:'in_progress'},{conclusion:'failure'},{head_branch:'other'},{event:'pull_request'},{repository:{full_name:'other/repo'}},{head_repository:{full_name:'other/repo'}}])assert.throws(()=>verifyMobileCiRun({...run,...bad},expected),/approved successful main baseline/);
 console.log('Exact CI links, dates, complete manual check set and negative run metadata checks passed (synthetic only).');
+
+// Local evidence is resolved relative to the repository being evaluated.
+const scratch=mkdtempSync(join(tmpdir(),'ff-evidence-'));
+try{
+ mkdirSync(join(scratch,'evidence'));
+ writeFileSync(join(scratch,'evidence','review.md'),'synthetic review');
+ writeFileSync(join(scratch,'evidence','empty.md'),'');
+ writeFileSync(join(scratch,'outside.md'),'outside');
+ symlinkSync(join(scratch,'outside.md'),join(scratch,'evidence','external.md'));
+ assert.equal(evidence('evidence/review.md',scratch),true);
+ for(const ref of ['evidence/missing.md','evidence/','evidence/empty.md','evidence/external.md','evidence/../outside.md']){
+  assert.equal(evidence(ref,scratch),false,ref);
+ }
+ assert.throws(()=>validateRelease({...fixture,artifactEvidence:'evidence/missing-fixture.md'},a,b),/artifact evidence missing/);
+}finally{rmSync(scratch,{recursive:true,force:true});}

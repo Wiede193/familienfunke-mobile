@@ -38,3 +38,15 @@ assert.match(read('FamilyOutingScreen.jsx'),/onCalendar\(p\)/);
 assert.match(read('TopRightMenu.jsx'),/\['calendar'/);
 assert.match(read('supabase/functions/ff-app-assistant/index.ts'),/Du hast keinen Zugriff auf den privaten Kalender/);
 console.log('Kalender: Monatsgrenzen, Datum/Uhrzeit, private Einträge, RLS und Veranstaltungsverknüpfungen geprüft.');
+
+const validForm={title:'Schulfest',day:'2026-12-05',time:'',note:''};
+assert.equal(util.calendarFieldIssue(validForm),null);
+for(const [field,value] of [['title',' '],['day','2026-02-30'],['time','24:00'],['note','x'.repeat(501)]]){
+ const form={...validForm,[field]:value};
+ assert.equal(util.calendarFieldIssue(form).field,field);
+ assert.throws(()=>util.calendarFields(form));
+}
+const calendar=read('FamilyCalendar.jsx');
+assert.match(calendar,/announceForAccessibility\(issue.message\)/);
+assert.match(calendar,/titleInput.current\?\.focus\(\)/);
+assert.match(read('FamilyDateFields.jsx'),/if\(issue\)setExpanded\(true\)/);

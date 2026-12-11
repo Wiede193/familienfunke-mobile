@@ -48,6 +48,22 @@ jobs:
       - name: Build standalone test APK
         working-directory: android
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+      - name: Fingerprint the offline emulator APK
+        env:
+          QA_MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          mkdir -p ui-results
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          sha=$(sha256sum "$apk" | cut -d ' ' -f 1)
+          fixture_sha=$(sha256sum qa-fixtures/supabase-member.js | cut -d ' ' -f 1)
+          jq -n --arg checkout "$(git rev-parse HEAD)" --arg run "$GITHUB_RUN_ID" \
+            --arg attempt "$GITHUB_RUN_ATTEMPT" --arg mode "$QA_MODE" \
+            --arg apkSha256 "$sha" --arg fixtureSha256 "$fixture_sha" \
+            '{checkout: $checkout, githubRunId: $run, githubRunAttempt: $attempt,
+              mode: $mode, architecture: "x86_64", apkSha256: $apkSha256,
+              fixtureSha256: $fixtureSha256, backend: "synthetic-offline"}' \
+            > ui-results/emulator-build-evidence.json
       - name: Install Maestro
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
@@ -77,6 +93,14 @@ jobs:
             adb exec-out screencap -p > ui-results/final-screen.png || true;
             adb logcat -d -s ReactNativeJS AndroidRuntime > ui-results/android-errors.log || true;
             exit "$status"'
+      - name: Keep the exact APK installed by the offline emulator
+        if: matrix.mode == 'offline'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-ux-offline-emulator-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload screenshots and diagnostics
         if: always()
         uses: actions/upload-artifact@v4

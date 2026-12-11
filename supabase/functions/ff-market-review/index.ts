@@ -1,8 +1,9 @@
+import {boundedBytes, boundedJson} from "../_shared/bounded-json.mjs";
+import {clientOptions} from "../_shared/client-options.ts";
 // Familienfunke: serverseitige Freigabe des Familienbasars.
 // Keine direkte Freigabe über Client/RLS. Nur Eigentümer, nur pending.
 // Bei Unklarheit/Fehler verbleibt das Inserat im gesperrten Status.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "npm:@supabase/server@^1";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 // Record only token counts. Never log content or identities.
 async function trackAI(db:any,day:string,service:string,model:string,stage:"attempt"|"measured",usage?:any){
  try{
@@ -201,7 +202,7 @@ async function reviewOne(db:any,listingId:string,uid:string):Promise<Response>{
       signal:AbortSignal.timeout(20000),
     });
     if(!response.ok)return fail("Sicherheitsprüfung vorübergehend nicht verfügbar");
-    const result=await response.json();
+    const result=await boundedJson(response,262144);
     flagged=result?.results?.[0]?.flagged;
   }catch{return fail("Sicherheitsprüfung vorübergehend nicht verfügbar");}
   if(typeof flagged!=="boolean")return fail("Sicherheitsprüfung unvollständig");
@@ -227,7 +228,7 @@ async function reviewOne(db:any,listingId:string,uid:string):Promise<Response>{
       signal:AbortSignal.timeout(25000),
     });
     if(!response.ok) return fail("Kontextprüfung vorübergehend nicht verfügbar");
-    const data=await response.json();
+    const data=await boundedJson(response,262144);
     await trackAI(db,usageDay,"market_review",usageModel,"measured",data.usage);
     const raw=data?.choices?.[0]?.message?.content;
     if(typeof raw!=="string")return fail("Unklare Kontextprüfung");
@@ -237,7 +238,7 @@ async function reviewOne(db:any,listingId:string,uid:string):Promise<Response>{
     itemDecision=answer.decision;
     itemReason=answer.category;
   }catch(e){
-    console.error("ff-market-review: Kontextprüfung",String(e));
+    console.error("ff-market-review: Kontextprüfung");
     return fail("Kontextprüfung vorübergehend nicht verfügbar");
   }
   // Ein Grenzfall wird nicht wegen eines Schlagworts abgelehnt.
@@ -275,11 +276,11 @@ async function recordOutcome(db:any,listingId:string,response:Response,leaseId:s
   const {error}=await db.rpc("ff_market_review_record",{
     p_listing_id:listingId,p_outcome:outcome,p_reason:reason,p_lease_id:leaseId
   });
-  if(error)console.error("ff-market-review: queue update failed:",error.code||"unknown");
+  if(error)console.error("ff-market-review: queue update failed:");
 }
 
 export default {
- fetch: withSupabase({auth:["user","none"]},async(req,ctx)=>{
+ fetch: withSupabase({auth:["user","none"], supabaseOptions: clientOptions},async(req,ctx)=>{
    if(req.method!=="POST")return fail("Methode nicht erlaubt",405);
    const db=ctx.supabaseAdmin;
 
@@ -290,6 +291,7 @@ export default {
      const signature=req.headers.get("x-ff-review-signature")||"";
      if(!/^[0-9]{10,11}$/.test(stamp)||!/^[a-f0-9]{64}$/.test(signature))
        return Response.json({error:"not authorized"},{status:403});
+     try{await boundedBytes(req,1024);}catch{return fail("Ungültige Anfrage",400);}
      const {data:allowed,error:authError}=await db.rpc("ff_market_review_cron_verify",{
        p_timestamp:Number(stamp),p_signature:signature
      });
@@ -306,7 +308,7 @@ export default {
          const review=await reviewOne(db,job.listing_id,job.seller_id);
          await recordOutcome(db,job.listing_id,review,job.lease_id);
        }catch(e){
-         console.error("ff-market-review: retry error",String(e));
+         console.error("ff-market-review: retry error");
          const fallback=fail("Automatische Prüfung vorübergehend nicht verfügbar");
          await recordOutcome(db,job.listing_id,fallback,job.lease_id);
        }
@@ -318,7 +320,7 @@ export default {
    const uid=ctx.userClaims?.id;
    if(!uid)return fail("Anmeldung erforderlich",401);
    let incoming:unknown;
-   try{incoming=await req.json();}catch{return fail("Ungültige Anfrage",400);}
+   try{incoming=await boundedJson(req,1024);}catch{return fail("Ungültige Anfrage",400);}
    const listingId=incoming && typeof incoming==="object" && "listing_id" in incoming
      ? (incoming as {listing_id:unknown}).listing_id:null;
    if(typeof listingId!=="string"||!UUID.test(listingId))return fail("Ungültige Inserat-ID",400);
@@ -334,7 +336,7 @@ export default {
    let result:Response;
    try{result=await reviewOne(db,listingId,uid);}
    catch(e){
-     console.error("ff-market-review: unexpected review error",String(e));
+     console.error("ff-market-review: unexpected review error");
      result=fail("KI-Prüfung vorübergehend nicht verfügbar");
    }
    if(result.status!==429)await recordOutcome(db,listingId,result);

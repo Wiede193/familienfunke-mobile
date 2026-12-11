@@ -28,8 +28,16 @@ export function entryTime(row){
  return Number.isNaN(d.getTime())?'':pad(d.getHours())+':'+pad(d.getMinutes());
 }
 export const compareEntries=(a,b)=>((entryDay(a)||'').localeCompare(entryDay(b)||'')||entryTime(a).localeCompare(entryTime(b))||a.id.localeCompare(b.id));
-export function calendarFields(form){
+export function calendarFieldIssue(form){
  const title=String(form.title||'').trim(),note=String(form.note||'').trim();
- if(title.length<2||title.length>100||note.length>500||!validDay(form.day)||!validTime(form.time))throw Error('Bitte Titel, Datum und Uhrzeit prüfen.');
- return {title,day:form.day,local_time:form.time||null,note};
+ if(title.length<2||title.length>100)return {field:'title',message:'Gib einen Titel mit 2 bis 100 Zeichen ein.'};
+ if(!validDay(form.day))return {field:'day',message:'Wähle ein gültiges Datum oder gib es als JJJJ-MM-TT ein.'};
+ if(!validTime(form.time))return {field:'time',message:'Gib die Uhrzeit als HH:MM ein oder wähle Ganztägig.'};
+ if(note.length>500)return {field:'note',message:'Kürze die private Notiz auf höchstens 500 Zeichen.'};
+ return null;
+}
+export function calendarFields(form){
+ const issue=calendarFieldIssue(form);
+ if(issue)throw Error(issue.message);
+ return {title:String(form.title||'').trim(),day:form.day,local_time:form.time||null,note:String(form.note||'').trim()};
 }
