@@ -1,0 +1,128 @@
+{
+  "status": "Staging-Prüfkandidat, Geräteabnahme offen, öffentliche Freigabe NO_GO",
+  "observedOn": "2026-12-11",
+  "mobile": {
+    "commit": "b8da748d9452098b57d051c0cab3c975c3adac5a",
+    "pullRequest": 93,
+    "nativeRun": 48846216750,
+    "dependencyRun": 48846216735,
+    "androidOfflineRun": 48846216719
+  },
+  "admin": {
+    "commit": "76ac9b42cb54770d8b3e3eb50b5527abe4404980",
+    "buildRun": 47645109484,
+    "dependencyRun": 47645109509,
+    "observedDeployment": null
+  },
+  "android": {
+    "easBuildId": "f361f412-8e89-4337-8f32-8aafad57226b",
+    "workflowRun": 48846568337,
+    "githubArtifact": 16557842320,
+    "profile": "mfa-staging",
+    "packageId": "de.familienfunke.app.staging",
+    "apkSha256": "a61b6da019bd4d51ddd2ada0b2383d6ce3d3df1ed6b4f965f544c0ec156d6242",
+    "deviceInstallation": null
+  },
+  "ios": null,
+  "staging": {
+    "projectRef": "trzficaeaczqpizgydbz",
+    "migrations": [
+      {
+        "version": "20261127134808",
+        "name": "staging_schema_tables_closed_by_default"
+      },
+      {
+        "version": "20261127134820",
+        "name": "staging_schema_constraints"
+      },
+      {
+        "version": "20261127134834",
+        "name": "staging_schema_functions_no_production_jobs"
+      },
+      {
+        "version": "20261127134844",
+        "name": "staging_schema_indexes"
+      },
+      {
+        "version": "20261127134849",
+        "name": "staging_schema_row_access_policies"
+      },
+      {
+        "version": "20261127134859",
+        "name": "staging_schema_triggers"
+      },
+      {
+        "version": "20261127134915",
+        "name": "staging_schema_exact_client_grants"
+      },
+      {
+        "version": "20261127134924",
+        "name": "staging_private_ops_view"
+      },
+      {
+        "version": "20261201200128",
+        "name": "ff_admin_ops_status_owner_mfa"
+      },
+      {
+        "version": "20261201200511",
+        "name": "ff_privacy_request_intake_owner_queue"
+      },
+      {
+        "version": "20261201201209",
+        "name": "ff_deletion_request_inventory_only"
+      },
+      {
+        "version": "20261205124840",
+        "name": "ff_privacy_export_draft_20261205"
+      },
+      {
+        "version": "20261205125327",
+        "name": "ff_deletion_plan_preview_20261205"
+      },
+      {
+        "version": "20261205150305",
+        "name": "ff_privacy_review_and_logout_20261205"
+      },
+      {
+        "version": "20261205151240",
+        "name": "ff_privacy_delivery_pilot_20261205"
+      },
+      {
+        "version": "20261205152421",
+        "name": "ff_privacy_scope_and_fixture_erasure_20261205"
+      },
+      {
+        "version": "20261205165901",
+        "name": "ff_privacy_media_inventory_20261205"
+      },
+      {
+        "version": "20261206082842",
+        "name": "ff_official_event_major_cities"
+      }
+    ],
+    "edgeFunctions": [
+      {
+        "slug": "moderate-content",
+        "status": "ACTIVE",
+        "version": 2,
+        "verify_jwt": false,
+        "ezbr_sha256": "33435b73c01fc46914db61642ebd44af281bd1c84a3b3b7404f02cd5371a06f7"
+      },
+      {
+        "slug": "moderate-photo",
+        "status": "ACTIVE",
+        "version": 2,
+        "verify_jwt": false,
+        "ezbr_sha256": "f44dd903297e2bbb39b3316f77b537c5ba174d298a9056ad9a99608a6fd7a067"
+      },
+      {
+        "slug": "send-message",
+        "status": "ACTIVE",
+        "version": 2,
+        "verify_jwt": false,
+        "ezbr_sha256": "62de51dad908f2cdf0474e169d5dee58d85de669ec8677a86acddd81d34eb2ce"
+      }
+    ]
+  },
+  "scope": "APK-Ziel und Prüfsumme sind bestätigt. Supabase-Metadaten wurden separat erhoben. Sie belegen den beobachteten Stand, nicht den tatsächlichen Backendstand einer späteren Geräteabnahme. Admin-Commit bezeichnet die geprüfte Quellversion; eine ausgelieferte Admin-Version wurde nicht abgeglichen."
+}

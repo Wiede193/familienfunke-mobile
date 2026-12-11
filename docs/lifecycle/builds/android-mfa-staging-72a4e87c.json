@@ -1,0 +1,23 @@
+{
+  "pruefdatum": "2026-12-07",
+  "status": "Technischer Teilnachweis; öffentliche Freigabe NO_GO",
+  "easBuildId": "72a4e87c-b975-416a-b25b-c14f55e269ec",
+  "profil": "mfa-staging",
+  "plattform": "Android",
+  "downloadWorkflow": "https://github.com/Wiede193/familienfunke-mobile/actions/runs/47352100810",
+  "downloadWorkflowCommit": "df458876366b9ff6c03c49a317f9f69e767c0c5f",
+  "easQuellcommit": null,
+  "githubArtefaktId": 15850990200,
+  "archivAblauf": "2026-12-11T14:16:31Z",
+  "archivSha256": "12745c1293b34d176461403b85a1711377a8907a97df67baba2ec77ff8df71e2",
+  "apkDatei": "Familienfunke-Staging.apk",
+  "apkBytes": 71330182,
+  "apkSha256": "62b15dfe447b7ea8164fb7be6a9fa2e8d5e75be48abdcdd7553f7da74bee2200",
+  "expoAppConfig": {
+    "version": "1.0.0",
+    "androidPackage": "de.familienfunke.app.staging"
+  },
+  "supabaseHostImAndroidBundle": "trzficaeaczqpizgydbz.supabase.co",
+  "backendDeploymentstand": null,
+  "pruefung": "Archiv heruntergeladen und SHA-256 mit GitHub abgeglichen. APK entpackt und separat gehasht. assets/app.config und den Host im eingebetteten JS-Bundle gelesen. Der Workflow lud einen bestehenden EAS-Build herunter. Sein Checkout belegt daher nicht den Quellcommit der APK. Geräteinstallation und Backend-Laufzeittest ausstehend."
+}
