@@ -606,14 +606,28 @@
     },
     {
       "path": "node_modules/@expo/metro",
-      "version": "58.1.0",
+      "version": "58.1.1",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro-config",
-      "version": "58.0.26",
+      "version": "58.0.28",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/@expo/metro-config/node_modules/flow-estree",
+      "version": "0.340.0",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/@expo/metro-config/node_modules/flow-parser",
+      "version": "0.340.0",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -627,7 +641,7 @@
     },
     {
       "path": "node_modules/@expo/metro-file-map",
-      "version": "58.0.9",
+      "version": "58.0.10",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -648,105 +662,105 @@
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-babel-transformer",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-cache",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-cache-key",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-config",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-core",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-file-map",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-minify-terser",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-resolver",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-runtime",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-source-map",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-symbolicate",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-transform-plugins",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/metro-transform-worker",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/metro/node_modules/ob1",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -830,7 +844,7 @@
     },
     {
       "path": "node_modules/@expo/router-server",
-      "version": "58.0.26",
+      "version": "58.0.28",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -935,56 +949,56 @@
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-darwin-arm64",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-darwin-x64",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-linux-arm64-gnu",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-linux-arm64-musl",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-linux-x64-gnu",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-linux-x64-musl",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-win32-arm64-msvc",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
     },
     {
       "path": "node_modules/@noxcturnal/noxcturnal-win32-x64-msvc",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": true
@@ -1159,7 +1173,7 @@
     },
     {
       "path": "node_modules/@types/babel__generator",
-      "version": "7.27.0",
+      "version": "7.27.1",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1382,13 +1396,6 @@
       "optional": false
     },
     {
-      "path": "node_modules/babel-plugin-syntax-hermes-parser",
-      "version": "0.36.1",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
       "path": "node_modules/babel-plugin-transform-flow-enums",
       "version": "0.0.2",
       "license": "MIT",
@@ -1397,7 +1404,21 @@
     },
     {
       "path": "node_modules/babel-preset-expo",
-      "version": "58.0.29",
+      "version": "58.0.31",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/babel-preset-expo/node_modules/flow-estree",
+      "version": "0.340.0",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/babel-preset-expo/node_modules/flow-parser",
+      "version": "0.340.0",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1782,7 +1803,7 @@
     },
     {
       "path": "node_modules/expo",
-      "version": "58.1.2",
+      "version": "58.1.4",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1803,7 +1824,7 @@
     },
     {
       "path": "node_modules/expo-file-system",
-      "version": "58.0.17",
+      "version": "58.0.18",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1852,7 +1873,7 @@
     },
     {
       "path": "node_modules/expo-modules-core",
-      "version": "58.2.1",
+      "version": "58.2.3",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1873,14 +1894,14 @@
     },
     {
       "path": "node_modules/expo-notifications",
-      "version": "58.1.11",
+      "version": "58.1.12",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/expo-server",
-      "version": "58.1.1",
+      "version": "58.1.2",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1894,7 +1915,7 @@
     },
     {
       "path": "node_modules/expo/node_modules/@expo/cli",
-      "version": "58.1.24",
+      "version": "58.1.26",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1908,7 +1929,7 @@
     },
     {
       "path": "node_modules/expo/node_modules/@expo/ws-tunnel",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1978,7 +1999,7 @@
     },
     {
       "path": "node_modules/expo/node_modules/ws",
-      "version": "8.23.1",
+      "version": "8.23.4",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -2006,7 +2027,7 @@
     },
     {
       "path": "node_modules/fetch-nodeshim",
-      "version": "0.4.11",
+      "version": "0.4.12",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -2105,20 +2126,6 @@
     {
       "path": "node_modules/hermes-compiler",
       "version": "260318099.0.5",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/hermes-estree",
-      "version": "0.36.1",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/hermes-parser",
-      "version": "0.36.1",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -2685,7 +2692,7 @@
     },
     {
       "path": "node_modules/multitars",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -2706,7 +2713,7 @@
     },
     {
       "path": "node_modules/node-forge",
-      "version": "1.4.4",
+      "version": "1.4.5",
       "license": "(BSD-3-Clause OR GPL-2.0)",
       "dev": false,
       "optional": false
@@ -2727,7 +2734,7 @@
     },
     {
       "path": "node_modules/noxcturnal",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -2916,7 +2923,7 @@
     },
     {
       "path": "node_modules/postcss",
-      "version": "8.5.34",
+      "version": "8.5.35",
       "license": "MIT",
       "dev": false,
       "optional": false
