@@ -8,7 +8,7 @@ import zipfile
 
 metadata, binary, platform, checkout, run, attempt, destination, *profile_args = sys.argv[1:]
 profile = profile_args[0] if profile_args else "preview"
-if profile not in ("preview", "mfa-staging") or (profile == "mfa-staging" and platform != "android"):
+if profile not in ("preview", "mfa-staging") or platform not in ("android", "ios"):
     sys.exit("Unsupported preview platform/profile")
 build = json.loads(Path(metadata).read_text())
 if isinstance(build, list) and len(build) == 1:
@@ -45,13 +45,13 @@ with zipfile.ZipFile(binary) as archive:
         bundles = [name for name in names if name.startswith(prefix)
                    and name.endswith((".jsbundle", ".hbc"))]
     hosts = sorted({match.decode() for name in bundles for match in
-                    re.findall(rb"https://([a-z]{20}\.supabase\.co)", archive.read(name))})
+                    re.findall(rb"(?i)https?://([a-z0-9-]+\.supabase\.co)", archive.read(name))})
 
 if profile == "mfa-staging" and (
     package != "de.familienfunke.app.staging"
     or hosts != ["trzficaeaczqpizgydbz.supabase.co"]
 ):
-    sys.exit("Android binary does not match the designated staging configuration")
+    sys.exit("App binary does not match the designated staging configuration")
 
 with binary.open("rb") as stream:
     digest = hashlib.file_digest(stream, "sha256").hexdigest()

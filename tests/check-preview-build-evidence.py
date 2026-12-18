@@ -17,20 +17,22 @@ with tempfile.TemporaryDirectory() as directory:
     output = root / "build-evidence.json"
     for platform, extension in [("android", "apk"), ("ios", "ipa")]:
         binary = root / f"preview.{extension}"
-        with zipfile.ZipFile(binary, "w") as archive:
-            if platform == "android":
-                archive.writestr("AndroidManifest.xml", b"fixture")
-                archive.writestr("assets/app.config", json.dumps({
-                    "version": "1.0", "android": {"package": "de.familienfunke.fixture"},
-                }))
-                bundle = "assets/index.android.bundle"
-            else:
-                archive.writestr("Payload/Fixture.app/Info.plist", plistlib.dumps({
-                    "CFBundleIdentifier": "de.familienfunke.fixture",
-                    "CFBundleShortVersionString": "1.0",
-                }))
-                bundle = "Payload/Fixture.app/main.jsbundle"
-            archive.writestr(bundle, f"https://{host}/fixture")
+        def write_fixture(package, contents):
+            with zipfile.ZipFile(binary, "w") as archive:
+                if platform == "android":
+                    archive.writestr("AndroidManifest.xml", b"fixture")
+                    archive.writestr("assets/app.config", json.dumps({
+                        "version": "1.0", "android": {"package": package},
+                    }))
+                    bundle = "assets/index.android.bundle"
+                else:
+                    archive.writestr("Payload/Fixture.app/Info.plist", plistlib.dumps({
+                        "CFBundleIdentifier": package,
+                        "CFBundleShortVersionString": "1.0",
+                    }))
+                    bundle = "Payload/Fixture.app/main.jsbundle"
+                archive.writestr(bundle, contents)
+        write_fixture("de.familienfunke.fixture", f"https://{host}/fixture")
         metadata = {
             "id": "11111111-2222-4333-8444-555555555555",
             "gitCommitHash": commit,
@@ -58,23 +60,19 @@ with tempfile.TemporaryDirectory() as directory:
             source.write_text(json.dumps({**metadata, **bad}))
             result = subprocess.run(args, capture_output=True)
             assert result.returncode != 0 and not output.exists()
-        if platform == "android":
-            staging_args = [*args, "mfa-staging"]
-            source.write_text(json.dumps({**metadata, "buildProfile": "mfa-staging"}))
-            result = subprocess.run(staging_args, capture_output=True, text=True)
-            assert result.returncode != 0 and "designated staging" in result.stderr
-            for target in [host, "cycqdhjvbikrlzgliloo.supabase.co"]:
-                with zipfile.ZipFile(binary, "w") as archive:
-                    archive.writestr("AndroidManifest.xml", b"fixture")
-                    archive.writestr("assets/app.config", json.dumps({
-                        "version": "1.0", "android": {"package": "de.familienfunke.app.staging"},
-                    }))
-                    archive.writestr(bundle, f"https://{target}")
-                result = subprocess.run(staging_args, capture_output=True)
-                if target == host:
-                    assert result.returncode == 0
-                    assert json.loads(output.read_text())["buildProfile"] == "mfa-staging"
-                    output.unlink()
-                else:
-                    assert result.returncode != 0 and not output.exists()
+        staging_args = [*args, "mfa-staging"]
+        source.write_text(json.dumps({**metadata, "buildProfile": "mfa-staging"}))
+        result = subprocess.run(staging_args, capture_output=True, text=True)
+        assert result.returncode != 0 and "designated staging" in result.stderr
+        staging = f"https://{host}"
+        other = "https://other123.supabase.co"
+        for contents in ["", other, staging + " " + other, staging]:
+            write_fixture("de.familienfunke.app.staging", contents)
+            result = subprocess.run(staging_args, capture_output=True)
+            if contents == staging:
+                assert result.returncode == 0
+                assert json.loads(output.read_text())["buildProfile"] == "mfa-staging"
+                output.unlink()
+            else:
+                assert result.returncode != 0 and not output.exists()
 print("Android/iOS preview evidence and mismatched EAS metadata verified offline.")

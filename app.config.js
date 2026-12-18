@@ -5,6 +5,12 @@ module.exports = ({ config }) => {
 
   return {
     ...config,
+    name: 'Familienfunke Staging',
+    scheme: 'familienfunke-staging',
+    ios: {
+      ...config.ios,
+      bundleIdentifier: 'de.familienfunke.app.staging',
+    },
     android: {
       ...config.android,
       package: 'de.familienfunke.app.staging',

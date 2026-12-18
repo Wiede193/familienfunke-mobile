@@ -44,8 +44,7 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
         run: |
           case "$PLATFORM" in
-            android) echo 'EAS_BUILD_PROFILE=mfa-staging' >> "$GITHUB_ENV" ;;
-            ios) echo 'EAS_BUILD_PROFILE=preview' >> "$GITHUB_ENV" ;;
+            android|ios) echo 'EAS_BUILD_PROFILE=mfa-staging' >> "$GITHUB_ENV" ;;
             *) exit 1 ;;
           esac
       - name: Installierbares Preview bei EAS bauen
