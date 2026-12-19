@@ -885,6 +885,13 @@
       "optional": false
     },
     {
+      "path": "node_modules/@isaacs/nonrecursive-glob-match",
+      "version": "1.1.9",
+      "license": "BlueOak-1.0.0",
+      "dev": false,
+      "optional": false
+    },
+    {
       "path": "node_modules/@isaacs/ttlcache",
       "version": "1.4.1",
       "license": "ISC",
@@ -2678,7 +2685,7 @@
     },
     {
       "path": "node_modules/minimatch",
-      "version": "10.2.6",
+      "version": "11.0.10",
       "license": "BlueOak-1.0.0",
       "dev": false,
       "optional": false

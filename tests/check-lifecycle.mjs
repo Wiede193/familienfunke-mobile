@@ -2,7 +2,7 @@ import {mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
-import {validateBaseline,validateRelease,verifyMobileCiRun,ciRunId,evidence} from '../scripts/check-lifecycle.mjs';
+import {checkRiskClosure,validateBaseline,validateRelease,verifyMobileCiRun,ciRunId,evidence} from '../scripts/check-lifecycle.mjs';
 const result=validateBaseline();
 const a='a'.repeat(40),b='b'.repeat(40);
 assert.throws(()=>validateRelease(result.record,'bad',b),/commit SHAs/);
@@ -54,3 +54,14 @@ try{
  }
  assert.throws(()=>validateRelease({...fixture,artifactEvidence:'evidence/missing-fixture.md'},a,b),/artifact evidence missing/);
 }finally{rmSync(scratch,{recursive:true,force:true});}
+
+// A sign-off must follow the linked test reviews and precede release approval.
+const closed={id:'R01',score:15,status:'closed',closedOn:fixture.approvedOn,acceptance:['M04','M05']};
+checkRiskClosure([closed],fixture);
+for(const patch of [{status:'pending'},{status:'fail'},{reviewedOn:'2026-12-06'},{reviewedBy:''},{evidence:null},
+ {mobileCommit:b},{adminCommit:a},{backendBaseline:'other'}]){
+ const changed=fixture.checks.map(c=>c.id==='M05'?{...c,...patch}:c);
+ assert.throws(()=>checkRiskClosure([closed],{...fixture,checks:changed}),/R01 .*M05/);
+}
+assert.throws(()=>checkRiskClosure([closed],{...fixture,openCriticalRisks:['R01']}),/still listed/);
+assert.throws(()=>checkRiskClosure([closed],{...fixture,approvedOn:'2026-12-04'}),/closure date/);

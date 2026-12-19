@@ -34,6 +34,20 @@ export function evidence(reference,base=root){
 }
 const refs=(ids,set,label)=>{assert.ok(Array.isArray(ids),label);unique(ids,label);for(const id of ids)assert.ok(set.has(id),label+': '+id);};
 const fromTestName=x=>'tests/'+x;
+// A closed critical risk must refer to reviewed passes for the same candidate.
+export function checkRiskClosure(risks,record){
+ const checks=new Map(record.checks.map(c=>[c.id,c]));
+ for(const risk of risks.filter(r=>r.score>=15&&r.status==='closed')){
+  assert.ok(!record.openCriticalRisks.includes(risk.id),risk.id+' still listed as open');
+  assert.ok(sha(record.mobileCommit)&&sha(record.adminCommit)&&nonempty(record.backendBaseline),risk.id+' needs a candidate');
+  assert.ok(date(risk.closedOn)&&(record.decision!=='GO'||risk.closedOn<=record.approvedOn),risk.id+' invalid closure date');
+  for(const id of risk.acceptance){
+   const c=checks.get(id);
+   assert.ok(c?.status==='pass'&&date(c.reviewedOn)&&c.reviewedOn<=risk.closedOn&&nonempty(c.reviewedBy)&&evidence(c.evidence),risk.id+' missing reviewed pass '+id);
+   assert.ok(c.mobileCommit===record.mobileCommit&&c.adminCommit===record.adminCommit&&c.backendBaseline===record.backendBaseline,risk.id+' stale evidence '+id);
+  }
+ }
+}
 export function validateBaseline(){
  const {requirements,historicalTests}=readJson('docs/lifecycle/REQUIREMENTS.json');
  const {scenarios}=readJson('docs/lifecycle/ACCEPTANCE.json');
@@ -74,6 +88,7 @@ export function validateBaseline(){
  for(const c of record.checks)assert.ok(['pending','pass','fail'].includes(c.status));
  assert.ok(['NO_GO','GO'].includes(record.decision));
  refs(record.openCriticalRisks,new Set(risks.map(r=>r.id)),'open critical risks');
+ checkRiskClosure(risks,record);
  const critical=risks.filter(r=>r.score>=15&&r.status!=='closed').map(r=>r.id);
  for(const id of critical)assert.ok(record.openCriticalRisks.includes(id),'Critical risk omitted: '+id);
  return {requirements:requirements.length,manual:manual.size,risks:risks.length,activeTests:testFiles.size-old.size,historical:old.size,record};

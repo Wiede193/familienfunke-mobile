@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
+      - name: Staging-Ziel vorab prüfen
+        run: node scripts/verify-staging-config.cjs
       - name: APK- und IPA-Buildnachweis mit Testdateien prüfen
         run: python3 tests/check-preview-build-evidence.py
       - name: Statische Schnittstelleninventur aus dem Quellcode
@@ -49,6 +51,21 @@ jobs:
         run: npx --no-install expo install --check
         env:
           CI: '1'
+      - name: Expo-Fingerprint mit dem festgelegten minimatch prüfen
+        env:
+          EXPO_OFFLINE: '1'
+        run: |
+          npm ls minimatch
+          node --input-type=commonjs <<'JS'
+          const assert = require('node:assert/strict');
+          const fp = require('@expo/fingerprint');
+          fp.createFingerprintAsync(process.cwd(), {platforms:['android','ios']}).then(result => {
+            assert.ok(result.hash && result.sources.length > 0);
+            for (const id of ['expoAutolinkingConfig:android','expoAutolinkingConfig:ios','expoConfig']) {
+              assert.ok(result.sources.some(s => s.id === id), 'Missing fingerprint source ' + id);
+            }
+          }).catch(error => { console.error(error); process.exitCode = 1; });
+          JS
       - name: Paketmanifest und Lockfile unverändert
         if: always()
         run: git diff --exit-code HEAD -- package.json package-lock.json

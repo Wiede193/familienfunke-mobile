@@ -24,6 +24,8 @@ jobs:
         with:
           node-version: '22.13.1'
           cache: npm
+      - name: Staging-Ziel vorab prüfen
+        run: node scripts/verify-staging-config.cjs
       - name: Expo-Zugang prüfen
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
