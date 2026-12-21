@@ -2,7 +2,7 @@ import {mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
-import {checkRiskClosure,validateBaseline,validateRelease,verifyMobileCiRun,ciRunId,evidence} from '../scripts/check-lifecycle.mjs';
+import {pretestReport,checkRiskClosure,validateBaseline,validateRelease,verifyMobileCiRun,ciRunId,evidence} from '../scripts/check-lifecycle.mjs';
 const result=validateBaseline();
 const a='a'.repeat(40),b='b'.repeat(40);
 assert.throws(()=>validateRelease(result.record,'bad',b),/commit SHAs/);
@@ -65,3 +65,26 @@ for(const patch of [{status:'pending'},{status:'fail'},{reviewedOn:'2026-12-06'}
 }
 assert.throws(()=>checkRiskClosure([closed],{...fixture,openCriticalRisks:['R01']}),/still listed/);
 assert.throws(()=>checkRiskClosure([closed],{...fixture,approvedOn:'2026-12-04'}),/closure date/);
+
+// A draft report may show failures, but stale passes must never count as complete.
+const draft=structuredClone(fixture);
+draft.decision='NO_GO';
+draft.checks[0].status='pending';
+draft.checks[1].status='fail';
+draft.checks[1].evidence=null;
+draft.checks[2].mobileCommit=b;
+draft.checks[3].reviewedBy='';
+draft.checks[4].backendBaseline='stale';
+draft.checks[5].adminCommit=a;
+draft.checks[6].reviewedOn='invalid';
+draft.checks[7].evidence=null;
+const snapshot=structuredClone(draft);
+const report=pretestReport(draft);
+assert.deepEqual(draft,snapshot);
+assert.ok(report.includes('1 offen · 1 fehlgeschlagen · 6 unvollständig bestätigt · '+(draft.checks.length-8)+' mit formal vollständiger Bestätigung'));
+assert.doesNotMatch(report,/example\.invalid|fixture/);
+assert.match(report,/NO_GO/);
+assert.deepEqual(report.match(/^## M\d{2}/gm).sort(),draft.checks.map(c=>'## '+c.id).sort());
+for(const field of ['App-Commit','Admin-Commit','Backendstand','Prüfer','Prüfdatum','Beleg']){
+ assert.ok(report.includes('Fehlt oder passt nicht zum Prüfstand – '+field),field);
+}

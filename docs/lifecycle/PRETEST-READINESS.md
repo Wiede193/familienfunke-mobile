@@ -50,3 +50,9 @@ Der manuelle Preview-Workflow erzeugt `build-evidence.json` neben der APK/IPA. D
 Vorschlag für ein messbares Qualitätsziel zur Bestätigung durch die Leitung: Alle internen Geräteabnahmen dokumentieren die Build-ID, den Backendstand, das erwartete Verhalten und das beobachtete Ergebnis. Die Quote vollständiger Protokolle wird pro Prüfrunde aus den ausgeführten Szenarien ermittelt. Zielwert 100 Prozent. Offene Abnahmen und NO_GO bleiben erkennbar.
 
 Die isolierte Supabase-Wiederherstellung bleibt ein separater praktischer Nachweis nach BACKUP-VERIFICATION.md. Das bestehende PostgreSQL-Labor deckt einen Teil der Wiederherstellung ab.
+
+## Aktuelle Arbeitsliste erzeugen
+
+Vor jeder Prüfrunde im Projektverzeichnis `node scripts/check-lifecycle.mjs --pretest` ausführen. Die Markdown-Ausgabe zeigt den Stand aus RELEASE.json, die Schritte und Soll-Ergebnisse aus ACCEPTANCE.json sowie die offenen kritischen Risiken aus RISKS.json. Die Nummerierung dient zum Nachschlagen. Für die Durchführung gilt die Phasenfolge oben, insbesondere die Aufteilung von M14.
+
+Ein als bestanden eingetragener Fall mit abweichendem Prüfstand oder fehlenden Prüfangaben zählt als unvollständig bestätigt. Fehlgeschlagene Fälle bleiben auch bei fehlenden Belegen als solche sichtbar. Externe Links werden nur formal geprüft. Inhalte, Erreichbarkeit und Zuordnung zum tatsächlichen Build müssen die Prüfer bestätigen. Das Kommando ändert keine Dateien und startet keine Tests gegen Staging. Ein erfolgreicher Programmlauf bedeutet nur, dass die Liste erzeugt wurde.

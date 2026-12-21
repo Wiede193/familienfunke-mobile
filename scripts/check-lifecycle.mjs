@@ -93,6 +93,42 @@ export function validateBaseline(){
  for(const id of critical)assert.ok(record.openCriticalRisks.includes(id),'Critical risk omitted: '+id);
  return {requirements:requirements.length,manual:manual.size,risks:risks.length,activeTests:testFiles.size-old.size,historical:old.size,record};
 }
+// Read-only internal worksheet. Never include evidence URLs or reviewer identities.
+export function pretestReport(record){
+ const {scenarios}=readJson('docs/lifecycle/ACCEPTANCE.json');
+ const {risks}=readJson('docs/lifecycle/RISKS.json');
+ const critical=risks.filter(r=>r.score>=15&&r.status!=='closed');
+ const checks=new Map(record.checks.map(c=>[c.id,c]));
+ const totals={pending:0,fail:0,pass:0,incomplete:0};
+ const sections=[];
+ for(const s of scenarios){
+  const c=checks.get(s.id);
+  const gaps=[];
+  if(c.status!=='pending'){
+   if(!sha(record.mobileCommit)||c.mobileCommit!==record.mobileCommit)gaps.push('App-Commit');
+   if(!sha(record.adminCommit)||c.adminCommit!==record.adminCommit)gaps.push('Admin-Commit');
+   if(!nonempty(record.backendBaseline)||c.backendBaseline!==record.backendBaseline)gaps.push('Backendstand');
+   if(!evidence(c.evidence))gaps.push('Beleg');
+   if(!nonempty(c.reviewedBy))gaps.push('Prüfer');
+   if(!date(c.reviewedOn)||(record.decision==='GO'&&(!date(record.approvedOn)||c.reviewedOn>record.approvedOn)))gaps.push('Prüfdatum');
+  }
+  const status=c.status==='pass'&&gaps.length?'incomplete':c.status;
+  totals[status]++;
+  const label={pending:'Offen',fail:'Fehlgeschlagen',pass:'Bestanden laut Protokoll',incomplete:'Bestätigung unvollständig'}[status];
+  const linked=critical.filter(r=>r.acceptance.includes(s.id)).map(r=>r.id);
+  sections.push(['## '+s.id+' – '+s.title,'',label,
+   ...(gaps.length?['','Fehlt oder passt nicht zum Prüfstand – '+gaps.join(', ')]:[]),
+   '',s.environment,'',s.procedure,'','**Erwartet**  ',s.expected,
+   ...(linked.length?['','Offene kritische Risiken – '+linked.join(', ')]:[]),
+   '','**Für die Durchführung**','','- Build-ID, Plattform und Backendstand','- Beobachtung und Ergebnis','- Belegverweis und Prüfung mit Datum',''].join('\n'));
+ }
+ return ['# Interne Prüfliste','',
+  'Protokollentscheidung '+record.decision+' · Keine Freigabeprüfung',
+  '',totals.pending+' offen · '+totals.fail+' fehlgeschlagen · '+totals.incomplete+' unvollständig bestätigt · '+totals.pass+' mit formal vollständiger Bestätigung',
+  '',critical.length+' offene kritische Risiken','',
+  ...critical.map(r=>'- '+r.id+' – '+r.description+' ('+r.acceptance.join(', ')+')'),
+  '','Reihenfolge und Startbedingungen gemäß PRETEST-READINESS.md beachten. Keine Zugangsdaten oder personenbezogenen Testdaten eintragen.','',...sections].join('\n');
+}
 export function validateRelease(record,mobile,admin){
  assert.ok(sha(mobile)&&sha(admin),'Full mobile and admin commit SHAs required');
  assert.equal(record.decision,'GO','NO_GO: no operator release decision');
@@ -121,6 +157,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
  try{
   const result=validateBaseline();
   if(process.argv[2]==='--release'){validateRelease(result.record,process.argv[3],process.argv[4]);console.log('Formal record complete; independent review still required.');}
+  else if(process.argv[2]==='--pretest'&&process.argv.length===3)console.log(pretestReport(result.record));
   else if(process.argv.length>2)throw Error('Unknown arguments');
   else console.log('Lifecycle baseline: '+JSON.stringify({requirements:result.requirements,manual:result.manual,risks:result.risks,activeTests:result.activeTests,historical:result.historical}));
  }catch(e){console.error('Lifecycle gate: '+e.message);process.exitCode=1;}
