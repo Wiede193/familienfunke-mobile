@@ -20,6 +20,7 @@ import { isTransientFailure, retryRead, createActionGate } from './NetworkResili
 import { SOCIAL_PAGE_SIZE, socialCursor, hasNextSocialPage, appendUniqueRows } from './SocialPages';
 import { visibleBlockTargets, mergeVisibleBlockFlags } from './BlockPages';
 import BlockedAccountsPanel from './BlockedAccountsPanel';
+import AdminMfaPanel from './AdminMfaPanel';
 import { AboutFamilienfunkeScreen, TechnicalHelpScreen } from './AboutAndHelp';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import WelcomeIntro from './WelcomeIntro';
@@ -3699,6 +3700,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 <Text style={[styles.label,{marginTop:18}]}>Passwort ändern</Text><Input label="Neues Passwort (mindestens 12 Zeichen)" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none"/>
 <Button title="Passwort ändern" small mode="outline" disabled={busy||newPassword.length<12} onPress={updatePassword}/>
 <BlockedAccountsPanel userId={userId} disabled={busy} onUnblock={onUnblock}/>
+<AdminMfaPanel key={userId} userId={userId}/>
 <View style={{height:16}}/><Button title="Abmelden" mode="ghost" onPress={signOut}/>
 </Card>
 </>:null}

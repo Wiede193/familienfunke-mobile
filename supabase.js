@@ -5,7 +5,9 @@ import { createClient } from '@supabase/supabase-js';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
-export const configured = /^https:\/\/[^/]+\.supabase\.co\/?$/.test(url) && key.startsWith('sb_publishable_');
+const stagingOnly = process.env.EXPO_PUBLIC_FF_STAGING_ONLY === '1';
+const stagingAllowed = !stagingOnly || url.replace(/\/$/, '') === 'https://trzficaeaczqpizgydbz.supabase.co';
+export const configured = stagingAllowed && /^https:\/\/[^/]+\.supabase\.co\/?$/.test(url) && key.startsWith('sb_publishable_');
 
 export const supabase = configured
   ? createClient(url, key, {

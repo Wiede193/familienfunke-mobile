@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const panel=read('AdminMfaPanel.jsx'),app=read('App.jsx'),sql=read('database/ff_admin_mfa_staged.sql');
+assert.match(app,/import AdminMfaPanel/);
+assert.match(app,/<AdminMfaPanel key=\{userId\} userId=\{userId\}/);
+assert.match(panel,/if\(!status\)return null/);
+assert.match(panel,/ff_admin_mfa_status/);
+assert.ok(panel.indexOf('challengeAndVerify')<panel.indexOf('ff_admin_activate_mfa'));
+assert.match(panel,/code.length!==6/);
+assert.match(panel,/check.data\?\.required/);
+assert.match(panel,/check.data\?\.aal2/);
+assert.match(sql,/f.status='verified' and f.factor_type='totp'/);
+console.log('Static admin MFA integration checks passed; live staging tests still required.');
