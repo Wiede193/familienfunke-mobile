@@ -14,7 +14,7 @@ import { assertResult, configured, errorMessage, supabase } from './supabase';
 import { signPhotoPaths, authenticatedProfilePhotoSources } from './SignedPhotoUrls';
 import { EVENT_PAGE_SIZE, PHOTO_PAGE_SIZE, ascendingEventCursor, descendingRowCursor, hasFullPage } from './EventPhotoPages';
 import { MARKET_OWNER_PAGE_SIZE, PARTNER_PAGE_SIZE, marketCursor, partnerEventCursor, hasMarketPage } from './MarketPartnerPages';
-import { isCurrentRequest } from './RequestGeneration';
+import { isCurrentRequest, watchSession } from './RequestGeneration';
 import { createChatIntentRepository,uuidFromCrypto } from './ChatSendIntent';
 import { isTransientFailure, retryRead, createActionGate } from './NetworkResilience';
 import { SOCIAL_PAGE_SIZE, socialCursor, hasNextSocialPage, appendUniqueRows } from './SocialPages';
@@ -476,14 +476,7 @@ async function loadMoreContacts(){
 }
 useEffect(()=>{
 if(!supabase){setSession(null);return;}
-let alive=true;
-supabase.auth.getSession().then(({data,error:e})=>{
-if(!alive)return;
-if(e)setError(humanError(e));
-setSession(data?.session||null);
-}).catch(e=>{if(alive){setSession(null);setError(humanError(e));}});
-const {data:listener}=supabase.auth.onAuthStateChange((_event,next)=>{if(alive)setSession(next);});
-return ()=>{alive=false;listener.subscription.unsubscribe();};
+return watchSession(supabase.auth,setSession,e=>setError(humanError(e)));
 },[]);
 // Erster Login auf diesem Gerät: sanfter, überspringbarer Auftakt.
 useEffect(()=>{
@@ -629,7 +622,7 @@ useEffect(()=>{
      {isCurrent:()=>live&&photoSeq.current===seq&&accountRef.current===me}
    );
    if(e||!Array.isArray(data))throw e||new Error('Invalid photo page');
-   const signed=authenticatedProfilePhotoSources(data.map(row=>row.storage_path),{
+   const signed=authenticatedProfilePhotoSources(data.map(row=>row.storage_path),{ownerId:photoTarget,
      url:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,accessToken:profilePhotoToken
    });
    if(!live||photoSeq.current!==seq||accountRef.current!==me)return;
@@ -654,7 +647,7 @@ async function loadMorePhotos(){
      {isCurrent:()=>photoSeq.current===seq&&accountRef.current===me}
    );
    if(e||!Array.isArray(data))throw e||new Error('Invalid photo page');
-   const signed=authenticatedProfilePhotoSources(data.map(row=>row.storage_path),{
+   const signed=authenticatedProfilePhotoSources(data.map(row=>row.storage_path),{ownerId:photoTarget,
      url:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,accessToken:profilePhotoToken
    });
    if(accountRef.current!==me||photoSeq.current!==seq)return;

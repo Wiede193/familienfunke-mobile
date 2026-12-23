@@ -25,3 +25,15 @@ assert.match(app,/bis zur manuellen Freigabe/,'Listings must remain unpublished 
 assert.match(review,/if\(true\)return Response\.json\(\{checked:0,paused:true\}/,'Scheduled jobs must pause before paid review');
 assert.match(review,/if\(true\)return Response\.json\(\{status:"review_required"/,'New listings must await manual review');
 console.log('Basarprüfung: bisherige Sicherheitsregeln und kostenfreie manuelle Freigabe geprüft.');
+
+import {singleModeration,consistentMarketDecision} from '../supabase/functions/_shared/moderation-result.mjs';
+for(const results of [null,[],[{flagged:false},{flagged:true}],[{flagged:'false'}],{0:{flagged:false}}]){
+ assert.equal(singleModeration({results}),null);
+}
+for(const flagged of [true,false])assert.equal(singleModeration({results:[{flagged}]}).flagged,flagged);
+for(const category of ['unclear','weapon','live_animal','adult_item','unknown']){
+ assert.equal(consistentMarketDecision({decision:'allow',category}),false);
+}
+assert.equal(consistentMarketDecision({decision:'allow',category:'toy'}),true);
+assert.equal(consistentMarketDecision({decision:'block',category:'plush_toy'}),false);
+assert.ok(review.includes('if(!consistentMarketDecision(answer))'));

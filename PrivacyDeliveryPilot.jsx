@@ -5,6 +5,9 @@ import {privacyDeliveryEnabled,readOwnPrivacyDelivery} from './PrivacyDeliveryCo
 import {FAMILY_COLORS as C} from './FamilyTheme';
 export const privacyDeliveryPilot=privacyDeliveryEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL,process.env.EXPO_PUBLIC_FF_PRIVACY_DELIVERY_PILOT);
 export default function PrivacyDeliveryPilot({userId,requestId}){
+ return <DeliveryView key={JSON.stringify([userId,requestId])} userId={userId} requestId={requestId}/>;
+}
+function DeliveryView({userId,requestId}){
  const [result,setResult]=useState(null),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const mounted=useRef(false),seq=useRef(0),lock=useRef(false);
  function clear(){seq.current++;lock.current=false;setResult(null);setBusy(false);setNotice('');}

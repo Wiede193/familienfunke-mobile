@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+const stagingKey=JSON.parse(readFileSync(new URL('./eas.json',import.meta.url),'utf8')).build['mfa-staging'].env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 import {requireStagingTarget} from './StagingLoadCore.mjs';
 // This destructive fixture runner is restricted to the currently designated staging project.
 export const ACCEPTANCE_PROJECT_REF='trzficaeaczqpizgydbz';
@@ -15,9 +17,9 @@ function validateDesignatedAccounts(env){
  const url=requireStagingTarget(env);
  if(env.FF_STAGE_REF!==ACCEPTANCE_PROJECT_REF)throw Error('Acceptance project is not designated staging');
  const key=String(env.FF_STAGE_PUBLISHABLE_KEY||'');
- if(!key.startsWith('sb_publishable_'))throw Error('Staging publishable key required');
+ if(!key.startsWith('sb_publishable_')||key!==stagingKey)throw Error('Staging publishable key required');
  const creds=readStagingAccounts(env);
- if(!Array.isArray(creds)||creds.length!==3||!creds.every(x=>x?.synthetic===true&&typeof x.email==='string'&&/^[^@\s]+@[^@\s]+$/.test(x.email)&&typeof x.password==='string'&&x.password.length>=12&&typeof x.user_id==='string'&&uuid.test(x.user_id)))throw Error('Three explicitly designated synthetic accounts with exact user IDs required');
+ if(!Array.isArray(creds)||creds.length!==3||!creds.every(x=>x?.synthetic===true&&typeof x.email==='string'&&/^[^@\s]+@[^@\s]+$/.test(x.email)&&typeof x.password==='string'&&x.password.trim().length>=12&&!/[\r\n]/.test(x.password)&&typeof x.user_id==='string'&&uuid.test(x.user_id)))throw Error('Three explicitly designated synthetic accounts with exact user IDs required');
  if(new Set(creds.map(x=>x.email.toLowerCase())).size!==3||new Set(creds.map(x=>x.user_id.toLowerCase())).size!==3)throw Error('Distinct test identities required');
  return {url,key,creds};
 }

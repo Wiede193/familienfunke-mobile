@@ -21,8 +21,13 @@ for (const platform of ['android','ios']) {
     {EXPO_PUBLIC_SUPABASE_URL:'https://other.supabase.co'},
     {EXPO_PUBLIC_SUPABASE_URL:env.EXPO_PUBLIC_SUPABASE_URL+'.example.org'},
     {EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:''},
+    {EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_wrong_project'},
     {EAS_BUILD_PROFILE:'production'}
   ]) assert.throws(()=>configure({config},{...env,...bad}), /Staging configuration/);
 }
 assert.equal(configure({config},{EAS_BUILD_PROFILE:'production'}),config);
 console.log('Verified isolated staging profiles and negative configuration cases.');
+
+for(const field of ['EXPO_PUBLIC_SUPABASE_URL','EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY']){
+  assert.throws(()=>configure({config},{EAS_BUILD_PROFILE:'production',[field]:profile.env[field]}),/Staging configuration/);
+}

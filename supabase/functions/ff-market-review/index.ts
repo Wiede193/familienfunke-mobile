@@ -1,3 +1,4 @@
+import {singleModeration,consistentMarketDecision} from "../_shared/moderation-result.mjs";
 import {boundedBytes, boundedJson} from "../_shared/bounded-json.mjs";
 import {clientOptions} from "../_shared/client-options.ts";
 // Familienfunke: serverseitige Freigabe des Familienbasars.
@@ -203,7 +204,7 @@ async function reviewOne(db:any,listingId:string,uid:string):Promise<Response>{
     });
     if(!response.ok)return fail("Sicherheitsprüfung vorübergehend nicht verfügbar");
     const result=await boundedJson(response,262144);
-    flagged=result?.results?.[0]?.flagged;
+    flagged=singleModeration(result)?.flagged;
   }catch{return fail("Sicherheitsprüfung vorübergehend nicht verfügbar");}
   if(typeof flagged!=="boolean")return fail("Sicherheitsprüfung unvollständig");
   // Die Moderation-API allein erkennt nicht, ob ein Wort ein Tier oder ein
@@ -235,6 +236,8 @@ async function reviewOne(db:any,listingId:string,uid:string):Promise<Response>{
     const answer=JSON.parse(raw);
     if(!["allow","block","review"].includes(answer?.decision)||
        !REASONS.has(answer?.category))return fail("Unklare Artikelbewertung");
+    if(!consistentMarketDecision(answer))
+      return Response.json({status:"review_required",reason:"inconsistent_decision"});
     itemDecision=answer.decision;
     itemReason=answer.category;
   }catch(e){

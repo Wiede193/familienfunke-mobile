@@ -31,7 +31,8 @@ export async function readOwnPrivacyDelivery({client,userId,requestId}){
  const before=await sessionToken();
  const {data,error}=await client.rpc('ff_privacy_read_delivery',{p_request_id:requestId});
  if(error||!exact(data,['request_id','state','complete_export','expires_at','payload'])||data.request_id!==requestId||data.state!=='available'||data.complete_export!==false||
-  !validPayload(data.payload,userId)||!timestamp(data.expires_at)||Date.parse(data.expires_at)<=Date.now())throw Error('Teilpaket nicht verfügbar');
+  !validPayload(data.payload,userId)||!timestamp(data.expires_at)||Date.parse(data.expires_at)<=Date.now()||
+  Date.parse(data.expires_at)>Date.now()+24*60*60*1000)throw Error('Teilpaket nicht verfügbar');
  if(await sessionToken()!==before)throw Error('Anmeldung hat sich geändert');
  if(Date.parse(data.expires_at)<=Date.now())throw Error('Teilpaket nicht verfügbar');
  return {payload:data.payload,expiresAt:data.expires_at};

@@ -43,7 +43,7 @@ export function checkRiskClosure(risks,record){
   assert.ok(date(risk.closedOn)&&(record.decision!=='GO'||risk.closedOn<=record.approvedOn),risk.id+' invalid closure date');
   for(const id of risk.acceptance){
    const c=checks.get(id);
-   assert.ok(c?.status==='pass'&&date(c.reviewedOn)&&c.reviewedOn<=risk.closedOn&&nonempty(c.reviewedBy)&&evidence(c.evidence),risk.id+' missing reviewed pass '+id);
+   assert.ok(c?.status==='pass'&&storeEvidence(c)&&date(c.reviewedOn)&&c.reviewedOn<=risk.closedOn&&nonempty(c.reviewedBy)&&evidence(c.evidence),risk.id+' missing reviewed pass '+id);
    assert.ok(c.mobileCommit===record.mobileCommit&&c.adminCommit===record.adminCommit&&c.backendBaseline===record.backendBaseline,risk.id+' stale evidence '+id);
   }
  }
@@ -93,6 +93,17 @@ export function validateBaseline(){
  for(const id of critical)assert.ok(record.openCriticalRisks.includes(id),'Critical risk omitted: '+id);
  return {requirements:requirements.length,manual:manual.size,risks:risks.length,activeTests:testFiles.size-old.size,historical:old.size,record};
 }
+// M20 needs a public deletion route and traceable review of the store disclosures.
+function storeEvidence(c){
+ if(c.id!=='M20')return true;
+ try{
+  const url=new URL(c.deletionUrl);
+  return url.protocol==='https:'&&!url.username&&!url.password&&
+   /^[a-z0-9.-]+\.[a-z]{2,}$/.test(url.hostname)&&
+   !/(^|\.)(localhost|example|invalid|test|local|example\.(org|com|net))$/.test(url.hostname)&&
+   evidence(c.storeReviewEvidence)&&evidence(c.supplierReviewEvidence);
+ }catch{return false;}
+}
 // Read-only internal worksheet. Never include evidence URLs or reviewer identities.
 export function pretestReport(record){
  const {scenarios}=readJson('docs/lifecycle/ACCEPTANCE.json');
@@ -109,6 +120,7 @@ export function pretestReport(record){
    if(!sha(record.adminCommit)||c.adminCommit!==record.adminCommit)gaps.push('Admin-Commit');
    if(!nonempty(record.backendBaseline)||c.backendBaseline!==record.backendBaseline)gaps.push('Backendstand');
    if(!evidence(c.evidence))gaps.push('Beleg');
+   if(!storeEvidence(c))gaps.push('Löschseite oder Store-/Anbieterprüfung');
    if(!nonempty(c.reviewedBy))gaps.push('Prüfer');
    if(!date(c.reviewedOn)||(record.decision==='GO'&&(!date(record.approvedOn)||c.reviewedOn>record.approvedOn)))gaps.push('Prüfdatum');
   }
@@ -146,6 +158,7 @@ export function validateRelease(record,mobile,admin){
  const actual=record.checks.map(c=>c.id);unique(actual,'release check');
  assert.deepEqual([...actual].sort(),[...expected].sort(),'Required release checks missing or unexpected');
  for(const c of record.checks){
+  assert.ok(storeEvidence(c),'M20 missing deletion URL or store/supplier review');
   assert.equal(c.status,'pass',c.id+' not passed');
   assert.equal(c.mobileCommit,mobile,c.id+' wrong mobile baseline');
   assert.equal(c.adminCommit,admin,c.id+' wrong admin baseline');

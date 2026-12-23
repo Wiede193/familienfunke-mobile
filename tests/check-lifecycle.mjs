@@ -9,7 +9,15 @@ assert.throws(()=>validateRelease(result.record,'bad',b),/commit SHAs/);
 if(result.record.decision==='NO_GO')assert.throws(()=>validateRelease(result.record,a,b),/NO_GO/);
 // Synthetic in-memory record only, no real release decision or evidence.
 const fixture={decision:'GO',mobileCommit:a,adminCommit:b,approvedBy:'fixture',approvedOn:'2026-12-05',nativeCi:'https://github.com/Wiede193/familienfunke-mobile/actions/runs/111',dependencyCi:'https://github.com/Wiede193/familienfunke-mobile/actions/runs/112',adminCi:'https://github.com/Wiede193/Family-Sparkle/actions/runs/211',adminDependencyCi:'https://github.com/Wiede193/Family-Sparkle/actions/runs/212',backendBaseline:'fixture-backend',backendEvidence:'https://example.invalid/backend',configurationEvidence:'https://example.invalid/configuration',artifactEvidence:'https://example.invalid/artifact',openCriticalRisks:[],checks:result.record.checks.map(c=>({id:c.id,status:'pass',mobileCommit:a,adminCommit:b,backendBaseline:'fixture-backend',evidence:'https://example.invalid/test',reviewedBy:'fixture',reviewedOn:'2026-12-05'}))};
+const storeCheck=fixture.checks.find(c=>c.id==='M20');
+Object.assign(storeCheck,{deletionUrl:'https://synthetic-store-review.de/delete',storeReviewEvidence:'https://example.invalid/store',supplierReviewEvidence:'https://example.invalid/suppliers'});
 assert.doesNotThrow(()=>validateRelease(fixture,a,b));
+for(const patch of [{deletionUrl:null},{deletionUrl:'http://example.org'},{deletionUrl:'https://localhost'},{deletionUrl:'https://example.invalid/delete'},{storeReviewEvidence:null},{supplierReviewEvidence:''}]){
+ const draft=structuredClone(fixture);
+ Object.assign(draft.checks.find(c=>c.id==='M20'),patch);
+ assert.throws(()=>validateRelease(draft,a,b),/M20 missing/);
+ assert.match(pretestReport(draft),/Löschseite oder Store/);
+}
 assert.throws(()=>validateRelease({...fixture,backendEvidence:null},a,b),/Backend, configuration/);
 assert.throws(()=>validateRelease({...fixture,backendBaseline:'different'},a,b),/wrong backend baseline/);
 assert.throws(()=>validateRelease({...fixture,decision:'NO_GO'},a,b),/NO_GO/);

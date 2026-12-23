@@ -1,3 +1,4 @@
+import {singleModeration} from "../_shared/moderation-result.mjs";
 import {boundedJson} from "../_shared/bounded-json.mjs";
 import {clientOptions} from "../_shared/client-options.ts";
 // Familienfunke - moderate-photo (Pilotversion)
@@ -118,7 +119,7 @@ export default {
         return fail("Bildmoderation derzeit nicht verfügbar", 503);
       }
       const result = await boundedJson(response,262144);
-      verdict = result?.results?.[0]?.flagged;
+      verdict = singleModeration(result)?.flagged;
     } catch (error) {
       console.error("moderate-photo: OpenAI-Aufruf fehlgeschlagen");
       return fail("Bildmoderation derzeit nicht verfügbar", 503);

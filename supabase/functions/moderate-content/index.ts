@@ -1,3 +1,4 @@
+import {singleModeration} from "../_shared/moderation-result.mjs";
 import {boundedJson} from "../_shared/bounded-json.mjs";
 import {clientOptions} from "../_shared/client-options.ts";
 // Familienfunke – Moderation V2 (Pilotversion)
@@ -94,7 +95,7 @@ export default {
       }
 
       const result = await boundedJson(response,262144);
-      const moderation = result?.results?.[0];
+      const moderation = singleModeration(result);
       if (!moderation || typeof moderation.flagged !== "boolean") {
         return Response.json(
           { error: "Keine eindeutige Moderationsbewertung erhalten" },

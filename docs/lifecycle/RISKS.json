@@ -17,7 +17,7 @@
         "M05"
       ],
       "owner": "Entwickler / Sicherheit",
-      "treatment": "RLS, private Buckets, authentifizierte Downloads; echte HTTP- und Cache-Tests fehlen.",
+      "treatment": "RLS, private Buckets, authentifizierte Downloads; echte HTTP- und Cache-Tests fehlen. 23.12.2026, Prüfkandidat ohne Deployment. Die App bindet beide Fotoseiten an das ausgewählte Profil. Gerätecaches und Zugriffsrechte nach Blockierung praktisch prüfen.",
       "status": "open"
     },
     {
@@ -36,7 +36,7 @@
         "M03"
       ],
       "owner": "Entwickler / Sicherheit",
-      "treatment": "SQL-Tests bestanden; echte getrennte Sessions und Geräte ausstehend.",
+      "treatment": "SQL-Tests bestanden; echte getrennte Sessions und Geräte ausstehend. 23.12.2026, Prüfkandidat ohne Deployment. Verspätete Startabfrage nach Kontowechsel oder Logout verworfen. Chat und Wechsel mit getrennten Konten praktisch prüfen.",
       "status": "open"
     },
     {
@@ -56,7 +56,7 @@
         "M20"
       ],
       "owner": "Betreiber / Moderation",
-      "treatment": "Manuelle Prüfung, Moderations-Fail-Closed; Produktionskapazität/Identitätsverfahren nicht abgenommen.",
+      "treatment": "Manuelle Prüfung, Moderations-Fail-Closed; Produktionskapazität/Identitätsverfahren nicht abgenommen. 23.12.2026, Prüfkandidat ohne Deployment. Mehrdeutige Moderationsergebnisse führen zu keiner Freigabe. Staging-SQL verhindert eigene manuelle Fotofreigabe. Altersprüfung, MFA und Moderationsbetrieb praktisch belegen.",
       "status": "open"
     },
     {
@@ -72,7 +72,7 @@
         "M16"
       ],
       "owner": "Betreiber / Betrieb",
-      "treatment": "Sicherungsskript und lokale, extraktionsfreie Archiv-Integritätsprüfung mit SHA-256-Manifest vorbereitet; echter age-/DB-/Storage-Backup und Restore fehlen weiterhin. Siehe BACKUP-VERIFICATION.md. 06.12.2026: isolierter synthetischer PostgreSQL-/age-Wiederherstellungstest vorbereitet. Kein tatsächlicher Supabase-Backup-/Restore-Nachweis; M16 offen. Restore-Probe 47633945773: 7/7 PASS, 12 Sekunden synthetisch. Kein echter Supabase-Restore, kein Produktions-RTO.",
+      "treatment": "Sicherungsskript und lokale, extraktionsfreie Archiv-Integritätsprüfung mit SHA-256-Manifest vorbereitet; echter age-/DB-/Storage-Backup und Restore fehlen weiterhin. Siehe BACKUP-VERIFICATION.md. 06.12.2026: isolierter synthetischer PostgreSQL-/age-Wiederherstellungstest vorbereitet. Kein tatsächlicher Supabase-Backup-/Restore-Nachweis; M16 offen. Restore-Probe 47633945773: 7/7 PASS, 12 Sekunden synthetisch. Kein echter Supabase-Restore, kein Produktions-RTO. 23.12.2026, Prüfkandidat ohne Deployment. Nicht lesbare Unterordner brechen die Manifestbildung ab. Isolierte Rücksicherung mit Datenbank und beiden Speicherbereichen offen.",
       "status": "open"
     },
     {
@@ -89,7 +89,7 @@
         "M16"
       ],
       "owner": "Betreiber / Datenschutz",
-      "treatment": "71 FK zwischen Staging/Produktion abgeglichen; 15 Rollback-Checks bestätigen Löschblocker, Kaskaden fremder Nachrichten/Anmeldungen sowie verbleibende Storage-/Geocoding-Daten. Lösch-/Export-/Aufbewahrungsentscheidung und E2E-Abnahme offen; siehe DELETION-PLAN.md. Teilweiser antragsgebundener Exportentwurf mit Owner-MFA und lebender Sitzung in Staging, 31 SQL-Prüfungen; vollständiger Export/Zustellung, Aufbewahrung und Löschvollzug weiter offen. Erweiterter antragsgebundener Löschplan (rein lesend) mit 25 SQL-Checks in Staging; keine Löschfreigabe. Staging: protokollierter Bearbeitungsbeginn und expliziter Selbst-Logout mit Push-Cutoff; 34 SQL-Checks, echte globale Auth-Abmeldung/JWT- und Push-Konkurrenztests ausstehend; Zustellung/Löschung weiterhin nicht abgenommen. Strukturierter, antragsgebundener Teilpaketabruf in Staging mit 30 SQL-Checks, Digest-Abgleich, 24h-Freigabe, frischer Sitzung und Widerruf. Keine persistente Inhaltskopie. Vollständigkeit, fachliche Identitäts-/Rechteprüfung, Metadatenaufbewahrung, Live-Abruf und Löschvollzug offen. Exportentwurf um eigene gesendete Nachrichten und Benachrichtigungsmetadaten erweitert, 12 SQL-Checks bestanden. Privates, unzugängliches Löschlabor ohne zugelassene Konten; Ausführungstest blockiert, Löschvollzug nicht verifiziert. Antragsgebundene Bild-Metadateninventur (20 SQL-Checks), aktualisierter FK-Abgleich und Aufbewahrungsmatrix als unbestätigter Entwurf. Physische Dateioperationen, Rechts-/Fristenentscheidung und Löschabnahme offen. 06.12.2026: Interne Fristwarnung im Admin-Code nach 14/21 Tagen, keine gesetzliche Fristberechnung; Betreiberprozess und Löschvollzug offen.",
+      "treatment": "71 FK zwischen Staging/Produktion abgeglichen; 15 Rollback-Checks bestätigen Löschblocker, Kaskaden fremder Nachrichten/Anmeldungen sowie verbleibende Storage-/Geocoding-Daten. Lösch-/Export-/Aufbewahrungsentscheidung und E2E-Abnahme offen; siehe DELETION-PLAN.md. Teilweiser antragsgebundener Exportentwurf mit Owner-MFA und lebender Sitzung in Staging, 31 SQL-Prüfungen; vollständiger Export/Zustellung, Aufbewahrung und Löschvollzug weiter offen. Erweiterter antragsgebundener Löschplan (rein lesend) mit 25 SQL-Checks in Staging; keine Löschfreigabe. Staging: protokollierter Bearbeitungsbeginn und expliziter Selbst-Logout mit Push-Cutoff; 34 SQL-Checks, echte globale Auth-Abmeldung/JWT- und Push-Konkurrenztests ausstehend; Zustellung/Löschung weiterhin nicht abgenommen. Strukturierter, antragsgebundener Teilpaketabruf in Staging mit 30 SQL-Checks, Digest-Abgleich, 24h-Freigabe, frischer Sitzung und Widerruf. Keine persistente Inhaltskopie. Vollständigkeit, fachliche Identitäts-/Rechteprüfung, Metadatenaufbewahrung, Live-Abruf und Löschvollzug offen. Exportentwurf um eigene gesendete Nachrichten und Benachrichtigungsmetadaten erweitert, 12 SQL-Checks bestanden. Privates, unzugängliches Löschlabor ohne zugelassene Konten; Ausführungstest blockiert, Löschvollzug nicht verifiziert. Antragsgebundene Bild-Metadateninventur (20 SQL-Checks), aktualisierter FK-Abgleich und Aufbewahrungsmatrix als unbestätigter Entwurf. Physische Dateioperationen, Rechts-/Fristenentscheidung und Löschabnahme offen. 06.12.2026: Interne Fristwarnung im Admin-Code nach 14/21 Tagen, keine gesetzliche Fristberechnung; Betreiberprozess und Löschvollzug offen. 23.12.2026, Prüfkandidat ohne Deployment. Teilpakete sind an Konto und Antrag gebunden. Restlaufzeit über 24 Stunden wird abgelehnt. Tatsächlicher Löschvollzug und Daten Dritter bleiben gesondert zu prüfen.",
       "status": "open"
     },
     {
@@ -107,7 +107,7 @@
         "M20"
       ],
       "owner": "Betreiber / Moderation",
-      "treatment": "Wortfilter und Community-Meldungen sind keine vollständige Inhaltsprüfung; Fotos/Kinderschutz/Moderations-SLA prüfen.",
+      "treatment": "Wortfilter und Community-Meldungen sind keine vollständige Inhaltsprüfung; Fotos/Kinderschutz/Moderations-SLA prüfen. 23.12.2026, Prüfkandidat ohne Deployment. SQL sperrt Selbstfreigabe und verlangt eindeutig bestätigte Berechtigung. Widersprüchliche KI-Kategorien bleiben zurückgestellt. Automatik bleibt pausiert. Manuelle Freigabe und Direktzugriffe auf Staging prüfen.",
       "status": "open"
     },
     {
@@ -197,7 +197,7 @@
         "M19"
       ],
       "owner": "Entwickler / Betrieb",
-      "treatment": "Staging-Guards; Preview-Ziel, CI-Secrets und Produktionskonfiguration getrennt nachweisen.",
+      "treatment": "Staging-Guards; Preview-Ziel, CI-Secrets und Produktionskonfiguration getrennt nachweisen. 23.12.2026, Prüfkandidat ohne Deployment. Tests und Staging-Build prüfen den öffentlichen Schlüssel gegen das EAS-Profil. Produktionsprofil weist bekannte Staging-Werte ab. Installierte Artefakte und Backend-Zuordnung bleiben zu prüfen.",
       "status": "open"
     },
     {
@@ -233,7 +233,7 @@
         "M20"
       ],
       "owner": "Betreiber / fachliche Prüfung",
-      "treatment": "Rechtsgrundlagen, Verträge, Store-Angaben, Lizenzen und Löschseite noch abnehmen. 06.12.2026: 14 Dienst-/Anbietergruppen im initialen Lieferantenregister dokumentiert, öffentliche Unterlagen verlinkt; tatsächliche Verträge, Datenschutzrollen, Transfers und Store-Freigabe offen.",
+      "treatment": "Rechtsgrundlagen, Verträge, Store-Angaben, Lizenzen und Löschseite noch abnehmen. 06.12.2026: 14 Dienst-/Anbietergruppen im initialen Lieferantenregister dokumentiert, öffentliche Unterlagen verlinkt; tatsächliche Verträge, Datenschutzrollen, Transfers und Store-Freigabe offen. 23.12.2026, Prüfkandidat ohne Deployment. M20 verlangt Lösch-URL, Store- und Anbieterbeleg. Nur Formprüfung. Öffentliche Erreichbarkeit, Verträge und tatsächliche Angaben separat bestätigen.",
       "status": "open"
     },
     {
@@ -270,7 +270,7 @@
         "M09"
       ],
       "owner": "Entwickler / Betreiber",
-      "treatment": "3 freigegebene Testkonten, 2 sichtbar; kein bestätigter Secret-/HTTP-Lauf, nicht mit synthetischem SQL verwechseln.",
+      "treatment": "3 freigegebene Testkonten, 2 sichtbar; kein bestätigter Secret-/HTTP-Lauf, nicht mit synthetischem SQL verwechseln. 23.12.2026, Prüfkandidat ohne Deployment. CONFIG_ONLY prüft die drei Kontokonfigurationen vor der Anmeldung. Passwortgültigkeit und erfolgreiche Isolation bleiben offen.",
       "status": "open"
     },
     {
