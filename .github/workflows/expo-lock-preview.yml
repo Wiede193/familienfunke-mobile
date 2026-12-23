@@ -1,5 +1,7 @@
 name: Expo-Lockfile-Vorschau (keine Veröffentlichung)
 on:
+  pull_request:
+    paths: ['.github/workflows/expo-lock-preview.yml']
   push:
     branches: [main]
     paths:
@@ -19,7 +21,9 @@ jobs:
         with:
           node-version: '22.13.1'
       - name: Erwartete SDK-Pakete gezielt auflösen
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact expo@58.1.1 expo-file-system@58.0.16 expo-notifications@58.1.11
+        run: |
+          npm pkg set overrides.simple-plist.plist=5.0.1
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact expo@58.1.5
       - name: Semantische Lockfile-Änderungen für Review ausgeben
         run: |
           node --input-type=module <<'JS'
@@ -37,6 +41,14 @@ jobs:
           console.log('FF_EXPO_COUNT '+delta.length);
           JS
       - run: npm ci --no-audit
+      - name: Xcode und XML-Plist lesen und schreiben
+        run: |
+          node - <<'JS'
+          const plist=require('simple-plist'),assert=require('node:assert/strict');
+          require('xcode');
+          const data={CFBundleIdentifier:'de.familienfunke.test',enabled:true,items:['a','b']};
+          assert.deepEqual(plist.parse(plist.stringify(data)),data);
+          JS
       - run: npx --no-install expo install --check
         env:
           CI: '1'
