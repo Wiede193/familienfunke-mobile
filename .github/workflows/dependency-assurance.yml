@@ -47,6 +47,14 @@ jobs:
           node-version: '22.13.1'
           cache: npm
       - run: npm ci --no-audit
+      - name: Xcode und XML-Plist lesen und schreiben
+        run: |
+          node - <<'JS'
+          const plist=require('simple-plist'),assert=require('node:assert/strict');
+          require('xcode');
+          const data={CFBundleIdentifier:'de.familienfunke.test',enabled:true,items:['a','b']};
+          assert.deepEqual(plist.parse(plist.stringify(data)),data);
+          JS
       - name: Versionsabgleich ohne Änderung
         run: npx --no-install expo install --check
         env:

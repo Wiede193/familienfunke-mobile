@@ -480,14 +480,14 @@
     },
     {
       "path": "node_modules/@expo/config",
-      "version": "58.0.13",
+      "version": "58.0.14",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/config-plugins",
-      "version": "58.0.14",
+      "version": "58.0.15",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -523,13 +523,6 @@
     {
       "path": "node_modules/@expo/devcert/node_modules/debug",
       "version": "3.2.7",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/@expo/dom-webview",
-      "version": "58.0.2",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -571,7 +564,7 @@
     },
     {
       "path": "node_modules/@expo/inline-modules",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -585,14 +578,7 @@
     },
     {
       "path": "node_modules/@expo/local-build-cache-provider",
-      "version": "58.0.13",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/@expo/log-box",
-      "version": "58.0.16",
+      "version": "58.0.14",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -607,34 +593,6 @@
     {
       "path": "node_modules/@expo/metro",
       "version": "58.1.1",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/@expo/metro-config",
-      "version": "58.0.28",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/@expo/metro-config/node_modules/flow-estree",
-      "version": "0.340.0",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/@expo/metro-config/node_modules/flow-parser",
-      "version": "0.340.0",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/@expo/metro-config/node_modules/picomatch",
-      "version": "4.0.7",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -816,14 +774,14 @@
     },
     {
       "path": "node_modules/@expo/plist",
-      "version": "0.10.2",
+      "version": "0.10.3",
       "license": "MIT",
       "dev": false,
       "optional": false
     },
     {
       "path": "node_modules/@expo/prebuild-config",
-      "version": "58.0.21",
+      "version": "58.0.22",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -838,13 +796,6 @@
     {
       "path": "node_modules/@expo/require-utils",
       "version": "58.0.6",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/@expo/router-server",
-      "version": "58.0.28",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1103,7 +1054,7 @@
     },
     {
       "path": "node_modules/@react-native/normalize-colors",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1413,21 +1364,21 @@
       "path": "node_modules/babel-preset-expo",
       "version": "58.0.31",
       "license": "MIT",
-      "dev": false,
+      "dev": true,
       "optional": false
     },
     {
       "path": "node_modules/babel-preset-expo/node_modules/flow-estree",
       "version": "0.340.0",
       "license": "MIT",
-      "dev": false,
+      "dev": true,
       "optional": false
     },
     {
       "path": "node_modules/babel-preset-expo/node_modules/flow-parser",
       "version": "0.340.0",
       "license": "MIT",
-      "dev": false,
+      "dev": true,
       "optional": false
     },
     {
@@ -1810,7 +1761,7 @@
     },
     {
       "path": "node_modules/expo",
-      "version": "58.1.4",
+      "version": "58.1.5",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1832,13 +1783,6 @@
     {
       "path": "node_modules/expo-file-system",
       "version": "58.0.18",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/expo-font",
-      "version": "58.0.12",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1866,7 +1810,7 @@
     },
     {
       "path": "node_modules/expo-modules-autolinking",
-      "version": "58.1.0",
+      "version": "58.1.1",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1874,13 +1818,6 @@
     {
       "path": "node_modules/expo-modules-cli",
       "version": "0.5.0",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
-      "path": "node_modules/expo-modules-core",
-      "version": "58.2.3",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1922,7 +1859,14 @@
     },
     {
       "path": "node_modules/expo/node_modules/@expo/cli",
-      "version": "58.1.26",
+      "version": "58.1.27",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server",
+      "version": "58.0.28",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1930,6 +1874,27 @@
     {
       "path": "node_modules/expo/node_modules/@expo/devtools",
       "version": "58.0.2",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/expo/node_modules/@expo/dom-webview",
+      "version": "58.0.2",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/expo/node_modules/@expo/log-box",
+      "version": "58.0.16",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/expo/node_modules/@expo/metro-config",
+      "version": "58.0.29",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -1949,6 +1914,13 @@
       "optional": false
     },
     {
+      "path": "node_modules/expo/node_modules/babel-preset-expo",
+      "version": "58.0.32",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
       "path": "node_modules/expo/node_modules/expo-asset",
       "version": "58.0.21",
       "license": "MIT",
@@ -1956,8 +1928,36 @@
       "optional": false
     },
     {
+      "path": "node_modules/expo/node_modules/expo-font",
+      "version": "58.0.12",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
       "path": "node_modules/expo/node_modules/expo-keep-awake",
       "version": "58.0.4",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/expo/node_modules/expo-modules-core",
+      "version": "58.2.4",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/expo/node_modules/flow-estree",
+      "version": "0.340.0",
+      "license": "MIT",
+      "dev": false,
+      "optional": false
+    },
+    {
+      "path": "node_modules/expo/node_modules/flow-parser",
+      "version": "0.340.0",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -2909,7 +2909,7 @@
     },
     {
       "path": "node_modules/plist",
-      "version": "3.1.1",
+      "version": "5.0.1",
       "license": "MIT",
       "dev": false,
       "optional": false
@@ -3048,13 +3048,6 @@
       "optional": false
     },
     {
-      "path": "node_modules/react-native/node_modules/@react-native/normalize-colors",
-      "version": "0.88.2",
-      "license": "MIT",
-      "dev": false,
-      "optional": false
-    },
-    {
       "path": "node_modules/react-native/node_modules/react-refresh",
       "version": "0.14.2",
       "license": "MIT",
@@ -3072,7 +3065,7 @@
       "path": "node_modules/react-refresh",
       "version": "0.19.0",
       "license": "MIT",
-      "dev": false,
+      "dev": true,
       "optional": false
     },
     {
@@ -3168,7 +3161,7 @@
     },
     {
       "path": "node_modules/sax",
-      "version": "1.6.1",
+      "version": "2.0.0",
       "license": "BlueOak-1.0.0",
       "dev": false,
       "optional": false
