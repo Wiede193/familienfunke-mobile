@@ -1,5 +1,12 @@
 name: Synthetische Backup- und Restore-Probe
 on:
+  pull_request:
+    paths:
+      - "database/ff_admin_mfa_staged.sql"
+      - "tests/moderation-fixture.sql"
+      - "scripts/synthetic-restore-rehearsal.sh"
+      - "scripts/backup_integrity.py"
+      - ".github/workflows/synthetic-restore.yml"
   push:
     branches: [main]
     paths:

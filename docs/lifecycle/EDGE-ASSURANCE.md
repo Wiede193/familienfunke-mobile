@@ -21,3 +21,22 @@ Separate private Zählertabellen und service_role-only RPC ff_map_search_claim, 
 Request bis 2048 Byte, Overpass-Antwort bis 1.5 MB (tatsächliche Bytes), keine Redirects, unveränderte Ortsgrenzen, ungültiges Schema/Fehler nicht als erfolgreiche leere Ergebnisliste. Keine Ausgabe roher Fehlerdetails. Tests mit künstlichen Response-Objekten und Quellcode-Verträgen; keine echten Aufrufe. Bytebegrenzung ersetzt keine Plattform-Zeitlimits. Weitere Endpunkte später ebenfalls auf Byte-/Zeitgrenzen, Logging, atomare Rechteprüfung und genaue Abhängigkeiten prüfen.
 ## Kinderschutz
 Erfolgreiche technische Moderation bedeutet nicht, dass alle ungeeigneten Inhalte erkannt werden. Die expliziten Status-/Fehlerpfade sind Teilbelege; Missbrauch, Grenzfälle, direkte Basar-Publikation, Meldung/Entscheidung und menschliche Eskalation bleiben M03/M04/M05/M06/M08/M09/M20. Keine manuelle Abnahme geschlossen. Keine KI aktiviert, keine API-Kosten, kein Live-Deployment. NO_GO unverändert.
+
+## Ergänzung zum Prüfzweig vom 06.12.2026
+
+Alle zwölf Einstiegspunkte sind im lokalen Deno-Ladetest erfasst. Der Kandidat begrenzt das Einlesen verarbeiteter Anfragen anhand der tatsächlichen Bytes und auf zehn Sekunden ab Lesebeginn. Fehler beim Einlesen nutzen die vorhandene Antwort mit HTTP 400. Für die Textgrenzen ist Platz für JSON-Escapes vorgesehen.
+
+| Anfrage | Maximale Bytes |
+|---|---:|
+| Textmoderation | 65.536 |
+| Nachricht | 16.384 |
+| Foto-ID, Inserat-ID, signierter Review-Aufruf und drei Synchronisationsjobs | 1.024 |
+| Geocoding | 1.500 |
+| Kartensuche | 2.048 |
+| Pausierter Assistent / pausierter Artikelscan | 10.000 / 3.000.000 |
+
+Die stillgelegte Route antwortet direkt mit 410. Datenbank- und Storage-Abrufe über den SDK-Client erhalten 15 Sekunden je Fetch. Die drei Synchronisationsjobs geben ihren Datenbank- und Quellenabrufen zusätzlich eine gemeinsame Frist von 75 Sekunden ab Clientaufbau. Anbieteraufrufe behalten ihre kürzeren oder modellspezifischen Fristen. Die Protokolle enthalten für die geänderten Fehlerpfade feste Meldungen. Bei der Fehlersuche stehen dadurch weniger Detailinformationen zur Verfügung.
+
+Die direkten Laufzeitimporte sind exakt versioniert. Die Deno-Sperrdatei enthält auch die transitiven Versionen und Integritätswerte. Die Prüfung läuft aus `supabase/functions` mit `deno cache --frozen */index.ts` und dem lokalen Einstiegspunkttest. Der gemeinsame Paketgraph verwendet `@supabase/server@1.10.0` und `@supabase/supabase-js@2.109.0`. Das frühere SDK 2.80.0 stellte den vom Wrapper benötigten Export für CORS nicht bereit.
+
+Offen bleiben insbesondere die Auslieferung des gleichen Paketgraphen in Staging, Authentifizierung über das Gateway, das Verhalten bereits gestarteter Datenbankoperationen bei einem Netzabbruch sowie reale Laufzeiten der Synchronisationsjobs. Ein abgebrochener HTTP-Abruf belegt keinen Rollback einer bereits angenommenen Schreiboperation. Freigabe NO_GO.

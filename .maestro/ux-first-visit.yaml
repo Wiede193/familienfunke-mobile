@@ -40,6 +40,17 @@ appId: de.familienfunke.app
     element: "Verkäufer kontaktieren"
     direction: DOWN
 - takeScreenshot: 04b-Basar-Detail
+- scrollUntilVisible:
+    element: ".*Zurück zu den Anzeigen"
+    direction: UP
+- tapOn: ".*Zurück zu den Anzeigen"
+- scrollUntilVisible:
+    element: "Angebote durchsuchen"
+    direction: UP
+- assertVisible: "Kinderjeans"
+- scrollUntilVisible:
+    element: "Angebot laut Anzeige: Test-Kinderjeans Größe 116.*"
+    direction: DOWN
 - tapOn: "^Familien$"
 - takeScreenshot: 05-Familien
 - tapOn: "^Karte$"

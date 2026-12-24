@@ -1,4 +1,6 @@
-import {createClient} from 'npm:@supabase/supabase-js@2.80.0';
+import {boundedBytes} from "../_shared/bounded-json.mjs";
+import {boundedClientOptions} from "../_shared/client-options.ts";
+import {createClient} from 'npm:@supabase/supabase-js@2.109.0';
 import {parseDecisions,safeSource} from './decision-rss-parse.js';
 
 // Only explicitly approved government/parliament feeds. Never follow arbitrary links.
@@ -9,13 +11,13 @@ const SOURCES=[
   url:'https://www.landtag.brandenburg.de/cms/detail.php?template=ltbrb_rss_beschlossene_gesetze_d',
   level:'brandenburg',status:'parlament'}
 ];
-async function download(url){
+async function download(url,job){
  const allowed=url.includes('bundesregierung.de')?'bundesregierung.de':'landtag.brandenburg.de';
  let current=url;
  if(!safeSource(current,allowed))throw Error('untrusted_initial_url');
  let r;
  for(let hop=0;hop<3;hop++){
-  r=await fetch(current,{redirect:'manual',signal:AbortSignal.timeout(9000),
+  r=await fetch(current,{redirect:'manual',signal:AbortSignal.any([job,AbortSignal.timeout(9000)]),
    headers:{'Accept':'application/rss+xml,application/xml,text/xml;q=0.9,text/plain;q=0.5',
     'User-Agent':'FamilienfunkeOfficialDecisionMonitor/1.0 (public official RSS; 3-hour interval)'}});
   if([301,302,303,307,308].includes(r.status)){
@@ -56,13 +58,15 @@ Deno.serve(async req=>{
  key=key||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
  const url=Deno.env.get('SUPABASE_URL');
  if(!key||!url)return json({error:'server_not_configured'},503);
- const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+ try{await boundedBytes(req,1024);}catch{return json({error:'invalid_body'},400);}
+ const job=AbortSignal.timeout(75_000);
+ const db=createClient(url,key,{...boundedClientOptions(job),auth:{persistSession:false,autoRefreshToken:false}});
  const {data:authorized,error:authError}=await db.rpc('ff_official_sync_authorized',{p_token:token});
  if(authError||authorized!==true)return json({error:'unauthorized'},401);
  let added=0,scanned=0,failures=[];
  for(const source of SOURCES){
   try{
-   const xml=await download(source.url);
+   const xml=await download(source.url,job);
    const found=parseDecisions(xml,source);
    scanned+=found.length;
    for(const item of found){
@@ -70,12 +74,13 @@ Deno.serve(async req=>{
     if(!error)added++;
     else if(error.code!=='23505')throw Error('insert_failed_'+error.code);
    }
-  }catch(e){failures.push(source.id+':'+String(e?.message||e).slice(0,110));}
+  }catch(e){failures.push(source.id+':source_check_failed');}
  }
  const {error:logError}=await db.from('ff_decision_sync_runs').insert({
   new_count:added,candidate_count:scanned,source_count:SOURCES.length,errors:failures
  });
+ if(job.aborted)return json({error:'sync_timeout'},503);
  if(logError)failures.push('log_failed');
  return json({new:added,candidates:scanned,sources:SOURCES.length,
-  errors:failures.map(v=>v.split(':')[0])},failures.length===SOURCES.length?503:200);
+  errors:failures.map(v=>v.split(':')[0])},logError||failures.length===SOURCES.length?503:200);
 });

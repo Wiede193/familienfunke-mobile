@@ -52,7 +52,7 @@ for(const search of ['Spielplatz finden','Kinderwagen kaufen','Wo finde ich eine
  assert.equal(looksLikeKnowledgeQuestion(search),false,'Navigational search must not become a generic answer');
 
 const home=readFileSync(new URL('../HomeAssistant.jsx',import.meta.url),'utf8');
-assert.match(home,/function SunMark\(/,'Hero must use simple illustrated sun, not generic AI stock imagery');
+assert.match(home,/function SunMark\(/,'Keep the illustrated sun in compact search mode');
 assert.match(home,/FEATURED=\['discover','map','market','guide'\]/,'Four clear family activities');
 assert.match(home,/ref=\{scrollRef\}/,'Suggestions must return to the input');
 assert.match(home,/showAll\?moreRoutes\.map/,'The user must reach all real app areas');
@@ -108,3 +108,36 @@ assert.match(server,/store:false/,'Do not opt in to provider response storage');
 assert.match(server,/Cache-Control":"no-store"/,'Do not cache private answers');
 assert.match(server,/if\(true\)return response\(\{error:"Kostenpflichtige KI/,'Server must block paid AI during development');
 console.log('Offline-Wissensstartseite: Navigation, geprüfte Quellen und gesperrte Modellaufrufe geprüft');
+
+import {seasonalScene} from '../SeasonalCalendar.mjs';
+const scene=(month,day,hour=19,year=2026)=>seasonalScene(new Date(year,month-1,day,hour));
+assert.deepEqual([7,12,16,19,1].map(hour=>scene(12,24,hour).first),[0,1,2,3,3]);
+assert.equal(scene(12,24).holiday,'Weihnachtszeit');
+assert.equal(scene(12,31).holiday,'Silvester');
+assert.equal(scene(1,1).holiday,'Neujahr');
+assert.equal(scene(4,5).holiday,'Ostern');
+assert.equal(scene(3,29,12,2027).holiday,'Ostern');
+assert.equal(scene(3,30,12,2027).holiday,'');
+assert.equal(scene(10,31).holiday,'Halloween');
+const hero=readFileSync(new URL('../SeasonalHero.jsx',import.meta.url),'utf8');
+assert.ok(home.includes('needle||conversation.length>0?<SunMark/>:<SeasonalHero'));
+assert.ok(hero.includes('front&&visible&&!reduced&&paused===false'));
+assert.ok(hero.includes('loop.stop()')&&hero.includes('scrollY.removeListener'));
+for(let month=1;month<=12;month++){
+ for(let hour=0;hour<24;hour++){
+  const {season,first,second}=scene(month,15,hour);
+  assert.notEqual(first,second);
+  if([1,2,9,10,11].includes(month))assert.ok(first!==3&&second!==3);
+  assert.equal(season,['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][month-1]);
+ }
+}
+let bytes=0;
+for(const name of ['winter','spring','summer','autumn'])for(let i=0;i<4;i++){
+ const path='./assets/seasons/'+name+'-'+i+'.jpg';
+ assert.ok(hero.includes("require('"+path+"')"));
+ const jpeg=readFileSync(new URL('.'+path,import.meta.url));
+ assert.equal(jpeg.readUInt16BE(0),0xffd8);
+ bytes+=jpeg.length;
+}
+assert.ok(bytes<1600000);
+console.log('Seasonal calendar, local assets and motion guards checked.',bytes);

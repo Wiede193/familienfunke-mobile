@@ -32,7 +32,7 @@ assert.equal(mergeMapSearchResults([],Array.from({length:30},(_,i)=>({...hits[0]
 const edge=read('supabase/functions/ff-geocode/index.ts');
 const sql=read('database/ff_geocode_quota.sql');
 const app=read('FamilyMap.jsx');
-assert.match(edge,/withSupabase\(\{auth:"user"\}/);
+assert.match(edge,/withSupabase\(\{auth:"user", supabaseOptions: clientOptions\}/);
 assert.match(edge,/ctx\.supabaseAdmin\.rpc\("ff_geocode_claim"/);
 assert.ok(edge.indexOf('ff_geocode_claim')<edge.indexOf('await fetch(url'));
 assert.match(edge,/countrycode","DE"/);
@@ -56,7 +56,7 @@ console.log('Deutschlandweite Kartensuche: Ergebnisvalidierung, Limits, Kartenin
 
 
 // Offline candidate tests: no external request or database mutation.
-const {boundedJson}=await import('../supabase/functions/ff-family-map-search/bounded-json.mjs');
+const {boundedJson}=await import('../supabase/functions/_shared/bounded-json.mjs');
 assert.deepEqual(await boundedJson(new Response('{"latitude":52}'),64),{latitude:52});
 await assert.rejects(boundedJson(new Response('{"x":"12345"}'),4),/oversize/);
 await assert.rejects(boundedJson(new Response('{"x":1}',{headers:{'content-length':'999'}}),64),/oversize/);
@@ -77,3 +77,12 @@ assert.match(mapQuota,/u\.calls>=20/);
 assert.match(mapQuota,/revoke all on function public\.ff_map_search_claim\(uuid\) from public,anon,authenticated/);
 assert.match(mapQuota,/grant execute on function public\.ff_map_search_claim\(uuid\) to service_role/);
 console.log('Map candidate bounded JSON and quota source checks passed; no database or Edge runtime tested.');
+
+const utf8Body = JSON.stringify({text:'Grüße'});
+const byteLength = new TextEncoder().encode(utf8Body).length;
+assert.deepEqual(await boundedJson(new Response(utf8Body),byteLength),{text:'Grüße'});
+await assert.rejects(boundedJson(new Response(utf8Body),byteLength-1),/oversize/);
+let cancelled = false;
+const stalledBody = new ReadableStream({cancel(){cancelled=true;}});
+await assert.rejects(boundedJson(new Response(stalledBody),64,20),/body_timeout/);
+assert.equal(cancelled,true);

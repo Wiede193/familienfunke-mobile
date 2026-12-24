@@ -79,3 +79,38 @@ for (const problem of [
  assert.equal(gate.acquire()!==null,true);
 }
 console.log('Read-only retry limits, nonretryable errors and cross-account write locking passed.');
+
+// A failed page (including its automatic retry) may be retried explicitly.
+{
+ const loaded=['first-page'];
+ const requests=[];
+ let offline=true;
+ const nextPage=()=>retryRead(async()=>{
+  requests.push(40);
+  if(offline)throw new TypeError('fetch failed');
+  return ['second-page'];
+ },{pause:async()=>{}});
+ await assert.rejects(async()=>loaded.push(...await nextPage()),/fetch failed/);
+ assert.deepEqual(loaded,['first-page']);
+ offline=false;
+ loaded.push(...await nextPage());
+ assert.deepEqual(requests,[40,40,40]);
+ assert.deepEqual(loaded,['first-page','second-page']);
+}
+// Hold the first send open so the second press arrives before completion.
+{
+ const gate=createActionGate();
+ let finish;
+ const pending=new Promise(resolve=>{finish=resolve;});
+ let sends=0;
+ async function pressSend(){
+  const ticket=gate.acquire();
+  if(ticket===null)return;
+  try{sends++;await pending;}finally{gate.release(ticket);}
+ }
+ const first=pressSend();
+ await pressSend();
+ assert.equal(sends,1);
+ finish();
+ await first;
+}

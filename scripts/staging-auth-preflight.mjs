@@ -4,6 +4,11 @@ import {readStagingAccounts,validatePreflightConfig} from '../StagingAcceptanceC
 import {runAuthPreflight} from '../StagingAuthPreflight.mjs';
 async function main(){
  const {url,key,creds}=validatePreflightConfig(process.env);
+ if(process.argv.length===3&&process.argv[2]==='--config-only'){
+  console.log('Configuration valid for three synthetic accounts. No login attempted.');
+  return;
+ }
+ if(process.argv.length!==2)throw Error('Unknown arguments');
  const clients=creds.map(()=>createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}));
  const result=await runAuthPreflight({creds,clients,onCheck:label=>console.log('PASS '+label)});
  console.log('Read-only Auth preflight: '+result.passed+' checks. No application write, file transfer, moderation or device acceptance.');
@@ -38,7 +43,7 @@ function explainShape(env){
   const x=rows[i],label='Configuration: account '+(i+1)+' ';
   if(x?.synthetic!==true)console.error(label+'synthetic must be true.');
   if(typeof x?.email!=='string'||!/^[^@\s]+@[^@\s]+$/.test(x.email))console.error(label+'email format invalid.');
-  if(typeof x?.password!=='string'||x.password.length<12)console.error(label+'password must contain at least 12 characters.');
+  if(typeof x?.password!=='string'||x.password.trim().length<12||/[\r\n]/.test(x.password))console.error(label+'password must have 12 characters after trimming and no line breaks.');
   else if(/^PASSWORT_[123]$/.test(x.password))console.error(label+'password placeholder not replaced.');
   if(typeof x?.user_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.user_id))console.error(label+'user_id format invalid.');
  }

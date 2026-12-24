@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {FAMILY_COLORS as C} from './FamilyTheme';
 import {monthDays,moveMonth,dayKey} from './CalendarDates';
@@ -7,10 +7,11 @@ const quickTimes=['08:00','09:00','10:00','12:00','14:00','15:00','16:00','18:00
 const monthTitle=month=>new Date(Number(month.slice(0,4)),Number(month.slice(5))-1,1,12).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
 const showDay=day=>new Date(day+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'short'});
 /** Date selection without a new native dependency; text entry is an optional fallback. */
-export default function FamilyDateFields({date,onDateChange,time,onTimeChange,timeOptional=false,title='Datum und Uhrzeit'}){
+export default function FamilyDateFields({date,onDateChange,time,onTimeChange,timeOptional=false,issue=null,title='Datum und Uhrzeit'}){
  const today=dayKey(new Date());
  const [month,setMonth]=useState((date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?date:today).slice(0,7));
  const [custom,setCustom]=useState(false),[expanded,setExpanded]=useState(!date);
+ useEffect(()=>{if(issue)setExpanded(true);},[issue]);
  const {width,fontScale}=useWindowDimensions();
  const safeDays=monthDays(month).filter(Boolean);
  function shift(delta){const next=moveMonth(month,delta);if(next>='1900-01'&&next<='2100-12')setMonth(next);}
@@ -19,6 +20,7 @@ export default function FamilyDateFields({date,onDateChange,time,onTimeChange,ti
   <Pressable accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)} style={s.toggle}>
    <Text style={s.toggleText}>{/^\d{4}-\d{2}-\d{2}$/.test(date||'')?showDay(date):'Datum auswählen'} · {time||'Ganztägig'} {expanded?'−':'Ändern +'}</Text>
   </Pressable>
+  {issue?<Text style={{color:C.danger}}>{issue.message}</Text>:null}
   {expanded?<>
   <View style={s.row}>
    <Pressable accessibilityRole="button" accessibilityLabel="Vorheriger Monat" style={s.nav} onPress={()=>shift(-1)}><Text style={s.arrow}>‹</Text></Pressable>

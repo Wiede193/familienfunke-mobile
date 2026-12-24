@@ -42,3 +42,27 @@ Test-ID / FF-Anforderungs-ID / Datum / Reviewer / App-SHA / Admin-SHA / Backend-
 
 ## Organisatorisch weiterhin offen
 Vollständigen Normtext rechtmäßig beschaffen und anwendbare Anforderungen mit Belegen abgleichen, zuständige Personen/Verträge/Datenschutz-/Store-Entscheidungen bestätigen und gegebenenfalls unabhängiges Konformitätsbewertungsverfahren klären. Nicht mit einem normalen App-Build gleichsetzen.
+
+## Buildnachweis und Qualitätsziel
+
+Der manuelle Preview-Workflow erzeugt `build-evidence.json` neben der APK/IPA. Der Nachweis verbindet die Datei per SHA-256 mit der EAS-Build-ID und dem EAS-Quellcommit. Der Quellcommit muss zum Workflow-Checkout passen. Erfasste Supabase-Hosts sind Hinweise aus dem eingebetteten Bundle. Bei leerer Liste ist das Ziel daraus nicht bestimmbar. Der tatsächlich getestete Backendstand wird für die Abnahme separat anhand von Migrationsstand und Edge-Versionen dokumentiert. Das Feld `backendDeployment` bleibt im automatisch erzeugten Nachweis leer.
+
+Vorschlag für ein messbares Qualitätsziel zur Bestätigung durch die Leitung: Alle internen Geräteabnahmen dokumentieren die Build-ID, den Backendstand, das erwartete Verhalten und das beobachtete Ergebnis. Die Quote vollständiger Protokolle wird pro Prüfrunde aus den ausgeführten Szenarien ermittelt. Zielwert 100 Prozent. Offene Abnahmen und NO_GO bleiben erkennbar.
+
+Die isolierte Supabase-Wiederherstellung bleibt ein separater praktischer Nachweis nach BACKUP-VERIFICATION.md. Das bestehende PostgreSQL-Labor deckt einen Teil der Wiederherstellung ab.
+
+## Aktuelle Arbeitsliste erzeugen
+
+Vor jeder Prüfrunde im Projektverzeichnis `node scripts/check-lifecycle.mjs --pretest` ausführen. Die Markdown-Ausgabe zeigt den Stand aus RELEASE.json, die Schritte und Soll-Ergebnisse aus ACCEPTANCE.json sowie die offenen kritischen Risiken aus RISKS.json. Die Nummerierung dient zum Nachschlagen. Für die Durchführung gilt die Phasenfolge oben, insbesondere die Aufteilung von M14.
+
+Ein als bestanden eingetragener Fall mit abweichendem Prüfstand oder fehlenden Prüfangaben zählt als unvollständig bestätigt. Fehlgeschlagene Fälle bleiben auch bei fehlenden Belegen als solche sichtbar. Externe Links werden nur formal geprüft. Inhalte, Erreichbarkeit und Zuordnung zum tatsächlichen Build müssen die Prüfer bestätigen. Das Kommando ändert keine Dateien und startet keine Tests gegen Staging. Ein erfolgreicher Programmlauf bedeutet nur, dass die Liste erzeugt wurde.
+
+
+## Prüfkandidat vom 23.12.2026
+
+Die Änderungen sind zunächst Quellstand. Keine SQL-Datei ungeprüft über einen vorhandenen MFA-Stand spielen. Vor der Abnahme die geänderten Funktionen mit der installierten Definition abgleichen und die MFA-Prüfung erhalten. Ein unabhängiger Moderator muss für die Freigabe eigener Angebote oder Fotos des ersten Moderators verfügbar sein.
+
+1. Im manuellen Workflow „Staging authentication preflight“ mit dem geprüften Branch und `CONFIG_ONLY` beginnen. Dies prüft die Eingaben ohne Supabase-Anmeldung. Der öffentliche Schlüssel muss dem Profil `mfa-staging` in eas.json entsprechen. Bei Rotation beide Konfigurationen abgleichen. Konto C verwendet vorrangig das gesonderte Secret. Erst nach echter Anmeldung und erfolgreichem Lesetest mit `SYNTHETIC_LOGIN_READ_ONLY` ist die Isolation teilweise belegt.
+2. Bei M04/M08 eigenes Foto und bei M06/M08 eigenes Inserat zur manuellen Freigabe vorlegen. Erwartet wird eine Ablehnung ohne Statusänderung. Bei einem zweiten berechtigten Moderator muss die reguläre Freigabe mit Prüfprotokoll möglich sein. Zusätzlich Kontowechsel während des Ladens und nach Abmeldung auf beiden Plattformen prüfen.
+3. Bei M15 zwei verschiedene Anträge nacheinander öffnen. Die erste Ansicht muss sofort leer werden. Löschung separat mit synthetischen Konten, Nachkontrolle beider Speicherbereiche und Kontrolle fremder Daten protokollieren. Für M16 einen isolierten Restore einschließlich beider Bildspeicher durchführen.
+4. Im M20-Eintrag von RELEASE.json die Felder `deletionUrl` (öffentliche HTTPS-Seite), `storeReviewEvidence` und `supplierReviewEvidence` (Belegverweise) ergänzen. Die automatische Prüfung bewertet nur die Form. Die Löschanfrage ohne installierte App durchführen, in der App den Weg bis zur Bestätigung prüfen und Bearbeitungszeit sowie Abschlussmitteilung dokumentieren. Store-Angaben mit Datenflüssen und Anbieterregister abgleichen. Siehe [Google Play](https://support.google.com/googleplay/android-developer/answer/13327111) und [Apple](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion).

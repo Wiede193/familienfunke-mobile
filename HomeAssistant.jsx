@@ -1,3 +1,4 @@
+import SeasonalHero from './SeasonalHero';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {AccessibilityInfo, ActivityIndicator, Animated, Keyboard, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
 import {supabase} from './supabase';
@@ -277,10 +278,10 @@ export default function HomeAssistant({onNavigate,profile,userId,active=false,in
     keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
     onScroll={Animated.event([{nativeEvent:{contentOffset:{y:scrollY}}}],{useNativeDriver:true})}>
     <GentleReveal distance={24} delay={80} style={[s.searchCenter,!needle&&!conversation.length&&s.searchCenterIdle]}>
-      <Animated.View style={{alignItems:'center',
+      <Animated.View style={{width:'100%',alignItems:'center',
         opacity:reducedMotion?1:scrollY.interpolate({inputRange:[0,180],outputRange:[1,.85],extrapolate:'clamp'}),
         transform:[{translateY:reducedMotion?0:scrollY.interpolate({inputRange:[0,200],outputRange:[0,16],extrapolate:'clamp'})}]}}>
-        <SunMark/>
+        {needle||conversation.length>0?<SunMark/>:<SeasonalHero reduced={reducedMotion} scrollY={scrollY}/>}
         <Text accessibilityRole="header" style={s.wordmark}>{needle?'Familienfunke durchsuchen':homeGreeting(profile)}</Text>
         <Text style={s.tagline}>{needle?'Was möchtest du finden?':'Was möchtet ihr heute entdecken?'}</Text>
       </Animated.View>

@@ -1,5 +1,6 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import {withSupabase} from "npm:@supabase/server@^1";
+import {boundedJson} from "../_shared/bounded-json.mjs";
+import {clientOptions} from "../_shared/client-options.ts";
+import {withSupabase} from "npm:@supabase/server@1.10.0";
 import {CURATED_FAMILY_PLACES} from "./FamilyMapCurated.js";
 import {NATIONAL_FAMILY_PLACES} from "./FamilyMapNational.js";
 import {BRANDENBURG_FAMILY_PLACES} from "./FamilyMapBrandenburg.js";
@@ -67,13 +68,8 @@ function outingInput(body:any){
  return {ids,candidates,preferences:{ages:[...new Set(p.ages)],budget:p.budget,interest:p.interest,duration:p.duration}};
 }
 const MAX_BODY=10000;
-async function parseLimited(req:Request):Promise<unknown>{
- const raw=await req.text();
- if(raw.length>MAX_BODY)throw Error("too_large");
- return JSON.parse(raw);
-}
 export default {
- fetch:withSupabase({auth:"user"},async(req,ctx)=>{
+ fetch:withSupabase({auth:"user", supabaseOptions: clientOptions},async(req,ctx)=>{
    if(req.method!=="POST")return response({error:"method"},405);
    // Kostenpflichtige Sprachmodelle sind in dieser Beta serverseitig gesperrt.
    // Die neue native Wissenssuche läuft vollständig lokal ohne diesen Endpunkt.
@@ -81,7 +77,7 @@ export default {
    const uid=ctx.userClaims?.id;
    if(!uid)return response({error:"Anmeldung erforderlich."},401);
    let body:unknown;
-   try{body=await parseLimited(req);}catch{return response({error:"Ungültige Anfrage."},400);}
+   try{body=await boundedJson(req,MAX_BODY);}catch{return response({error:"Ungültige Anfrage."},400);}
    const isOuting=(body as {mode?:unknown})?.mode==="outing";
    const outing=isOuting?outingInput(body):null;
    if(isOuting&&!outing)return response({error:"Ungültige Ausflugsplanung."},400);
@@ -115,7 +111,7 @@ export default {
        })
      });
      if(!call.ok)return response({error:"Die KI-Hilfe ist vorübergehend nicht erreichbar."},503);
-     const json=await call.json();
+     const json=await boundedJson(call,262144);
      await trackAI(ctx.supabaseAdmin,usageDay,"assistant",usageModel,"measured",json.usage);
      const choice=json.choices?.[0];
      if(choice?.finish_reason!=="stop"||choice?.message?.refusal||typeof choice?.message?.content!=="string")
