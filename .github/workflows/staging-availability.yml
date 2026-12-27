@@ -1,0 +1,43 @@
+name: Staging availability before Android pilot
+on:
+  push:
+    branches: [qa/staging-availability-20261227]
+    paths: ['.github/workflows/staging-availability.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check staging Auth and database availability without login
+        run: |
+          node <<'JS'
+          const {EXPO_PUBLIC_SUPABASE_URL:url,EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:key}=require('./eas.json').build['mfa-staging'].env;
+          if(url!=='https://trzficaeaczqpizgydbz.supabase.co'||!key.startsWith('sb_publishable_'))throw Error('Staging only');
+          const pause=ms=>new Promise(r=>setTimeout(r,ms));
+          async function check(path){
+            for(let attempt=1;attempt<=3;attempt++){
+              try{
+                const r=await fetch(url+path,{headers:{apikey:key},redirect:'error',signal:AbortSignal.timeout(20000)});
+                console.log(path,attempt,r.status);
+                if(r.ok){
+                  const data=await r.json();
+                  if(path==='/auth/v1/settings'&&typeof data.disable_signup==='boolean'){
+                    console.log('Registration disabled:',data.disable_signup);
+                    return;
+                  }
+                  if(path.startsWith('/rest/')&&Array.isArray(data)&&data.length===0)return;
+                }
+                if(r.status>=400&&r.status<500&&r.status!==429)break;
+              }catch{console.log('No usable response');}
+              if(attempt<3)await pause(12000);
+            }
+            process.exitCode=1;
+          }
+          (async()=>{await check('/auth/v1/settings');await check('/rest/v1/profiles?select=user_id&limit=0')})();
+          JS
