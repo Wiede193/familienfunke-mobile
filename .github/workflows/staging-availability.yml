@@ -2,7 +2,6 @@ name: Staging availability before Android pilot
 on:
   push:
     branches: [qa/staging-availability-20261227]
-    paths: ['.github/workflows/staging-availability.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +28,7 @@ jobs:
                   const data=await r.json();
                   if(path==='/auth/v1/settings'&&typeof data.disable_signup==='boolean'){
                     console.log('Registration disabled:',data.disable_signup);
+                    if(!data.disable_signup)process.exitCode=1;
                     return;
                   }
                   if(path.startsWith('/rest/')&&Array.isArray(data)&&data.length===0)return;
