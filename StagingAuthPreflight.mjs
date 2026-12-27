@@ -1,4 +1,4 @@
-import {assertSessionIdentity} from './StagingAcceptanceCore.mjs';
+import {assertTestMember,assertSessionIdentity} from './StagingAcceptanceCore.mjs';
 // No application writes, no uploads, no moderation calls. Sign-in creates a
 // real Auth session; scope local logout only revokes the newly created session.
 export async function runAuthPreflight({creds,clients,onCheck=()=>{}}){
@@ -14,6 +14,7 @@ export async function runAuthPreflight({creds,clients,onCheck=()=>{}}){
    const auth=result(await client.auth.signInWithPassword({email:expected.email,password:expected.password}),label+' login');
    signedIn.push(client);
    assertSessionIdentity(auth,expected);
+   await assertTestMember(client);
    const verified=result(await client.auth.getUser(),label+' server identity');
    check(label+' server identity matches',verified?.user?.id===auth.user.id&&verified.user.email?.toLowerCase()===expected.email.toLowerCase());
    check(label+' email confirmed',!!verified.user.email_confirmed_at);

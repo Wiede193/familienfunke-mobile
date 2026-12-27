@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-27",
+  "decision": "NO_GO",
+  "workflow": "https://github.com/Wiede193/familienfunke-mobile/actions/runs/52178295089",
+  "prHead": "1e93c8b8f57fffce7091e5895da3729c8bd8cf6f",
+  "abi": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "ephemeralCertificatePerBuild": true,
+  "builds": [
+    {
+      "file": "Familienfunke-Demo.apk",
+      "package": "de.familienfunke.app.demo",
+      "checkout": "b885f392fa9c6ba3ece5684d49567495a0effec8",
+      "sha256": "207832e81cfd6b6a9bf27ee461329ccda7e3e5af59ebd4780351b5581d369047",
+      "bytes": 42372141,
+      "certificateSha256": "7e5493256bb8935cd2838b3f0bdbc57ac54de2ebe063f9770198a91e41e83d79",
+      "target": "local read-only fixture"
+    },
+    {
+      "file": "Familienfunke-Staging.apk",
+      "package": "de.familienfunke.app.pilot",
+      "checkout": "b885f392fa9c6ba3ece5684d49567495a0effec8",
+      "sha256": "5b9b82d577d62b5c3b3d60907692254d2614733d63c697365fe85efa0f8fd3cf",
+      "bytes": 42953773,
+      "certificateSha256": "90c00bded9a696af9199d513d32707d8fc7a3bccfe6438931cde53676e0b29d2",
+      "target": "trzficaeaczqpizgydbz (internal only)"
+    }
+  ],
+  "android15Emulator": {
+    "demo": "installed and opened onboarding",
+    "test": "installed and opened staging login",
+    "loginVerified": false,
+    "physicalDeviceVerified": false
+  }
+}

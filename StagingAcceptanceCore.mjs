@@ -40,3 +40,19 @@ export function storageDenied(result){
  const e=result?.error;
  return !!e&&[403,404].includes(Number(e.statusCode??e.status??result.status??0));
 }
+
+// Do not run member scenarios with owner, moderation or support privileges.
+export async function assertTestMember(client){
+ const {data,error}=await client.rpc('ff_staging_member_eligible');
+ if(error||data!==true)throw Error('Non-staff beta account required');
+}
+
+// CONFIG_ONLY stays offline. A live group run additionally needs invite-only Auth.
+export async function assertInviteOnly(url,key,request=fetch){
+ if(url!=='https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co'||key!==stagingKey)throw Error('Acceptance project is not designated staging');
+ try{
+  const response=await request(url+'/auth/v1/settings',{headers:{apikey:key},redirect:'error',signal:AbortSignal.timeout(12000)});
+  if(response.ok&&(await response.json())?.disable_signup===true)return;
+ }catch{}
+ throw Error('Invite-only staging not confirmed');
+}

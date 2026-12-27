@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Live, low-volume integration test. Synthetic staging accounts ONLY.
 // Run once per fresh triple; contacts/market rows are retained for inspection.
-import {validateAcceptanceConfig, assertSessionIdentity, storageDenied} from '../StagingAcceptanceCore.mjs';
+import {assertInviteOnly,validateAcceptanceConfig, assertTestMember,assertSessionIdentity, storageDenied} from '../StagingAcceptanceCore.mjs';
 import {createClient} from '@supabase/supabase-js';
 import {randomUUID} from 'node:crypto';
 
@@ -15,12 +15,14 @@ const jpeg=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQN
 
 async function run(){
  const {url,key,creds}=validateAcceptanceConfig(env);
+ await assertInviteOnly(url,key);
  const clients=creds.map(()=>createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}));
  let accounts=[];
  try{
   for(let i=0;i<clients.length;i++){
    const client=clients[i], auth=data(await client.auth.signInWithPassword(creds[i]),'Login '+(i+1));
    assertSessionIdentity(auth,creds[i]);
+   await assertTestMember(client);
    accounts.push({client,id:auth.user.id});
   }
   check('Three separate real sessions',new Set(accounts.map(x=>x.id)).size===3);

@@ -84,7 +84,7 @@ function mockPreflight({foreignLeak=false,httpError=false,cleanupError=false,wro
  const logout=[];
  const clients=authFixtures.map((c,i)=>{
   const user={id:c.user_id,email:c.email,email_confirmed_at:'2026-12-05T00:00:00Z'};
-  return {auth:{
+  return {rpc:async name=>{assert.equal(name,"ff_staging_member_eligible");return {data:true,error:null};},auth:{
    signInWithPassword:async args=>{assert.deepEqual(args,{email:c.email,password:c.password});return {data:{user,session:{access_token:'fixture'}}};},
    getUser:async()=>({data:{user:wrongIdentity&&i===0?{...user,id:authFixtures[1].user_id}:user}}),
    signOut:async opts=>{assert.deepEqual(opts,{scope:'local'});logout.push(i);return {error:cleanupError&&i===0?Error():null};}
@@ -149,4 +149,27 @@ test('configuration check validates C without login or credential output',()=>{
   assert.match(r.stdout+r.stderr,password==='short'?/account 3 password/:/No login attempted/);
   for(const value of [password,stagingKey,authFixtures[0].email])assert.ok(!(r.stdout+r.stderr).includes(value));
  }
+});
+
+test('staff and unconfirmed eligibility stop before member reads and sign out',async()=>{
+ for(const response of [{data:false},{data:null},{data:'true'},{data:true,error:Error()}]){
+  const {clients,logout}=mockPreflight();
+  clients[0].rpc=async()=>response;
+  clients[0].from=()=>assert.fail('No member read allowed');
+  await assert.rejects(runAuthPreflight({creds:authFixtures,clients}),/Non-staff beta account required/);
+  assert.deepEqual(logout,[0]);
+ }
+});
+
+import {assertInviteOnly} from '../StagingAcceptanceCore.mjs';
+test('invite-only check needs explicit positive settings before sign-in',async()=>{
+ const url='https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co';
+ await assertInviteOnly(url,stagingKey,async(target,options)=>{
+  assert.equal(target,url+'/auth/v1/settings');assert.equal(options.redirect,'error');
+  return {ok:true,json:async()=>({disable_signup:true})};
+ });
+ for(const value of [false,null,undefined,'true']){
+  await assert.rejects(assertInviteOnly(url,stagingKey,async()=>({ok:true,json:async()=>({disable_signup:value})})),/Invite-only/);
+ }
+ await assert.rejects(assertInviteOnly(url,stagingKey,async()=>{throw Error('offline');}),/Invite-only/);
 });

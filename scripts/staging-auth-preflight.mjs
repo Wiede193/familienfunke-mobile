@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {createClient} from '@supabase/supabase-js';
-import {readStagingAccounts,validatePreflightConfig} from '../StagingAcceptanceCore.mjs';
+import {assertInviteOnly,readStagingAccounts,validatePreflightConfig} from '../StagingAcceptanceCore.mjs';
 import {runAuthPreflight} from '../StagingAuthPreflight.mjs';
 async function main(){
  const {url,key,creds}=validatePreflightConfig(process.env);
@@ -9,12 +9,15 @@ async function main(){
   return;
  }
  if(process.argv.length!==2)throw Error('Unknown arguments');
+ await assertInviteOnly(url,key);
  const clients=creds.map(()=>createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}));
  const result=await runAuthPreflight({creds,clients,onCheck:label=>console.log('PASS '+label)});
  console.log('Read-only Auth preflight: '+result.passed+' checks. No application write, file transfer, moderation or device acceptance.');
 }
 // Only emit messages from a fixed allowlist; never print raw exceptions or credentials.
 const safeErrors=new Set([
+ 'Invite-only staging not confirmed',
+ 'Non-staff beta account required',
  'Explicit FF_STAGE_CONFIRM=STAGING_ONLY is required.',
  'A separate Supabase staging project ref is required.',
  'PRODUCTION is forbidden as a load-test target.',
