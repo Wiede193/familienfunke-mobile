@@ -258,7 +258,7 @@ return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'pad
 <View style={{height:28}}/>
 <Card style={{width:'100%',padding:23}}>
 <Text style={styles.h}>Willkommen zurück!</Text>
-<Text style={[styles.sub,{marginBottom:21}]}>Deine Familien-Community. Die Testphase ist derzeit nur mit bereits eingerichtetem Konto zugänglich.</Text>
+<Text style={[styles.sub,{marginBottom:21}]}>{process.env.EXPO_PUBLIC_FF_PILOT==='test'?'Interner Test · Nur das zugewiesene Testkonto und erfundene Daten verwenden. Keine echten Familienfotos hochladen.':'Deine Familien-Community. Die Testphase ist derzeit nur mit bereits eingerichtetem Konto zugänglich.'}</Text>
 <Input label="E-Mail-Adresse" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email"/>
 <Input label="Passwort" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="current-password"/>
 {error?<Info warning>{error}</Info>:null}

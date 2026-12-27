@@ -12,7 +12,7 @@ export const supabase = configured
       auth: {
         storage: AsyncStorage,
         autoRefreshToken: true,
-        persistSession: true,
+        persistSession: process.env.EXPO_PUBLIC_FF_PILOT !== 'test',
         detectSessionInUrl: false,
       },
     })

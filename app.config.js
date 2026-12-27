@@ -12,6 +12,22 @@ module.exports = ({ config }, env = process.env) => {
        (env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY && env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY === require('./eas.json').build['mfa-staging'].env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY))) {
     throw new Error('Staging configuration in production profile');
   }
+  // Disposable Android pilots remain separate from EAS and production installs.
+  if (env.FF_ANDROID_PILOT) {
+    const demo=env.FF_ANDROID_PILOT==='demo';
+    if ((!demo && env.FF_ANDROID_PILOT!=='test') || demo===staging || env.EAS_BUILD_PROFILE==='production')
+      throw new Error('Pilot configuration mismatch');
+    const suffix=demo?'demo':'pilot';
+    return {...config,name:demo?'Familienfunke Demo':'Familienfunke Test',
+      scheme:'familienfunke-'+suffix,
+      android:{...config.android,package:'de.familienfunke.app.'+suffix,
+        allowBackup:false,blockedPermissions:[
+          'android.permission.RECORD_AUDIO','android.permission.SYSTEM_ALERT_WINDOW',
+          'android.permission.READ_MEDIA_IMAGES','android.permission.READ_MEDIA_VIDEO',
+          'android.permission.READ_EXTERNAL_STORAGE','android.permission.WRITE_EXTERNAL_STORAGE',
+          ...(demo?['android.permission.INTERNET','android.permission.CAMERA','android.permission.POST_NOTIFICATIONS']:[])
+        ]}};
+  }
   if (!staging) {
     return config;
   }
