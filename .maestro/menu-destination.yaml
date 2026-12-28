@@ -5,9 +5,12 @@ appId: de.familienfunke.app
 - inputText: "${SEARCH}"
 - hideKeyboard
 - scrollUntilVisible:
-    element: "${ITEM}"
+    element:
+      id: ".*ff-menu-${SCREEN}$"
     direction: DOWN
-- tapOn: "${ITEM}"
+- assertVisible: "${ITEM}"
+- tapOn:
+    id: ".*ff-menu-${SCREEN}$"
 - extendedWaitUntil:
     visible:
       id: ".*ff-route-${SCREEN}$"

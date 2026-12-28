@@ -51,7 +51,7 @@ const QUICK_ITEMS=[
 const SEARCH_ICONS={sell:'bag',myListings:'bag',favorites:'heart',home:'home',guide:'book',market:'bag',map:'map',discover:'users'};
 function MenuResult({entry,onSelect,activeTab,unread}){
  const {id,title,subtitle}=entry;
- return <Pressable accessibilityRole="button"
+ return <Pressable accessibilityRole="button" testID={'ff-menu-'+id}
    accessibilityLabel={title+(id==='inbox'&&unread>0?', '+unread+' ungelesen':'')}
    accessibilityHint={subtitle+' – Bereich öffnen'}
    accessibilityState={{selected:id===activeTab}}

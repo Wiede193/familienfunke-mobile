@@ -108,7 +108,7 @@ appId: de.familienfunke.app
 - runFlow:
     file: menu-destination.yaml
     env:
-      SEARCH: "Kontakte"
+      SEARCH: "Freundschaften"
       ITEM: "^Kontakte$"
       SCREEN: "contacts"
       SNAPSHOT: "13-Kontakte"
@@ -122,14 +122,14 @@ appId: de.familienfunke.app
 - runFlow:
     file: menu-destination.yaml
     env:
-      SEARCH: "Neuigkeiten"
+      SEARCH: "Neuig"
       ITEM: "^Neuigkeiten.*$"
       SCREEN: "inbox"
       SNAPSHOT: "15-Neuigkeiten"
 - runFlow:
     file: menu-destination.yaml
     env:
-      SEARCH: "Familienkalender"
+      SEARCH: "Wochenkalender"
       ITEM: "^Familienkalender$"
       SCREEN: "calendar"
       SNAPSHOT: "16-Familienkalender"
@@ -213,7 +213,7 @@ appId: de.familienfunke.app
 - runFlow:
     file: menu-destination.yaml
     env:
-      SEARCH: "Elternwissen"
+      SEARCH: "Elternw"
       ITEM: "^Elternwissen$"
       SCREEN: "info"
       SNAPSHOT: "28-Elternwissen"

@@ -20,6 +20,7 @@ module.exports = ({ config }, env = process.env) => {
     const suffix=demo?'demo':'beta';
     return {...config,version:demo?config.version:'1.0.1',name:demo?'Familienfunke Demo':'Familienfunke Beta',
       scheme:'familienfunke-'+suffix,
+      extra:{...config.extra,privacyMode:demo?'offline-demo':'email-otp',betaVersion:demo?config.extra?.betaVersion:'1.0.1-beta.2'},
       android:{...config.android,versionCode:demo?1:2,package:'de.familienfunke.app.'+suffix,
         allowBackup:false,blockedPermissions:[
           'android.permission.RECORD_AUDIO','android.permission.SYSTEM_ALERT_WINDOW',
