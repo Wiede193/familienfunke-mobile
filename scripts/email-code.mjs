@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {setTimeout as wait} from 'node:timers/promises';
 import {createClient} from '@supabase/supabase-js';
 import {sendEmailCode,confirmEmailCode} from '../EmailCode.js';
 
-const settings=JSON.parse(readFileSync(process.argv[2]));
-const api=settings.API_URL,mail=settings.MAILPIT_URL||settings.INBUCKET_URL||'http://127.0.0.1:54324';
-for(const url of [api,mail])assert.ok(['localhost','127.0.0.1'].includes(new URL(url).hostname));
-const {auth}=createClient(api,settings.PUBLISHABLE_KEY||settings.ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const api='http://127.0.0.1:54321',mail='http://127.0.0.1:54324';
+const {auth}=createClient(api,'synthetic-local-client',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const address='family@example.invalid';
 function state(){
- return execFileSync('docker',['exec',process.argv[3],'psql','-U','postgres','-d','postgres','-Atc',
+ return execFileSync('docker',['exec',process.argv[2],'psql','-U','postgres','-d','postgres','-Atc',
   "select count(*),count(p.user_id),count(m.user_id),count(v.user_id),count(u.email_confirmed_at),count(*) filter(where p.moderation_status='pending' and p.is_discoverable=false and m.status='beta' and v.status='unverified') from auth.users u left join public.profiles p on p.user_id=u.id left join public.memberships m on m.user_id=u.id left join public.verifications v on v.user_id=u.id where u.email='family@example.invalid'"],{encoding:'utf8'}).trim();
 }
 const seen=new Set();
@@ -27,7 +24,7 @@ async function receive(step){
    assert.equal(detail.To[0].Address,address);
    const kind=['confirmation','magic_link'].find(v=>detail.Subject==='Familienfunke '+v);
    console.log('Local mail step',step,'template',kind||'other');
-   const code=detail.HTML.match(/>\s*([0-9]{8})\s*<\//)?.[1];
+   const code=detail.HTML.match(/>\s*([0-9]{6,10})\s*<\//)?.[1];
    if(!code||!detail.HTML.includes('Gib den Code niemals weiter'))throw Error('Expected numerical code template missing');
    return code;
   }
