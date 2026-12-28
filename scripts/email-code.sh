@@ -2,10 +2,13 @@
 # No secrets, no project link, no remote mailbox. Local Supabase only.
 set -euo pipefail
 root=$PWD
-work=$(mktemp -d)
+work=$(mktemp -d -t ffmailXXXXXXXX)
 cd "$work"
-supabase init
-cp -R "$root/supabase/templates" supabase/
+supabase --version
+supabase init --workdir "$work"
+test -f supabase/config.toml
+mkdir -p supabase/templates
+cp "$root"/supabase/templates/*.html supabase/templates/
 python3 - <<'PY'
 import re, pathlib
 p=pathlib.Path('supabase/config.toml')

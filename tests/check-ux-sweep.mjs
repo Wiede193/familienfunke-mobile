@@ -102,7 +102,7 @@ assert.match(app,/<FamilyDateFields title="Wann findet die Aktivität statt\?"/)
 assert.match(app,/<FamilyDateFields title="Veranstaltungstermin auswählen"/);
 assert.doesNotMatch(dateFields,/Math\.random|fetch\(|supabase/);
 
-assert.match(read('AboutAndHelp.jsx'),/geschlossene Testversion/);
+assert.match(read('AboutAndHelp.jsx'),/Wie registriere ich mich/);
 assert.match(app,/Registriere dich oder melde dich an/);
 assert.match(app,/Ich habe einen Code/);
 assert.match(app,/Code erneut senden/);
