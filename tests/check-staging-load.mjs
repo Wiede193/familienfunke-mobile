@@ -161,15 +161,18 @@ test('staff and unconfirmed eligibility stop before member reads and sign out',a
  }
 });
 
-import {assertInviteOnly} from '../StagingAcceptanceCore.mjs';
-test('invite-only check needs explicit positive settings before sign-in',async()=>{
+import {assertEmailRegistration} from '../StagingAcceptanceCore.mjs';
+test('email registration check needs explicit positive settings before sign-in',async()=>{
  const url='https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co';
- await assertInviteOnly(url,stagingKey,async(target,options)=>{
+ await assertEmailRegistration(url,stagingKey,async(target,options)=>{
   assert.equal(target,url+'/auth/v1/settings');assert.equal(options.redirect,'error');
-  return {ok:true,json:async()=>({disable_signup:true})};
+  return {ok:true,json:async()=>({disable_signup:false,external:{email:true},mailer_autoconfirm:false})};
  });
- for(const value of [false,null,undefined,'true']){
-  await assert.rejects(assertInviteOnly(url,stagingKey,async()=>({ok:true,json:async()=>({disable_signup:value})})),/Invite-only/);
+ for(const value of [true,null,undefined,'false']){
+  await assert.rejects(assertEmailRegistration(url,stagingKey,async()=>({ok:true,json:async()=>({disable_signup:value,external:{email:true},mailer_autoconfirm:false})})),/Email confirmation/);
  }
- await assert.rejects(assertInviteOnly(url,stagingKey,async()=>{throw Error('offline');}),/Invite-only/);
+ for(const settings of [{disable_signup:false},{disable_signup:false,external:{email:true},mailer_autoconfirm:true},{disable_signup:false,external:{email:false},mailer_autoconfirm:false}]){
+  await assert.rejects(assertEmailRegistration(url,stagingKey,async()=>({ok:true,json:async()=>settings})),/Email confirmation/);
+ }
+ await assert.rejects(assertEmailRegistration(url,stagingKey,async()=>{throw Error('offline');}),/Email confirmation/);
 });

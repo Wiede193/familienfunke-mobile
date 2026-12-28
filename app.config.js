@@ -17,10 +17,10 @@ module.exports = ({ config }, env = process.env) => {
     const demo=env.FF_ANDROID_PILOT==='demo';
     if ((!demo && env.FF_ANDROID_PILOT!=='test') || demo===staging || env.EAS_BUILD_PROFILE==='production')
       throw new Error('Pilot configuration mismatch');
-    const suffix=demo?'demo':'pilot';
-    return {...config,name:demo?'Familienfunke Demo':'Familienfunke Test',
+    const suffix=demo?'demo':'beta';
+    return {...config,version:demo?config.version:'1.0.1',name:demo?'Familienfunke Demo':'Familienfunke Beta',
       scheme:'familienfunke-'+suffix,
-      android:{...config.android,package:'de.familienfunke.app.'+suffix,
+      android:{...config.android,versionCode:demo?1:2,package:'de.familienfunke.app.'+suffix,
         allowBackup:false,blockedPermissions:[
           'android.permission.RECORD_AUDIO','android.permission.SYSTEM_ALERT_WINDOW',
           'android.permission.READ_MEDIA_IMAGES','android.permission.READ_MEDIA_VIDEO',

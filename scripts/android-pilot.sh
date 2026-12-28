@@ -6,7 +6,7 @@ case "$FF_ANDROID_PILOT" in
     export EXPO_PUBLIC_FF_STAGING_ONLY=1
     export EXPO_PUBLIC_SUPABASE_URL="$(node -p "require('./eas.json').build['mfa-staging'].env.EXPO_PUBLIC_SUPABASE_URL")"
     export EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$(node -p "require('./eas.json').build['mfa-staging'].env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY")"
-    id=de.familienfunke.app.pilot
+    id=de.familienfunke.app.beta
     ;;
   demo)
     cp qa-fixtures/supabase-member.js supabase.js
@@ -38,6 +38,9 @@ else
   unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/pilot.bundle"
   grep -aFq "$EXPO_PUBLIC_SUPABASE_URL" "$RUNNER_TEMP/pilot.bundle"
   grep -aFq "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" "$RUNNER_TEMP/pilot.bundle"
+  grep -aFq 'signInWithOtp' "$RUNNER_TEMP/pilot.bundle"
+  grep -aFq 'verifyOtp' "$RUNNER_TEMP/pilot.bundle"
+  grep -F 'android.permission.INTERNET' pilot-output/manifest.txt
   if grep -aEq 'cycqdhjvbikrlzgliloo|QA fixture: unsupported' "$RUNNER_TEMP/pilot.bundle"; then exit 1; fi
 fi
 git rev-parse HEAD > pilot-output/checkout.txt

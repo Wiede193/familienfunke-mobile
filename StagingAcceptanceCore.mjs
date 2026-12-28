@@ -47,12 +47,14 @@ export async function assertTestMember(client){
  if(error||data!==true)throw Error('Non-staff beta account required');
 }
 
-// CONFIG_ONLY stays offline. A live group run additionally needs invite-only Auth.
-export async function assertInviteOnly(url,key,request=fetch){
+// CONFIG_ONLY stays offline. A live group run additionally needs confirmed email registration.
+export async function assertEmailRegistration(url,key,request=fetch){
  if(url!=='https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co'||key!==stagingKey)throw Error('Acceptance project is not designated staging');
  try{
   const response=await request(url+'/auth/v1/settings',{headers:{apikey:key},redirect:'error',signal:AbortSignal.timeout(12000)});
-  if(response.ok&&(await response.json())?.disable_signup===true)return;
+  if(!response.ok)throw Error();
+  const settings=await response.json();
+  if(settings?.disable_signup===false&&settings.external?.email===true&&settings.mailer_autoconfirm===false)return;
  }catch{}
- throw Error('Invite-only staging not confirmed');
+ throw Error('Email confirmation settings not confirmed');
 }

@@ -3,7 +3,7 @@
 // FF_STAGE_USERS_JSON contains exactly three designated test identities, never production credentials.
 import {createClient} from '@supabase/supabase-js';
 import {requireStagingTarget,parseLoadSettings,readonlyScenarios,summarizeLoad,createReadRateGate} from '../StagingLoadCore.mjs';
-import {assertInviteOnly,validatePreflightConfig,assertTestMember,assertSessionIdentity} from '../StagingAcceptanceCore.mjs';
+import {assertEmailRegistration,validatePreflightConfig,assertTestMember,assertSessionIdentity} from '../StagingAcceptanceCore.mjs';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const boundedFetch=(input,init={})=>fetch(input,{...init,redirect:'error',signal:init.signal?AbortSignal.any([init.signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000)});
 async function main(){
@@ -11,7 +11,7 @@ async function main(){
  const origin=requireStagingTarget(env);
  const {url,key,creds}=validatePreflightConfig(env);
  if(url!==origin||env.FF_STAGE_LOAD_CONFIRM!=='SYNTHETIC_READ_LOAD_ONLY')throw Error('Load confirmation missing');
- await assertInviteOnly(url,key);
+ await assertEmailRegistration(url,key);
  const settings=parseLoadSettings(env);
  const scenarioNames=readonlyScenarios(creds[0].user_id).map(s=>s.name);
  const sampleBudget=Math.floor(settings.durationSeconds*1000/Math.ceil(1000/settings.requestsPerSecond));
@@ -76,7 +76,7 @@ async function main(){
 }
 main().catch(e=>{
  // Do not emit exception details, which may contain URLs or credentials.
- const allowed=new Set(['Invite-only staging not confirmed','Non-staff beta account required','Load confirmation missing','Read request budget outside approved bounds','Synthetic staging login rejected','Authenticated identity differs from designated test account','Server identity not confirmed','Preflight read failed; no load started','Test session cleanup not confirmed','Three explicitly designated synthetic accounts with exact user IDs required','Acceptance project is not designated staging','Read-only confirmation missing','Distinct test identities required','PRODUCTION is forbidden as a load-test target.']);
+ const allowed=new Set(['Email confirmation settings not confirmed','Non-staff beta account required','Load confirmation missing','Read request budget outside approved bounds','Synthetic staging login rejected','Authenticated identity differs from designated test account','Server identity not confirmed','Preflight read failed; no load started','Test session cleanup not confirmed','Three explicitly designated synthetic accounts with exact user IDs required','Acceptance project is not designated staging','Read-only confirmation missing','Distinct test identities required','PRODUCTION is forbidden as a load-test target.']);
  console.error('Staging load failed: '+(allowed.has(e?.message)?e.message:'Configuration or request failed (details withheld).'));
  process.exitCode=1;
 });

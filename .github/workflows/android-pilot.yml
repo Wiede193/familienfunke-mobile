@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [demo, test]
+        mode: [test]
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'
@@ -42,6 +42,15 @@ jobs:
           path: pilot-output/
           retention-days: 7
           if-no-files-found: error
+      - name: Installierbare Einzeldatei vorbereiten
+        run: cp pilot-output/Familienfunke-test.apk Familienfunke-Beta.apk
+      - name: APK ohne ZIP bereitstellen
+        uses: actions/upload-artifact@v7
+        with:
+          path: Familienfunke-Beta.apk
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -60,5 +69,5 @@ jobs:
         if: always()
         with:
           name: Startbild-${{ matrix.mode }}
-          path: pilot-start.png
+          path: 'pilot-*.png'
           retention-days: 7

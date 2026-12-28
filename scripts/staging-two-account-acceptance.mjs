@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Live, low-volume integration test. Synthetic staging accounts ONLY.
 // Run once per fresh triple; contacts/market rows are retained for inspection.
-import {assertInviteOnly,validateAcceptanceConfig, assertTestMember,assertSessionIdentity, storageDenied} from '../StagingAcceptanceCore.mjs';
+import {assertEmailRegistration,validateAcceptanceConfig, assertTestMember,assertSessionIdentity, storageDenied} from '../StagingAcceptanceCore.mjs';
 import {createClient} from '@supabase/supabase-js';
 import {randomUUID} from 'node:crypto';
 
@@ -15,7 +15,7 @@ const jpeg=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQN
 
 async function run(){
  const {url,key,creds}=validateAcceptanceConfig(env);
- await assertInviteOnly(url,key);
+ await assertEmailRegistration(url,key);
  const clients=creds.map(()=>createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}));
  let accounts=[];
  try{

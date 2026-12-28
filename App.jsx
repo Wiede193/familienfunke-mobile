@@ -1,3 +1,4 @@
+import { emailAddress, codeDigits, sendEmailCode, confirmEmailCode, emailCodeMessage } from './EmailCode';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 ActivityIndicator, Alert, AppState, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking,
@@ -95,7 +96,7 @@ const eqId = (a,b) => !!a && a===b;
 const givenDate = (str,time) => { const date = new Date(`${str}T${time}:00`); return isNaN(date.getTime())?null:date; };
 const humanError = (e) => {
 const msg = errorMessage(e);
-if (/invalid login credentials/i.test(msg)) return 'E-Mail oder Passwort stimmen nicht. Bitte prüfe deine Zugangsdaten.';
+if (/invalid login credentials/i.test(msg)) return 'Bitte prüfe deine E-Mail-Adresse und den aktuellen Code.';
 if (/email not confirmed/i.test(msg)) return 'Deine E-Mail-Adresse ist noch nicht bestätigt.';
 if (/row-level security|permission denied|policy/i.test(msg)) return 'Diese Aktion ist noch nicht freigegeben oder durch die Sicherheitsregeln gesperrt.';
 if (/FF_CONTACT_ALREADY_CLOSED/.test(msg)) return 'Diese Kontaktanfrage wurde bereits abgeschlossen. Eine neue Anfrage ist derzeit nicht möglich.';
@@ -195,7 +196,7 @@ function Input({label,multiline=false,style,onFocus,onBlur,helpText,errorText,..
  const maxLength=props.maxLength;
  return <View style={[{marginBottom:14},style]}>
    <Text style={[styles.label,focused&&{color:C.accentDark}]}>{label}</Text>
-   <TextInput accessibilityLabel={label} placeholderTextColor={C.muted}
+   <TextInput accessibilityLabel={label} accessibilityHint={errorText||helpText} placeholderTextColor={C.muted}
      style={[styles.input,focused&&styles.inputFocused,
        !!errorText&&styles.inputInvalid,
        multiline&&{minHeight:100,textAlignVertical:'top',paddingTop:12}]}
@@ -203,7 +204,7 @@ function Input({label,multiline=false,style,onFocus,onBlur,helpText,errorText,..
      {...props}
      onFocus={event=>{setFocused(true);onFocus?.(event);}}
      onBlur={event=>{setFocused(false);onBlur?.(event);}}/>
-   {errorText?<Text accessibilityRole="alert" style={styles.inputError}>{errorText}</Text>:null}
+   {errorText?<Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.inputError}>{errorText}</Text>:null}
    {(helpText||focused&&maxLength)?<View style={styles.inputFoot}>
      {helpText?<Text style={styles.inputHint}>{helpText}</Text>:<View style={{flex:1}}/>}
      {focused&&maxLength?<Text style={styles.inputCounter}>{length}/{maxLength}</Text>:null}
@@ -235,39 +236,84 @@ return <View style={{marginBottom:15}}>
 }
 function Blank({title,body,icon='heart',actionLabel,onAction}) {return <FamilyEmptyState title={title} description={body} icon={icon} actionLabel={actionLabel} onAction={onAction}/>;}
 function Login({error,setError,onHelp}) {
-const [email,setEmail]=useState('');
-const [password,setPassword]=useState('');
-const [busy,setBusy]=useState(false);
-const signInLock=useRef(false);
-async function submit() {
- if(signInLock.current)return;
- if (!email.includes('@')||!password) return setError('Bitte E-Mail und Passwort eingeben.');
- signInLock.current=true;
- setBusy(true);setError('');
- try{
-   const {error:e}=await supabase.auth.signInWithPassword({email:email.trim(),password});
-   if(e)setError(humanError(e));
- }catch(e){setError(humanError(e));}
- finally{signInLock.current=false;setBusy(false);}
+ const [email,setEmail]=useState('');
+ const [target,setTarget]=useState('');
+ const [code,setCode]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [last,setLast]=useState(null);
+ const [seconds,setSeconds]=useState(0);
+ const signInLock=useRef(false);
+ const {fontScale,width}=useWindowDimensions();
+ const compact=fontScale>1.3||width<365;
+ const waiting=seconds>0&&last?.address===emailAddress(email).toLowerCase();
+ useEffect(()=>{
+   if(!last)return;
+   function tick(){
+     const left=Math.max(0,Math.ceil((last.until-Date.now())/1000));
+     setSeconds(left);
+     if(!left)clearInterval(timer);
+   }
+   const timer=setInterval(tick,1000);
+   tick();
+   return ()=>clearInterval(timer);
+ },[last]);
+ function switchStep(next){
+   Keyboard.dismiss();setError('');setCode('');setTarget(next);
+ }
+ async function submit(action){
+   if(signInLock.current)return;
+   const address=emailAddress(target||email);
+   const verify=action==='verify';
+   if(!address)return setError('Bitte gib eine gültige E-Mail-Adresse ein.');
+   if(action==='resume')return switchStep(address);
+   if(verify&&!codeDigits(code))return setError('Gib die 6 bis 10 Ziffern aus der E-Mail ein.');
+   if(!verify&&waiting)return;
+   signInLock.current=true;
+   setBusy(true);setError('');Keyboard.dismiss();
+   try{
+     if(verify)await confirmEmailCode(supabase.auth,address,code);
+     else{
+       await sendEmailCode(supabase.auth,address);
+       setSeconds(60);setLast({address:address.toLowerCase(),until:Date.now()+60000});
+       switchStep(address);
+     }
+   }catch(e){setError(emailCodeMessage(e,verify));}
+   finally{signInLock.current=false;setBusy(false);}
+ }
+ return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
+  <ScrollView key={target?'verify':'email'} contentContainerStyle={[styles.loginPage,compact&&{padding:12}]} keyboardShouldPersistTaps="handled">
+   <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.loginMark}>
+     <FamilyIcon name="heart" size={38} color="#943F3B"/>
+   </View>
+   <Text style={[styles.brand,compact&&{fontSize:Math.min(26,(width-34)/(7.7*fontScale))}]}>Familienfunke<Text style={{color:C.coralDeep}}>.</Text></Text>
+   {!target&&!compact?<Text style={styles.tagline}>Aus Nachbarschaft wird Freundschaft.</Text>:null}
+   <Card style={{width:'100%',maxWidth:500,padding:compact?15:22,marginTop:20}}>
+    <Text accessibilityRole="header" style={[styles.h,compact&&{fontSize:21}]}>{target?'Code eingeben':'Willkommen!'}</Text>
+    <Text accessibilityLiveRegion="polite" style={[styles.sub,{marginBottom:16}]}>{target?
+      'Nutze den neuesten Code aus der E-Mail an '+target+'.':
+      'Registriere dich oder melde dich an. Wir schicken dir einen Code per E-Mail.'}</Text>
+    {target?<Input label="E-Mail-Code" keyboardType="number-pad" autoCorrect={false} autoCapitalize="none"
+       value={code} editable={!busy} autoComplete={Platform.OS==='ios'?'one-time-code':'off'}
+       onChangeText={value=>{setCode(value);setError('');}} errorText={error}
+       onSubmitEditing={()=>submit('verify')} returnKeyType="done"/>:
+      <Input label="E-Mail-Adresse" value={email} onChangeText={value=>{setEmail(value);setError('');}}
+       keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!busy}
+       errorText={error} onSubmitEditing={()=>submit('send')} returnKeyType="send"/>}
+    <Button title={busy?'Bitte warten …':target?'Code bestätigen':'Code anfordern'} disabled={busy||(!target&&waiting)}
+      onPress={()=>submit(target?'verify':'send')}/>
+    {waiting?<Text style={[styles.sub,{textAlign:'center'}]}>Neuer Code in {seconds} s</Text>:null}
+    <View style={{marginTop:10,gap:8}}>
+      {target?<><Button title="Code erneut senden" mode="outline" disabled={busy||waiting} onPress={()=>submit('send')}/>
+        <Button title="Adresse ändern" mode="ghost" disabled={busy} onPress={()=>switchStep('')}/></>:
+        <Button title="Ich habe einen Code" mode="outline" onPress={()=>submit('resume')} disabled={busy}/>}
+      <Button title="Hilfe zur Anmeldung" mode="ghost" onPress={onHelp} disabled={busy}/>
+    </View>
+   </Card>
+   {process.env.EXPO_PUBLIC_FF_PILOT==='test'?<Text style={[styles.sub,{textAlign:'center',maxWidth:455,marginTop:14}]}>Interner Test · Nutze eine erreichbare E-Mail-Adresse. Verwende sonst nur erfundene Daten und keine privaten Fotos.</Text>:null}
+  </ScrollView>
+ </KeyboardAvoidingView>;
 }
-return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
-<ScrollView contentContainerStyle={styles.loginPage} keyboardShouldPersistTaps="handled">
-<View style={styles.loginMark}><Text style={{fontSize:52,color:"#9A4A43"}}>♥</Text></View>
-<Text style={styles.brand}>Familienfunke<Text style={{color:C.coral}}>.</Text></Text>
-<Text style={styles.tagline}>Aus Nachbarschaft wird Freundschaft.</Text>
-<View style={{height:28}}/>
-<Card style={{width:'100%',padding:23}}>
-<Text style={styles.h}>Willkommen zurück!</Text>
-<Text style={[styles.sub,{marginBottom:21}]}>{process.env.EXPO_PUBLIC_FF_PILOT==='test'?'Interner Test · Nur das zugewiesene Testkonto und erfundene Daten verwenden. Keine echten Familienfotos hochladen.':'Deine Familien-Community. Die Testphase ist derzeit nur mit bereits eingerichtetem Konto zugänglich.'}</Text>
-<Input label="E-Mail-Adresse" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email"/>
-<Input label="Passwort" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="current-password"/>
-{error?<Info warning>{error}</Info>:null}
-<Button title={busy?'Anmeldung läuft …':'Anmelden'} disabled={busy} onPress={submit}/>
-<View style={{marginTop:12}}><Button title="Anmeldung, Einladung & Hilfe" mode="ghost" onPress={onHelp}/></View>
-</Card>
-</ScrollView>
-</KeyboardAvoidingView>;
-}
+
 const EMPTY_DISCOVER_FILTERS=Object.freeze({query:'',interest:'Alle',onlyRegion:false,onlyShared:false,mode:'list',cardIndex:0});
 
 export default function App() {
@@ -700,7 +746,7 @@ function dismissWelcome(){
       .catch(()=>Alert.alert('Hinweis','Die Einstellung konnte auf diesem Gerät nicht gespeichert werden. Die Begrüßung könnte beim nächsten Start erneut erscheinen.'));
   }
 }
-const active=verification?.status==='verified'&&myProfile?.moderation_status==='approved'&&membership?.status!=='suspended';
+const active=verification?.status==='verified'&&myProfile?.moderation_status==='approved'&&!!membership?.status&&membership.status!=='suspended';
 const blocked=(uid)=>db.blocks.some(b=>b.blocker_id===me&&b.blocked_id===uid);
 const findName=(uid)=>db.profiles.find(p=>p.user_id===uid)?.display_name||'Familienprofil';
 const otherSide=(contact)=>contact.sender_id===me?contact.recipient_id:contact.sender_id;
@@ -853,10 +899,6 @@ Alert.alert('Kontakt blockieren?','Die Person kann dir dann keine neuen Nachrich
 ]);
 }
 async function unblockUser(uid){return execute(async()=>assertResult(await supabase.from('blocks').delete().eq('blocker_id',me).eq('blocked_id',uid)),'Blockierung aufgehoben.');}
-async function changePassword(password){
-if(password.length<12)throw new Error('Das Passwort braucht mindestens 12 Zeichen.');
-return executeEvent(async()=>assertResult(await supabase.auth.updateUser({password})),'Passwort geändert.');
-}
 function openInbox(){
   if(tab!=='inbox')setInboxReturnTab(tab==='push'?'more':tab);
   setDetailFamily(null);setSelectedContact(null);setShowInfo(false);
@@ -998,11 +1040,12 @@ if(session===undefined||(me&&renderOwner!==me))return <View style={styles.center
 if(!me&&introPhase==='checking')return <View style={styles.center}><ActivityIndicator color={C.accent}/></View>;
 if(!me&&introPhase==='intro')return <SparkleIntro onFinish={finishLoginSpark}/>;
 if(!me)return <SafeAreaView style={styles.screen}><ExpoStatusBar style="dark"/>
-{showLoginHelp?<><View style={styles.topBar}>
+<Login error={error} setError={setError} onHelp={()=>setShowLoginHelp(true)}/>
+<Modal visible={showLoginHelp} animationType="none" onRequestClose={()=>setShowLoginHelp(false)}>
+<SafeAreaView style={styles.screen} accessibilityViewIsModal><View style={styles.topBar}>
   <View style={{flex:1}}><Text style={styles.smallBrand}>Familienfunke.</Text><Text style={styles.topHint}>Hilfe zur Anmeldung</Text></View>
   <Button title="← Zur Anmeldung" small mode="ghost" onPress={()=>setShowLoginHelp(false)}/>
-</View><TechnicalHelpScreen initialCategory="Anmeldung & Konto"/></>:
-<Login error={error} setError={setError} onHelp={()=>setShowLoginHelp(true)}/>}
+</View><TechnicalHelpScreen initialCategory="Anmeldung & Konto"/></SafeAreaView></Modal>
 </SafeAreaView>;
 const EXTRA_TITLES={tv:'Familienfunke TV',play:'Familienzeit',calendar:'Mein Familienkalender',savedSearches:'Suchaufträge',contacts:'Kontakte',chat:'Nachrichten',profile:'Profil',events:'Treffen',inclusion:'Inklusion',partners:'Kita & Partnerwelt',aboutApp:'Über uns',help:'Hilfe & FAQ',push:'Benachrichtigungen',inbox:'Neuigkeiten',outing:'Ausflugsplaner',healthy:'Sport & Gesundheit',decisions:'Beschlüsse einfach erklärt',more:'Weitere Bereiche'};
 const selectedMainTab=TABS.some(t=>t[0]===tab)?tab:(TABS.some(t=>t[0]===extraReturnTab)?extraReturnTab:null);
@@ -1217,7 +1260,7 @@ save={(value)=>execute(async()=>{
 uploadPhoto={(asset,caption)=>uploadProfilePhoto(asset,caption,me,executePhoto)}
 reportPhoto={(id)=>report('photo',id)} deletePhoto={(id)=>deleteProfilePhoto(id,me,db.photos,executePhoto)}
 blocks={db.blocks} onUnblock={unblockUser}
-changePassword={changePassword} onDirtyChange={setProfileDirty} openTVTopics={()=>guardProfileExit(()=>{setExtraReturnTab('profile');setTab('tv');})} openInfo={()=>guardProfileExit(()=>setShowInfo(true))} signOut={()=>guardProfileExit(()=>signOutWithPush(me).catch(()=>Alert.alert('Abmeldung nicht bestätigt','Die Geräteabmeldung konnte nicht bestätigt werden. Bitte prüfe die Verbindung und versuche es erneut. Bei Bedarf deaktiviere Benachrichtigungen in den Systemeinstellungen.')))}/>}
+onDirtyChange={setProfileDirty} openTVTopics={()=>guardProfileExit(()=>{setExtraReturnTab('profile');setTab('tv');})} openInfo={()=>guardProfileExit(()=>setShowInfo(true))} signOut={()=>guardProfileExit(()=>signOutWithPush(me).catch(()=>Alert.alert('Abmeldung nicht bestätigt','Die Geräteabmeldung konnte nicht bestätigt werden. Bitte prüfe die Verbindung und versuche es erneut. Bei Bedarf deaktiviere Benachrichtigungen in den Systemeinstellungen.')))}/>}
 </GentleReveal>
 </KeyboardAvoidingView>
 {!selectedContact&&!detailFamily&&!showInfo?<View style={styles.tabBar}>
@@ -3508,12 +3551,11 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
  </>:null}
 </ScrollView>;
 }
-function ProfileScreen({userId,profile,verification,membership,active,photos,photosUrls,busy,photoBusy,photoBusyMore,photoHasMore,photoLoadError,loadMorePhotos,retryPhotos,save,uploadPhoto,deletePhoto,reportPhoto,blocks,onUnblock,changePassword,onDirtyChange,openInfo,openTVTopics,signOut}){
+function ProfileScreen({userId,profile,verification,membership,active,photos,photosUrls,busy,photoBusy,photoBusyMore,photoHasMore,photoLoadError,loadMorePhotos,retryPhotos,save,uploadPhoto,deletePhoto,reportPhoto,blocks,onUnblock,onDirtyChange,openInfo,openTVTopics,signOut}){
 const [form,setForm]=useState(blankProfile);
 const [photoCaption,setPhotoCaption]=useState('');
 const [selectedPhoto,setSelectedPhoto]=useState(null);
 const [photoPickerBusy,setPhotoPickerBusy]=useState(false);
-const [newPassword,setNewPassword]=useState('');
 const [profileSection,setProfileSection]=useState('about');
 const [previewOpen,setPreviewOpen]=useState(false);
 const [customOpen,setCustomOpen]=useState(false);
@@ -3527,7 +3569,7 @@ const dirty=!!profile&&(form.display_name!==String(initialProfile.display_name||
  form.about!==String(initialProfile.about||'')||
  !!form.is_discoverable!==!!initialProfile.is_discoverable||
  JSON.stringify(form.interests||[])!==JSON.stringify(Array.isArray(initialProfile.interests)?initialProfile.interests:[])||
- !!selectedPhoto||!!photoCaption||!!newPassword||!!customInterest.trim());
+ !!selectedPhoto||!!photoCaption||!!customInterest.trim());
 useEffect(()=>{onDirtyChange?.(dirty);},[dirty,onDirtyChange]);
 function switchSection(next){
  if(next===profileSection)return;
@@ -3562,7 +3604,6 @@ function addCustomInterest(){
  setForm(f=>({...f,interests:addFamilyInterest(f.interests,value)}));
  setCustomInterest('');setInterestQuery('');setCustomOpen(false);
 }
-async function updatePassword(){if(newPassword.length<12)return Alert.alert('Passwort','Bitte mindestens 12 Zeichen verwenden.');const ok=await changePassword(newPassword);if(ok)setNewPassword('');}
 async function selectDraftPhoto(){
   if(busy||photoPickerBusy)return;
   setPhotoPickerBusy(true);
@@ -3596,7 +3637,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 <Row style={{justifyContent:'space-between',flexWrap:'wrap',rowGap:2,marginBottom:6}}><Text style={styles.label}>Profil gestalten</Text><Text style={[styles.micro,{flexShrink:1}]}>{completed} von 4 Angaben</Text></Row>
 <View style={styles.progressTrack}><View style={[styles.progressFill,{width:(completed*25)+'%'}]}/></View>
 </View>
-{!active?<Info warning>Neue Profilangaben werden manuell geprüft. Die Foto-/Videoverifizierung folgt erst in einer späteren Version.</Info>:null}
+{!active?<Info warning>Deine E-Mail ist bestätigt. Speichere dein Profil und melde dich bei der Testleitung. Für Kontakte, Chats und Inserate müssen Alter und Profil persönlich freigegeben werden.</Info>:null}
 <Pressable accessibilityRole="button" accessibilityState={{expanded:previewOpen}} onPress={()=>setPreviewOpen(v=>!v)} style={{minHeight:48,marginTop:10,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:8}}><Text style={[styles.label,{flex:1,marginBottom:0}]}>Euer Steckbrief – Vorschau</Text><FamilyIcon name={previewOpen?'chevron-up':'chevron-down'} size={20}/></Pressable>
 {previewOpen?<View style={{...UI.card,padding:14}}>
  <Text style={[styles.micro,{marginTop:4,marginBottom:9}]}>So könnten eure freiwilligen Angaben nach Freigabe aussehen.</Text>
@@ -3689,8 +3730,7 @@ return <ScrollView style={styles.scroll} contentContainerStyle={styles.content} 
 </>:null}
 {profileSection==='security'?<><Card style={{marginTop:13}}><Text style={styles.sectionTitle}>Sicherheit und Einstellungen</Text>
 <Button title="Elternwissen öffnen" mode="outline" onPress={openInfo}/>
-<Text style={[styles.label,{marginTop:18}]}>Passwort ändern</Text><Input label="Neues Passwort (mindestens 12 Zeichen)" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none"/>
-<Button title="Passwort ändern" small mode="outline" disabled={busy||newPassword.length<12} onPress={updatePassword}/>
+<Info>Du meldest dich mit einem Einmalcode per E-Mail an. Du musst kein Passwort festlegen. Gib deinen Code niemals weiter.</Info>
 <BlockedAccountsPanel userId={userId} disabled={busy} onUnblock={onUnblock}/>
 <View style={{height:16}}/><Button title="Abmelden" mode="ghost" onPress={signOut}/>
 </Card>
@@ -3784,13 +3824,13 @@ scroll:{flex:1},content:{padding:19,paddingBottom:40},
 brand:{fontSize:33,fontWeight:'900',color:C.ink,letterSpacing:-1.15,textAlign:'center'},
 smallBrand:{fontSize:19,fontWeight:'900',color:C.ink,letterSpacing:-.7},tagline:{fontSize:15,color:C.muted,textAlign:'center',marginTop:9},
 loginPage:{flexGrow:1,alignItems:'center',justifyContent:'center',padding:20,backgroundColor:C.bg},
-loginMark:{width:95,height:95,borderRadius:31,backgroundColor:C.sun,alignItems:'center',justifyContent:'center',marginBottom:22,transform:[{rotate:'-7deg'}]},
+loginMark:{width:66,height:66,borderRadius:22,backgroundColor:C.sun,alignItems:'center',justifyContent:'center',marginBottom:11,transform:[{rotate:'-7deg'}]},
 topBar:{minHeight:64,borderBottomWidth:1,borderBottomColor:C.line,backgroundColor:C.white,paddingHorizontal:12,flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:6,paddingVertical:8},
-headerMenuButton:{minWidth:44,minHeight:44,paddingHorizontal:8,flexDirection:'row',gap:3,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:C.mint},
+headerMenuButton:{minWidth:48,minHeight:48,paddingHorizontal:8,flexDirection:'row',gap:3,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:C.mint},
 headerMenuLabel:{fontSize:12.5,fontWeight:'800',color:C.accentDark},
 headerBackButton:{minHeight:48,minWidth:83,paddingHorizontal:9,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,borderRadius:13,borderWidth:1.5,borderColor:C.accentDark,backgroundColor:C.sunPale},
 headerBackArrow:{fontSize:33,lineHeight:35,color:C.accentDark,fontWeight:'800'},headerBackLabel:{fontSize:15,color:C.accentDark,fontWeight:'800'},
-inboxBell:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:14,backgroundColor:C.sunPale},
+inboxBell:{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:14,backgroundColor:C.sunPale},
 inboxBadge:{position:'absolute',top:0,right:0,backgroundColor:C.accentDark,minWidth:20,borderRadius:12,paddingHorizontal:4,paddingVertical:2},
 inboxBadgeText:{fontSize:12,fontWeight:'900',color:C.white,textAlign:'center'},
 headerIdentity:{flex:1,minWidth:125,flexDirection:'row',alignItems:'center',gap:6},
@@ -3817,7 +3857,7 @@ micro:{fontSize:14,color:C.muted,lineHeight:17},
 sectionTitle:{fontSize:18,color:C.ink,fontWeight:'800',marginBottom:13},
 cardTitle:{fontSize:17,fontWeight:'800',color:C.ink},
 label:{fontSize:14,color:C.ink,fontWeight:'800',marginBottom:8},
-input:{...UI.field,
+input:{...UI.field,borderColor:C.muted,
    paddingHorizontal:15,paddingVertical:13,fontSize:16,color:C.ink,minHeight:52},
  inputFocused:{borderColor:C.accentDark,borderWidth:2,backgroundColor:'#FAFFF9'},
  inputInvalid:{borderColor:C.danger},
@@ -3828,9 +3868,9 @@ input:{...UI.field,
 button:{minHeight:52,paddingHorizontal:18,paddingVertical:12,borderRadius:R.button,justifyContent:'center',alignItems:'center',flexDirection:'row'},
 buttonPress:{transform:[{scale:.985}],opacity:.89},
 button_primary:{backgroundColor:UI.primary.backgroundColor},button_outline:{backgroundColor:UI.secondary.backgroundColor,borderColor:UI.secondary.borderColor,borderWidth:UI.secondary.borderWidth},
-button_ghost:{backgroundColor:C.pale},buttonSmall:{minHeight:44,paddingVertical:9,paddingHorizontal:13},
+button_ghost:{backgroundColor:C.pale},buttonSmall:{minHeight:48,paddingVertical:9,paddingHorizontal:13},
 buttonText:{color:C.white,fontSize:15,fontWeight:'800',textAlign:'center',flexShrink:1},buttonTextDark:{color:C.accentDark},
-chip:{minHeight:46,justifyContent:'center',borderRadius:50,borderWidth:1,borderColor:'#CBE8E2',backgroundColor:C.pale,paddingHorizontal:14,paddingVertical:8},
+chip:{minHeight:48,maxWidth:'100%',justifyContent:'center',borderRadius:50,borderWidth:1,borderColor:'#CBE8E2',backgroundColor:C.pale,paddingHorizontal:14,paddingVertical:8},
 chipSelected:{backgroundColor:C.accentDark,borderColor:C.accentDark},chipText:{color:C.accentDark,fontSize:14,fontWeight:'800'},
 chipsRow:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12},
 info:{backgroundColor:C.pale,borderRadius:18,paddingHorizontal:14,paddingVertical:14,

@@ -11,7 +11,7 @@ export const MENU_ENTRY_AREAS = Object.freeze([
  {id:'guide',title:'Wissen & Anträge',subtitle:'Hilfen, Wegweiser und Anlaufstellen',keywords:'wissen ratgeber elterngeld kindergeld kinderzuschlag amt behörde antrag formulare'}
 ]);
 const ALIASES={
- profile:'einstellungen profil bearbeiten name hobbies hobbys avatar foto passwort ändern sicherheit blockieren sperren sichtbarkeit datenschutz',
+ profile:'einstellungen profil bearbeiten name hobbies hobbys avatar foto passwort email code einmalcode anmeldung ändern sicherheit blockieren sperren sichtbarkeit datenschutz',
  contacts:'kontaktanfrage freundschaften verbindungen',
  chat:'chat nachricht schreiben unterhaltung',
  inbox:'benachrichtigung alarm nachricht neuigkeiten',
