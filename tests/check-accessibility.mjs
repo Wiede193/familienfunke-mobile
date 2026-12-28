@@ -48,7 +48,7 @@ assert.match(app,/singleColumn=screenWidth<375\|\|fontScale>=1\.5/,
   'Marketplace cards should reflow at large font sizes');
 assert.match(app,/width:44,height:44,borderRadius:22/,
   'Kistenmodus photo position controls need larger touch surfaces');
-assert.match(app,/minHeight:44,paddingVertical:9/,
+assert.match(app,/minHeight:48,paddingVertical:9/,
   'Even small shared buttons need a touch target');
 assert.doesNotMatch(app,/multiline&&\{height:95/,
   'Multiline input should grow with enlarged text');
@@ -87,3 +87,7 @@ assert.match(blocks, /accessibleLabel=\{'Konto mit Endung '\+row\.blocked_id\.sl
 assert.match(blocks, /accessibilityRole="alert" accessibilityLiveRegion="assertive"/);
 assert.match(blocks, /stackRows=width<375 \|\| fontScale>=1\.5/);
 assert.match(blocks, /onPress=\{rows\.length \? loadMore :/);
+assert.match(app,/accessibilityRole="alert" accessibilityLiveRegion="assertive" style=\{styles.inputError\}/);
+assert.match(app,/accessibilityHint=\{errorText\|\|helpText\}/);
+assert.match(app,/chip:\{minHeight:48,maxWidth:'100%'/);
+assert.match(app,/Modal visible=\{showLoginHelp\}.*onRequestClose/);

@@ -19,7 +19,7 @@ for(const [question,id] of [
   ['Wo kann ich meine Anzeigen sehen?','myListings'],
   ['Merkliste','favorites'],
   ['Passwort','profile'],
-  ['Passwort ändern','profile'],
+  ['Einmalcode','profile'],
   ['Kita','partners'],
   ['Schwimmbad','map'],
   ['Elterngeld','guide'],

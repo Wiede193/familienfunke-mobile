@@ -40,7 +40,7 @@ const menu=read('TopRightMenu.jsx');
 assert.match(menu,/import \{FAMILY_COLORS as C\} from '\.\/FamilyTheme'/);
 assert.match(menu,/selected:\{backgroundColor:C\.sunPale\}/);
 assert.match(app,/accessibilityLabel="Menü öffnen"/);
-assert.match(app,/headerMenuButton:\{minWidth:44,minHeight:44/);
+assert.match(app,/headerMenuButton:\{minWidth:48,minHeight:48/);
 assert.match(menu,/accessibilityViewIsModal/);
 assert.match(menu,/onRequestClose=\{onClose\}/);
 assert.match(menu,/accessibilityLabel="Menü schließen"/);

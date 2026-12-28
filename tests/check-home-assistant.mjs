@@ -39,7 +39,7 @@ for(const [phrase,id] of [
 }
 assert.deepEqual(findHomeRoutes('').map(x=>x.id),['discover','map','market','guide'],
   'Default home suggestions must balance people, outings, bazaar and knowledge');
-assert.equal(findHomeRoutes('Passwort ändern')[0]?.id,'profile','Password settings must be discoverable');
+assert.equal(findHomeRoutes('Einmalcode')[0]?.id,'profile','Email sign-in guidance must be discoverable');
 assert.equal(findHomeRoutes('Kinderwagen kaufen')[0]?.id,'market','Items should point to the bazaar');
 assert.equal(findHomeRoutes('Spielplätze finden')[0]?.id,'map','Play spaces must open the map');
 assert.equal(findHomeRoutes('Kindergarten')[0]?.id,'partners','Kitas must open partner world');

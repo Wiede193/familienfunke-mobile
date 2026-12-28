@@ -103,7 +103,10 @@ assert.match(app,/<FamilyDateFields title="Veranstaltungstermin auswählen"/);
 assert.doesNotMatch(dateFields,/Math\.random|fetch\(|supabase/);
 
 assert.match(read('AboutAndHelp.jsx'),/geschlossene Testversion/);
-assert.match(app,/Testphase ist derzeit nur mit bereits eingerichtetem Konto zugänglich/);
+assert.match(app,/Registriere dich oder melde dich an/);
+assert.match(app,/Ich habe einen Code/);
+assert.match(app,/Code erneut senden/);
+assert.doesNotMatch(app,/bereits eingerichtetem Konto zugänglich/);
 console.log('App-wide UX checks: contrast, readability, navigation, forms, disclosures, workflows and grouping passed.');
 
 assert.ok(market.indexOf('accessibilityLabel="Angebote durchsuchen"')<market.indexOf('Informationen zu Gebühren und Datenschutz'),'Search before optional explanations');
