@@ -12,8 +12,7 @@ begin
 end;
 $$;
 revoke all on function private.on_new_user() from public, anon, authenticated;
-drop trigger if exists familienfunke_auth_user_created on auth.users;
-create trigger familienfunke_auth_user_created
+create or replace trigger familienfunke_auth_user_created
 after insert or update of email_confirmed_at on auth.users
 for each row when (new.email_confirmed_at is not null)
 execute function private.on_new_user();

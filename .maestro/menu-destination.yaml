@@ -1,0 +1,15 @@
+appId: de.familienfunke.app
+---
+- tapOn: "Menü öffnen"
+- tapOn: "Funktion im Menü suchen"
+- inputText: "${SEARCH}"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "${ITEM}"
+    direction: DOWN
+- tapOn: "${ITEM}"
+- extendedWaitUntil:
+    visible: "${SCREEN}"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: "${SNAPSHOT}"

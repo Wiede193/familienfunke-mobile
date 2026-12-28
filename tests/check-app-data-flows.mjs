@@ -39,3 +39,4 @@ assert.ok(app.includes("setReportTarget(null);setReportDetails('');"),'Sensitive
 assert.ok(app.includes("addPlace={(v)=>executeEvent(async()=>"),'Submitting a place must not reload the global social cache');
 assert.ok(app.includes("createPartnerEvent={(v)=>executeEvent(async()=>"),'Submitting a partner event should use its own scope');
 console.log('Scoped navigation, response ordering and mutation refresh regression checks passed.');
+assert.ok(app.includes("from('profiles').update(value).eq('user_id',me).select('user_id').single()"),'Never confirm a zero-row profile save');

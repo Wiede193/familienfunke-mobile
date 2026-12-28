@@ -292,7 +292,7 @@ function Login({error,setError,onHelp}) {
     <Text accessibilityLiveRegion="polite" style={[styles.sub,{marginBottom:16}]}>{target?
       'Nutze den neuesten Code aus der E-Mail an '+target+'.':
       'Registriere dich oder melde dich an. Wir schicken dir einen Code per E-Mail.'}</Text>
-    {target?<Input label="E-Mail-Code" keyboardType="number-pad" autoCorrect={false} autoCapitalize="none"
+    {target?<Input label="E-Mail-Code" accessibilityHint={error||'Du kannst den gesamten Code aus deiner E-Mail einfügen.'} keyboardType="number-pad" autoCorrect={false} autoCapitalize="none"
        value={code} editable={!busy} autoComplete={Platform.OS==='ios'?'one-time-code':'off'}
        onChangeText={value=>{setCode(value);setError('');}} errorText={error}
        onSubmitEditing={()=>submit('verify')} returnKeyType="done"/>:
@@ -1255,7 +1255,7 @@ photos={ownPhotos} photosUrls={photosUrls} busy={busy}
  photoBusy={photoBusy} photoBusyMore={photoBusyMore} photoHasMore={photoHasMore} photoLoadError={photoLoadError} loadMorePhotos={loadMorePhotos} retryPhotos={()=>setPhotoEpoch(n=>n+1)}
 save={(value)=>execute(async()=>{
   await moderateTextOrThrow([value.display_name,value.region_label,value.about,...(value.interests||[])]);
-  assertResult(await supabase.from('profiles').update(value).eq('user_id',me));
+  assertResult(await supabase.from('profiles').update(value).eq('user_id',me).select('user_id').single());
 },'Profil gespeichert. Textänderungen benötigen eine neue Freigabe.')}
 uploadPhoto={(asset,caption)=>uploadProfilePhoto(asset,caption,me,executePhoto)}
 reportPhoto={(id)=>report('photo',id)} deletePhoto={(id)=>deleteProfilePhoto(id,me,db.photos,executePhoto)}

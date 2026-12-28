@@ -49,3 +49,4 @@ for(const guard of ["p_confirmed IS DISTINCT FROM true","WHERE user_id=actor","'
 assert.doesNotMatch(privacySql,/DELETE\s+FROM\s+auth\.(sessions|users|refresh_tokens)/i);
 assert.ok(read('PrivacyRequests.jsx').includes('onPress={confirmGlobalLogout}'));
 console.log('Privacy logout sequencing, wrong account rejection and staging-only guard verified with synthetic mocks.');
+assert.ok(screen.includes('disabled={busy||!status?.delivery_ready||!active}'),'Do not ask for native push permission while delivery is disabled');
