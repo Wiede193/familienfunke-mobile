@@ -317,6 +317,7 @@ function Login({error,setError,onHelp}) {
 const EMPTY_DISCOVER_FILTERS=Object.freeze({query:'',interest:'Alle',onlyRegion:false,onlyShared:false,mode:'list',cardIndex:0});
 
 export default function App() {
+const {width:windowWidth,fontScale:windowFontScale}=useWindowDimensions();
 const [session,setSession]=useState(undefined);
 // Do not render an earlier account's state during the account-reset commit.
 const [renderOwner,setRenderOwner]=useState(undefined);
@@ -1051,6 +1052,12 @@ const EXTRA_TITLES={tv:'Familienfunke TV',play:'Familienzeit',calendar:'Mein Fam
 const selectedMainTab=TABS.some(t=>t[0]===tab)?tab:(TABS.some(t=>t[0]===extraReturnTab)?extraReturnTab:null);
 const showBack=!!(detailFamily||selectedContact||showInfo||tab==='inbox'||tab==='outing'||tab==='more'||tab==='calendar'||tab==='play'||(tab==='map'&&mapIntent)||(tab==='market'&&(marketSubpage||marketIntent?.returnTab))||['profile','contacts','chat','events','inclusion','partners','aboutApp','help','push','savedSearches','healthy','decisions','tv'].includes(tab));
  const navTitle=detailFamily?'Familienprofil':selectedContact?'Nachrichten':showInfo?'Elternwissen':TABS.find(t=>t[0]===tab)?.[1]||EXTRA_TITLES[tab]||'Familienfunke';
+const routeName=showInfo?'info':detailFamily?'family':selectedContact?'chat':tab;
+const fullTitle=showBack&&(windowFontScale>1.2||windowWidth<380||navTitle.length>11);
+const heading=<Text accessibilityRole="header" testID={'ff-route-'+routeName} accessibilityLabel={navTitle}
+ style={[styles.topHint,showBack&&{fontSize:14,fontWeight:'800',color:C.ink,marginTop:0},fullTitle&&{width:'100%'}]}>
+ {navTitle}
+</Text>;
 function back(){
  if(detailFamily){setDetailFamily(null);return;}
  if(selectedContact){setSelectedContact(null);setTab(chatReturnTab);return;}
@@ -1109,12 +1116,13 @@ function guardProfileExit(next){
   {!showBack?<View style={styles.headerHeartBadge}><Text style={styles.headerHeart}>♥</Text></View>:null}
   <View style={{flex:1}}>
     {!showBack?<Text style={styles.smallBrand}>Familienfunke<Text style={{color:C.coral}}>.</Text></Text>:null}
-    <Text numberOfLines={1} style={[styles.topHint,showBack&&{fontSize:14,fontWeight:'800',color:C.ink,marginTop:0}]}>{tab==='tv'&&showBack?'TV':navTitle}</Text>
+    {!fullTitle?heading:null}
   </View>
 </View>
 {tab!=='inbox'&&!detailFamily&&!selectedContact&&!showInfo?<Pressable accessibilityRole="button" accessibilityLabel={'Neuigkeiten öffnen'+(inbox.unread===null?'':', '+inbox.unread+' ungelesen')} onPress={()=>guardProfileExit(openInbox)} style={styles.inboxBell}><FamilyIcon name="bell" size={22} color={C.ink}/>{inbox.unread>0?<View style={styles.inboxBadge}><Text style={styles.inboxBadgeText}>{inbox.unread>99?'99+':inbox.unread}</Text></View>:null}</Pressable>:null}
 
 <Pressable accessibilityRole="button" accessibilityLabel="Menü öffnen" accessibilityState={{expanded:menuOpen}} onPress={()=>{Keyboard.dismiss();setMenuOpen(true);}} style={styles.headerMenuButton}><MenuIcon/><Text style={styles.headerMenuLabel}>Menü</Text></Pressable>
+{fullTitle?heading:null}
 </View>
 {connectionIssue?<View accessibilityLiveRegion="polite" style={{paddingHorizontal:12,paddingTop:8}}>
    <Info warning>Der Server ist vorübergehend nicht erreichbar. Einige Inhalte konnten nicht geladen werden.</Info>

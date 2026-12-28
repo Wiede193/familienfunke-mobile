@@ -110,110 +110,110 @@ appId: de.familienfunke.app
     env:
       SEARCH: "Kontakte"
       ITEM: "^Kontakte$"
-      SCREEN: "Zurück aus Kontakte"
+      SCREEN: "contacts"
       SNAPSHOT: "13-Kontakte"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Chat"
       ITEM: "^Nachrichten$"
-      SCREEN: "Zurück aus Nachrichten"
+      SCREEN: "chat"
       SNAPSHOT: "14-Chat"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Neuigkeiten"
       ITEM: "^Neuigkeiten.*$"
-      SCREEN: "Zurück aus Neuigkeiten"
+      SCREEN: "inbox"
       SNAPSHOT: "15-Neuigkeiten"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Familienkalender"
       ITEM: "^Familienkalender$"
-      SCREEN: "Zurück aus Mein Familienkalender"
+      SCREEN: "calendar"
       SNAPSHOT: "16-Familienkalender"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Suchagent"
       ITEM: "^Suchaufträge$"
-      SCREEN: "Zurück aus Suchaufträge"
+      SCREEN: "savedSearches"
       SNAPSHOT: "17-Suchagent"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Push"
       ITEM: "^Benachrichtigungen einstellen$"
-      SCREEN: "Zurück aus Benachrichtigungen"
+      SCREEN: "push"
       SNAPSHOT: "18-Push"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Gesetz"
       ITEM: "^Beschlüsse einfach erklärt$"
-      SCREEN: "Zurück aus Beschlüsse einfach erklärt"
+      SCREEN: "decisions"
       SNAPSHOT: "19-Gesetz"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Gesundheit"
       ITEM: "^Sport & Gesundheit$"
-      SCREEN: "Zurück aus Sport & Gesundheit"
+      SCREEN: "healthy"
       SNAPSHOT: "20-Gesundheit"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Ausflugsplaner"
       ITEM: "^Ausflüge planen$"
-      SCREEN: "Zurück aus Ausflugsplaner"
+      SCREEN: "outing"
       SNAPSHOT: "21-Ausflugsplaner"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Treffen"
       ITEM: "^Treffen & Veranstaltungen$"
-      SCREEN: "Zurück aus Treffen"
+      SCREEN: "events"
       SNAPSHOT: "22-Treffen"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Quiz"
       ITEM: "^Spiele & Quiz$"
-      SCREEN: "Zurück aus Familienzeit"
+      SCREEN: "play"
       SNAPSHOT: "23-Quiz"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Kitas"
       ITEM: "^Kitas & Partner$"
-      SCREEN: "Zurück aus Kita & Partnerwelt"
+      SCREEN: "partners"
       SNAPSHOT: "24-Kitas"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Teilhabe"
       ITEM: "^Inklusion & Teilhabe$"
-      SCREEN: "Zurück aus Inklusion"
+      SCREEN: "inclusion"
       SNAPSHOT: "25-Teilhabe"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "FAQ"
       ITEM: "^Hilfe & FAQ$"
-      SCREEN: "Zurück aus Hilfe & FAQ"
+      SCREEN: "help"
       SNAPSHOT: "26-FAQ"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Konzept"
       ITEM: "^Über Familienfunke$"
-      SCREEN: "Zurück aus Über uns"
+      SCREEN: "aboutApp"
       SNAPSHOT: "27-Konzept"
 - runFlow:
     file: menu-destination.yaml
     env:
       SEARCH: "Elternwissen"
       ITEM: "^Elternwissen$"
-      SCREEN: "Zurück aus Elternwissen"
+      SCREEN: "info"
       SNAPSHOT: "28-Elternwissen"

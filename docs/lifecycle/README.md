@@ -1,4 +1,7 @@
 # Familienfunke – Softwarelebenszyklus und Prozessbasis
+
+[Prüfstand Android-Beta und E-Mail-Registrierung vom 28.12.2026](BETA-2026-12-28.md)
+
 Stand 05.12.2026 · interner Entwurf, keine ISO-Konformitätserklärung.
 Referenz: ISO/IEC/IEEE 12207:2026, zweite Ausgabe 04/2026, https://www.iso.org/standard/90219.html ; IEEE https://standards.ieee.org/ieee/12207/11416/ . Grundlage sind öffentliche Kurzbeschreibung und bisherige Projektunterlagen, nicht der vollständige kostenpflichtige Normtext. Die nachfolgenden Prozessgruppen sind unser eigener, risikoorientierter Projektzuschnitt. Formales Tailoring und Soll/Ist gegen alle Normforderungen bleiben offen.
 Geltung: native Familienfunke-App, Admin-Web (separates Repository), Supabase-Datenbank/Auth/Storage/Edge, externe Dienste, Inhalte und Betrieb. Keine neue Funktion, keine Produktionsmigration in dieser Änderung.

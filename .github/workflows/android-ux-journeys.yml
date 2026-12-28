@@ -91,6 +91,11 @@ jobs:
             flow=offline; if [ "${{ matrix.mode }}" = online ]; then flow=online; fi;
             maestro test --format junit --output ui-results/junit.xml --debug-output ui-results/debug --test-output-dir ui-results/screenshots .maestro/ux-first-visit.yaml || status=$?;
             adb exec-out screencap -p > ui-results/final-screen.png || true;
+            if [ "$status" != "0" ]; then
+            adb shell uiautomator dump /sdcard/qa-tree.xml >/dev/null || true;
+            adb exec-out cat /sdcard/qa-tree.xml > ui-results/tree.xml || true;
+            grep -oE "(resource-id|content-desc)=\"[^\"]+\"" ui-results/tree.xml | head -25 || true;
+            fi;
             adb logcat -d -s ReactNativeJS AndroidRuntime > ui-results/android-errors.log || true;
             exit "$status"'
       - name: Keep the exact APK installed by the offline emulator

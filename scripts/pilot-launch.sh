@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 id=de.familienfunke.app.beta
-sleep 15
+sleep 25
 adb shell input keyevent 82
+adb logcat -c
 adb install "pilot-output/Familienfunke-$FF_ANDROID_PILOT.apk"
 adb shell am start -W -n "$id/.MainActivity"
 trap 'adb exec-out screencap -p > pilot-final.png' EXIT
@@ -12,9 +13,16 @@ see() {
    sleep 2
    adb shell uiautomator dump /sdcard/window.xml >/dev/null || continue
    adb exec-out cat /sdcard/window.xml > "$xml"
-   if grep -Fq "package=\"$id\"" "$xml" && grep -Fq "$1" "$xml"; then return 0; fi
+   if grep -q 'Quickstep' "$xml" && grep -q 'android:id/aerr_close' "$xml"; then
+     echo 'Dismiss emulator launcher warning'
+     tap 'Close app'
+     continue
+   fi
+   if grep -Fq "package=\"$id\"" "$xml" && grep -Fq "$1" "$xml"; then echo "PASS: $1"; return 0; fi
  done
  echo "Missing label: $1"
+ grep -oE '(package|resource-id)="[^"]+"' "$xml" | sort -u | head -30 || true
+ adb logcat -d -s AndroidRuntime:E ReactNativeJS:E | grep -E "FATAL EXCEPTION|TypeError|ReferenceError|Invariant Violation|SyntaxError" | cut -c 1-160 | tail -10 || true
  return 1
 }
 tap() {
@@ -39,7 +47,7 @@ see 'gültige E-Mail-Adresse'
 adb exec-out screencap -p > pilot-error.png
 tap 'E-Mail-Adresse'
 adb shell input text 'familie@example.invalid'
-adb shell input keyevent KEYCODE_BACK
+if adb shell dumpsys input_method | grep -qE "mInputShown=true|mIsInputViewShown=true"; then adb shell input keyevent KEYCODE_BACK; fi
 see 'Ich habe einen Code'
 tap 'Ich habe einen Code'
 see 'Code bestätigen'

@@ -9,7 +9,8 @@ appId: de.familienfunke.app
     direction: DOWN
 - tapOn: "${ITEM}"
 - extendedWaitUntil:
-    visible: "${SCREEN}"
+    visible:
+      id: ".*ff-route-${SCREEN}$"
     timeout: 15000
 - waitForAnimationToEnd
 - takeScreenshot: "${SNAPSHOT}"

@@ -91,3 +91,5 @@ assert.match(app,/accessibilityRole="alert" accessibilityLiveRegion="assertive" 
 assert.match(app,/accessibilityHint=\{errorText\|\|helpText\}/);
 assert.match(app,/chip:\{minHeight:48,maxWidth:'100%'/);
 assert.match(app,/Modal visible=\{showLoginHelp\}.*onRequestClose/);
+assert.ok(app.includes("testID={'ff-route-'+routeName} accessibilityLabel={navTitle}"));
+assert.ok(app.includes('windowFontScale>1.2||windowWidth<380||navTitle.length>11'),'Long or enlarged headings must be allowed to wrap');
