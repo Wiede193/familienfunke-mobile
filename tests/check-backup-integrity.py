@@ -81,6 +81,20 @@ class BackupIntegrityTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_archive(self.archive(changed), REF)
 
+    def test_unreadable_subtree(self):
+        from unittest.mock import patch
+        manifest = self.root / "checksums.json"
+        manifest.unlink()
+        import os
+        scan = os.scandir
+        def unreadable(path):
+            if Path(path).name == "familienfunke-photos":
+                raise PermissionError()
+            return scan(path)
+        with patch("os.scandir", unreadable), self.assertRaisesRegex(ValueError, "Incomplete backup scan"):
+            build_manifest(self.root)
+        self.assertFalse(manifest.exists())
+
     def test_duplicate_member(self):
         with self.assertRaises(ValueError):
             verify_archive(self.archive(extra=tarfile.TarInfo("roles.sql")), REF)

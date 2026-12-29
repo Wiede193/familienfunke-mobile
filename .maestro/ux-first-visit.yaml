@@ -40,6 +40,17 @@ appId: de.familienfunke.app
     element: "Verkäufer kontaktieren"
     direction: DOWN
 - takeScreenshot: 04b-Basar-Detail
+- scrollUntilVisible:
+    element: ".*Zurück zu den Anzeigen"
+    direction: UP
+- tapOn: ".*Zurück zu den Anzeigen"
+- scrollUntilVisible:
+    element: "Angebote durchsuchen"
+    direction: UP
+- assertVisible: "Kinderjeans"
+- scrollUntilVisible:
+    element: "Angebot laut Anzeige: Test-Kinderjeans Größe 116.*"
+    direction: DOWN
 - tapOn: "^Familien$"
 - takeScreenshot: 05-Familien
 - tapOn: "^Karte$"
@@ -85,3 +96,124 @@ appId: de.familienfunke.app
 - hideKeyboard
 - tapOn: "^Mein Profil$"
 - takeScreenshot: 11-Profil
+
+- scrollUntilVisible:
+    element: "Konto & Sicherheit"
+    direction: DOWN
+- tapOn: "Konto & Sicherheit"
+- scrollUntilVisible:
+    element: "Sicherheit und Einstellungen"
+    direction: DOWN
+- takeScreenshot: 12-Konto
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Freundschaften"
+      ITEM: "^Kontakte$"
+      SCREEN: "contacts"
+      SNAPSHOT: "13-Kontakte"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Chat"
+      ITEM: "^Nachrichten$"
+      SCREEN: "chat"
+      SNAPSHOT: "14-Chat"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Neuig"
+      ITEM: "^Neuigkeiten.*$"
+      SCREEN: "inbox"
+      SNAPSHOT: "15-Neuigkeiten"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Wochenkalender"
+      ITEM: "^Familienkalender$"
+      SCREEN: "calendar"
+      SNAPSHOT: "16-Familienkalender"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Suchagent"
+      ITEM: "^Suchaufträge$"
+      SCREEN: "savedSearches"
+      SNAPSHOT: "17-Suchagent"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Push"
+      ITEM: "^Benachrichtigungen einstellen$"
+      SCREEN: "push"
+      SNAPSHOT: "18-Push"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Gesetz"
+      ITEM: "^Beschlüsse einfach erklärt$"
+      SCREEN: "decisions"
+      SNAPSHOT: "19-Gesetz"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Gesundheit"
+      ITEM: "^Sport & Gesundheit$"
+      SCREEN: "healthy"
+      SNAPSHOT: "20-Gesundheit"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Ausflugsplaner"
+      ITEM: "^Ausflüge planen$"
+      SCREEN: "outing"
+      SNAPSHOT: "21-Ausflugsplaner"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Treffen"
+      ITEM: "^Treffen & Veranstaltungen$"
+      SCREEN: "events"
+      SNAPSHOT: "22-Treffen"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Quiz"
+      ITEM: "^Spiele & Quiz$"
+      SCREEN: "play"
+      SNAPSHOT: "23-Quiz"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Kitas"
+      ITEM: "^Kitas & Partner$"
+      SCREEN: "partners"
+      SNAPSHOT: "24-Kitas"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Teilhabe"
+      ITEM: "^Inklusion & Teilhabe$"
+      SCREEN: "inclusion"
+      SNAPSHOT: "25-Teilhabe"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "FAQ"
+      ITEM: "^Hilfe & FAQ$"
+      SCREEN: "help"
+      SNAPSHOT: "26-FAQ"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Konzept"
+      ITEM: "^Über Familienfunke$"
+      SCREEN: "aboutApp"
+      SNAPSHOT: "27-Konzept"
+- runFlow:
+    file: menu-destination.yaml
+    env:
+      SEARCH: "Elternw"
+      ITEM: "^Elternwissen$"
+      SCREEN: "info"
+      SNAPSHOT: "28-Elternwissen"

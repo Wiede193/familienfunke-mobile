@@ -6,14 +6,16 @@
       "id": "FF-AUTH-001",
       "priority": "critical",
       "area": "Konto",
-      "title": "Einladung und Konto-Zugang",
-      "acceptance": "Nur eingerichtete Konten können sich anmelden; kein allgemeiner Registrierungsweg; abgewiesene Anmeldung erzeugt keine Sitzung.",
-      "implementation": "baseline",
+      "title": "Registrierung und Anmeldung mit E-Mail-Code",
+      "acceptance": "Dieselbe E-Mail-Adresse dient zur Registrierung und Anmeldung. Vor Bestätigung darf es weder eine App-Sitzung noch ein Familienprofil geben. Der Code ersetzt keine Erwachsenenprüfung.",
+      "implementation": "partial",
       "design": [
         "supabase.js",
         "App.jsx",
         "StagingAuthPreflight.mjs",
-        "scripts/staging-auth-preflight.mjs"
+        "scripts/staging-auth-preflight.mjs",
+        "EmailCode.js",
+        "database/ff_confirmed_email_profile.sql"
       ],
       "automated": [
         "tests/check-security-hardening.mjs",
@@ -369,7 +371,7 @@
         "FamilyMap.jsx",
         "FamilyMapSearch.js",
         "supabase/functions/ff-family-map-search/index.ts",
-        "supabase/functions/ff-family-map-search/bounded-json.mjs",
+        "supabase/functions/_shared/bounded-json.mjs",
         "database/ff_map_search_quota_candidate.sql",
         "docs/lifecycle/EDGE-ASSURANCE.md"
       ],

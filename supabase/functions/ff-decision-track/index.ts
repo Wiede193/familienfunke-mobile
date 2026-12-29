@@ -1,4 +1,6 @@
-import {createClient} from 'npm:@supabase/supabase-js@2.80.0';
+import {boundedBytes} from "../_shared/bounded-json.mjs";
+import {boundedClientOptions} from "../_shared/client-options.ts";
+import {createClient} from 'npm:@supabase/supabase-js@2.109.0';
 import {parseDipVorgang,sourceKindForUrl,normalizedOfficialText} from './status-parser.js';
 
 const DIP_HOST='search.dip.bundestag.de';
@@ -8,12 +10,12 @@ async function fingerprint(value){
  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
  return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-async function retrieve(url,key=null){
+async function retrieve(url,job,key=null){
  const dip=key!==null;
  let current=url;
  if(dip?new URL(url).hostname!==DIP_HOST:!sourceKindForUrl(url))throw Error('untrusted_source');
  for(let hop=0;hop<3;hop++){
-  const r=await fetch(current,{redirect:'manual',signal:AbortSignal.timeout(7000),
+  const r=await fetch(current,{redirect:'manual',signal:AbortSignal.any([job,AbortSignal.timeout(7000)]),
    headers:{
     Accept:dip?'application/json':'text/html,text/plain;q=0.7',
     'User-Agent':'FamilienfunkeLegislationMonitor/1.0 (daily source checks)',
@@ -87,7 +89,7 @@ async function logError(db,row,kind,reason){
   checked_source_url:kind==='dip'?'https://dip.bundestag.de/vorgang/-/'+row.dip_vorgang_id:row.source_url
  },{onConflict:'decision_id,source_kind'});
 }
-async function monitor(db){
+async function monitor(db,job){
  const start=new Date().toISOString();
  const stats={website:0,dip:0,candidates:0,errors:[]};
  const raw=Deno.env.get('DIP_BUNDESTAG_API_KEY')||'';
@@ -100,23 +102,23 @@ async function monitor(db){
    // procedure data. Never mistake its short HTML for a legislative change.
    if(sourceKindForUrl(d.source_url)&&new URL(d.source_url).hostname!=='dip.bundestag.de'){
     try{
-     const page=normalizedOfficialText(await retrieve(d.source_url));
+     const page=normalizedOfficialText(await retrieve(d.source_url,job));
      if(page.length<100)throw Error('short_page');
      await observe(db,d,'website',await fingerprint(page),null,null,d.source_url,null,stats);
      stats.website++;
-    }catch(e){const reason=String(e?.message||e).slice(0,75);
+    }catch{const reason=job.aborted?'sync_timeout':'source_check_failed';
      stats.errors.push('website:'+reason);await logError(db,d,'website',reason);
     }
    }
    if(d.dip_vorgang_id&&key){
     try{
      const api='https://'+DIP_HOST+'/api/v1/vorgang/'+d.dip_vorgang_id;
-     const parsed=parseDipVorgang(JSON.parse(await retrieve(api,key)),d.dip_vorgang_id);
+     const parsed=parseDipVorgang(JSON.parse(await retrieve(api,job,key)),d.dip_vorgang_id);
      const evidence='https://dip.bundestag.de/vorgang/-/'+d.dip_vorgang_id;
      await observe(db,d,'dip',await fingerprint(parsed.signature),
       parsed.sourceStatus,parsed.proposedStatus,evidence,parsed.updatedAt,stats);
      stats.dip++;
-    }catch(e){const reason=String(e?.message||e).slice(0,75);
+    }catch{const reason=job.aborted?'sync_timeout':'source_check_failed';
      stats.errors.push('dip:'+reason);await logError(db,d,'dip',reason);
     }
    }
@@ -139,9 +141,11 @@ Deno.serve(async req=>{
  key=key||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
  const url=Deno.env.get('SUPABASE_URL');
  if(!url||!key)return json({error:'server_not_configured'},503);
- const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+ try{await boundedBytes(req,1024);}catch{return json({error:'invalid_body'},400);}
+ const job=AbortSignal.timeout(75_000);
+ const db=createClient(url,key,{...boundedClientOptions(job),auth:{persistSession:false,autoRefreshToken:false}});
  const {data:ok,error}=await db.rpc('ff_official_sync_authorized',{p_token:token});
  if(error||ok!==true)return json({error:'unauthorized'},401);
- try{return json(await monitor(db));}
- catch(e){return json({error:String(e?.message||e).slice(0,90)},503);}
+ try{return json(await monitor(db,job));}
+ catch{return json({error:job.aborted?'sync_timeout':'source_check_failed'},503);}
 });

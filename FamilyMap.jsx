@@ -486,6 +486,10 @@ export default function FamilyMapScreen({userId,active,addPlace,entryPlaceId,ent
       {geoStatus==='quota'||geoStatus==='error'||geoStatus==='empty'?<Text accessibilityLiveRegion="polite" style={[styles.micro,{marginTop:9}]}>
         {geoStatus==='quota'?'Suchlimit erreicht oder Dienst ausgelastet. Bitte später erneut versuchen.':geoStatus==='error'?'Die deutschlandweite Suche ist gerade nicht erreichbar. Familienfunke-Tipps bleiben verfügbar.':'Keine weiteren Kartentreffer gefunden. Prüfe die Schreibweise oder ergänze die Stadt.'}
       </Text>:null}
+      {geoStatus==='error'?<Pressable accessibilityRole="button"
+        onPress={searchGermany} style={[styles.outlineBtn,{minHeight:44,justifyContent:'center'}]}>
+        <Text style={styles.outlineText}>Deutschlandweite Suche erneut versuchen</Text>
+      </Pressable>:null}
     </View>
     <Pressable accessibilityRole="button" accessibilityState={{expanded:showMapOptions}} onPress={()=>setShowMapOptions(v=>!v)} style={[styles.outlineBtn,{marginTop:10,marginBottom:8,minHeight:44}]}><Text style={styles.outlineText}>Kartenoptionen {showMapOptions?'−':'+'}{pathLayer!=='none'?' · Wege aktiv':''}</Text></Pressable>
     {showMapOptions?<View style={{marginTop:4,marginBottom:12}}>

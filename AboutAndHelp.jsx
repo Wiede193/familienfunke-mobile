@@ -5,10 +5,10 @@ import PrivacyRequests from './PrivacyRequests';
 
 const C=FAMILY_COLORS;
 const topics=[
-  ['Anmeldung & Konto','Wie komme ich an eine Einladung?','Familienfunke ist derzeit eine geschlossene Testversion. Es gibt noch keinen allgemein verfügbaren Registrierungsprozess. Sobald ein Konto vom Betreiber eingerichtet wurde, kannst du dich mit E-Mail und Passwort anmelden.'],
-  ['Anmeldung & Konto','Wie melde ich mich an?','Öffne Familienfunke, gib deine E-Mail-Adresse und dein Passwort ein und tippe auf „Anmelden“. Du benötigst ein bereits eingerichtetes Konto.'],
-  ['Anmeldung & Konto','Warum funktioniert meine Anmeldung nicht?','Prüfe die Schreibweise deiner E-Mail-Adresse und deines Passworts sowie deine Internetverbindung. Wenn du eine Meldung zur E-Mail-Bestätigung erhältst, schließe diese zuerst ab.'],
-  ['Anmeldung & Konto','Wie ändere ich mein Passwort?','Öffne das Menü oben rechts → Mein Profil → Konto & Sicherheit. Gib ein neues Passwort mit mindestens zwölf Zeichen ein und tippe auf „Passwort ändern“.'],
+  ['Anmeldung & Konto','Wie registriere ich mich?','Gib deine E-Mail-Adresse ein und tippe auf „Code anfordern“. Bestätige den Code aus der E-Mail. Ein Passwort brauchst du nicht.'],
+  ['Anmeldung & Konto','Wie melde ich mich erneut an?','Fordere mit derselben Adresse einen neuen Code an. Hast du die App inzwischen geschlossen, gib die Adresse erneut ein und wähle „Ich habe einen Code“.'],
+  ['Anmeldung & Konto','Warum kommt kein Code an?','Prüfe Adresse, Internetverbindung und Spam-Ordner. Nach einer Minute kannst du den Code erneut anfordern. Verwende nur die neueste E-Mail. Bekommst du nur einen Link, informiere die Testleitung. Teile den Code mit niemandem.'],
+  ['Anmeldung & Konto','Wie werden Kontakte und Anzeigen freigeschaltet?','Speichere dein Profil und wende dich an die Testleitung. Die Freigabe für Erwachsene und die Prüfung des Profils erfolgen gesondert.'],
   ['Anmeldung & Konto','Wie melde ich mich ab?','Menü oben rechts → Mein Profil → Konto & Sicherheit → Abmelden. Ungespeicherte Profiländerungen musst du vorher bestätigen oder verwerfen.'],
   ['Profil & Kontakte','Wo bearbeite ich mein Familienprofil?','Menü oben rechts → Mein Profil → Über uns. Trage Anzeigenamen, Ort/Region und einen kurzen Steckbrief ein und tippe auf „Angaben speichern“. Dein Profil kann nach Änderungen erneut geprüft werden.'],
   ['Profil & Kontakte','Wie füge ich Hobbys hinzu?','Menü oben rechts → Mein Profil → Hobbys. Suche passende Hobbys nach Thema oder Begriff, ergänze bei Bedarf ein eigenes Hobby und speichere bis zu 24 Interessen.'],

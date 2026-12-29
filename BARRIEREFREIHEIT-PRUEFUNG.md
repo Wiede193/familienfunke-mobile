@@ -59,3 +59,9 @@ Keine Aussage „vollständig barrierefrei“, solange P0-Prozesse nicht vollst�
 - WCAG2ICT: https://www.w3.org/TR/wcag2ict/
 - BFSG: https://www.gesetze-im-internet.de/bfsg/
 - Bundesfachstelle Barrierefreiheit: https://www.bundesfachstelle-barrierefreiheit.de/
+
+## Blockierte Konten · Prüfstand 06.12.2026
+
+Im Prüfzweig benennt jede Entsperr-Schaltfläche das betreffende Konto mit derselben Endung wie die sichtbare Zeile. Bei weniger als 375 Punkten Breite oder ab Schriftfaktor 1,5 steht die Aktion unter den Kontodaten. Ladefehler haben eine Screenreader-Fehlermeldung. Nach einem Fehler beim Weiterblättern lädt die Wiederholungsaktion die ausstehende Seite über denselben Cursor.
+
+Lokal geprüft wurden die Quellcode-Verträge und der JavaScript-Export für iOS und Android. Für die Geräteprüfung bleiben Ansage und Fokus nach einem Ladefehler, die Unterscheidbarkeit benachbarter Entsperr-Aktionen sowie die Darstellung bei größter Systemschrift offen. Die praktische Abnahme bleibt ausstehend.

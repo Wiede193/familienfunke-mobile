@@ -212,6 +212,7 @@ CREATE OR REPLACE FUNCTION public.familienfunke_admin_approve_photo(p_photo_id u
 AS $function$
 DECLARE
   v_actor uuid;
+  v_photo_owner uuid;
   v_previous_status text;
 BEGIN
   IF NOT private.ff_admin_mfa_ok() THEN
@@ -229,8 +230,8 @@ BEGIN
   END IF;
 
   -- Schreibsperre: kein paralleles Ueberschreiben derselben Fotoentscheidung.
-  SELECT p.moderation_status
-    INTO v_previous_status
+  SELECT p.moderation_status, p.owner_id
+    INTO v_previous_status, v_photo_owner
     FROM public.profile_photos p
     WHERE p.id = p_photo_id
     FOR UPDATE;
@@ -239,6 +240,9 @@ BEGIN
     RAISE EXCEPTION 'Foto nicht gefunden' USING ERRCODE = 'P0002';
   END IF;
 
+  IF v_photo_owner IS NULL OR v_photo_owner = v_actor THEN
+    RAISE EXCEPTION 'Unabhängige Fotoprüfung erforderlich' USING ERRCODE = '42501';
+  END IF;
   IF v_previous_status IS NULL OR
      v_previous_status NOT IN ('pending', 'review_required') THEN
     RAISE EXCEPTION 'Foto kann in diesem Status nicht freigegeben werden'
@@ -293,7 +297,7 @@ BEGIN
   END IF;
  if not private.ff_market_review_is_staff() then
    raise exception 'Keine Admin-Berechtigung' using errcode='42501'; end if;
- if p_decision not in ('approved','rejected') or coalesce(p_confirmed,false)<>true
+ if p_decision is null or p_decision not in ('approved','rejected') or coalesce(p_confirmed,false)<>true
    or length(btrim(coalesce(p_reason,''))) not between 12 and 500
    then raise exception 'Ungültige Moderationsentscheidung' using errcode='22023'; end if;
  select * into l from public.ff_market_listings
@@ -305,7 +309,8 @@ BEGIN
        and j.review_version=l.review_version)
  then raise exception 'Prüffall geändert oder abgeschlossen' using errcode='22023'; end if;
  if p_decision='approved' then
-   if not private.is_active_adult(l.seller_id)
+   if l.seller_id is null or l.seller_id=auth.uid()
+     or private.is_active_adult(l.seller_id) is not true
      or (l.organization_id is not null and not exists (
        select 1 from public.ff_organizations o where o.id=l.organization_id
        and o.status='approved' and o.owner_id=l.seller_id

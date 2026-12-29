@@ -30,7 +30,7 @@ export async function signPhotoPaths(supabase, bucket, paths, expiresIn) {
  // The native image request sends the current user JWT only to our own Storage.
  // Each refresh has a fresh cache key; cache reload is best-effort on native.
 let profilePhotoSequence=0;
-export function authenticatedProfilePhotoSources(paths,{url,key,accessToken,nonce}={}) {
+export function authenticatedProfilePhotoSources(paths,{url,key,accessToken,nonce,ownerId}={}) {
   const sources=Object.create(null);
   if(typeof url!=='string'||!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url)||
      typeof key!=='string'||!key.startsWith('sb_publishable_')||
@@ -39,7 +39,7 @@ export function authenticatedProfilePhotoSources(paths,{url,key,accessToken,nonc
   const refresh=String(nonce??(Date.now()+'-'+(++profilePhotoSequence)));
   for(const path of new Set(paths||[])){
     if(typeof path!=='string'||!/^([0-9a-f-]{36})\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(path))continue;
-    if(path.split('/').some(segment=>segment==='.'||segment==='..'))continue;
+    if(typeof ownerId!=='string'||path.split('/')[0]!==ownerId)continue;
     const encoded=path.split('/').map(encodeURIComponent).join('/');
     sources[path]={
       uri:root+'/storage/v1/object/authenticated/familienfunke-photos/'+encoded+'?ff_refresh='+encodeURIComponent(refresh),

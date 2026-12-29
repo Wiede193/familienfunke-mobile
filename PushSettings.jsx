@@ -27,10 +27,10 @@ export default function PushSettings({userId,active}){
   <View style={s.card}>
    <Text accessibilityRole="header" style={s.title}>Dieses Gerät</Text>
    <Text style={s.text}>{status===null?'Gerätestatus wird geprüft.':status.registered?'Dieses Gerät ist angemeldet.':'Dieses Gerät ist nicht angemeldet.'}</Text>
-   {status&&!status.delivery_ready&&<Text style={s.text}>Der Versand ist noch in Vorbereitung. Eine Registrierung ist keine Zustellgarantie.</Text>}
+   {status&&!status.delivery_ready&&<Text style={s.text}>Der Push-Versand ist noch nicht verfügbar. Öffne „Neuigkeiten“ im Menü für Hinweise in der App.</Text>}
    {!active&&<Text style={s.text}>Push ist erst nach Freigabe deines Familienkontos verfügbar.</Text>}
    {status?.registered?<Action secondary disabled={busy} onPress={()=>act(()=>disablePush(userId),'Dieses Gerät wurde abgemeldet.')}>Push auf diesem Gerät ausschalten</Action>:
-    <Action disabled={busy||!status||!active} onPress={()=>act(()=>enablePush(userId,choices),'Geräteanmeldung bestätigt.')}>Push auf diesem Gerät aktivieren</Action>}
+    <Action disabled={busy||!status?.delivery_ready||!active} onPress={()=>act(()=>enablePush(userId,choices),'Geräteanmeldung bestätigt.')}>Push auf diesem Gerät aktivieren</Action>}
    <Action secondary onPress={()=>Linking.openSettings().catch(()=>setNotice('Geräteeinstellungen konnten nicht geöffnet werden.'))}>Systemberechtigungen öffnen</Action>
   </View>
   <View style={s.card}>

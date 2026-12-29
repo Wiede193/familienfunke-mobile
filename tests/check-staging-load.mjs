@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+const stagingKey=JSON.parse(readFileSync(new URL('../eas.json',import.meta.url),'utf8')).build['mfa-staging'].env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PRODUCTION_PROJECT_REF,requireStagingTarget,parseLoadSettings,readonlyScenarios,percentile,summarizeLoad}
@@ -45,7 +47,7 @@ import {validateAcceptanceConfig,assertSessionIdentity,storageDenied,ACCEPTANCE_
 test('write acceptance requires exact project and explicitly designated synthetic identities',()=>{
  const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
  const creds=ids.map((user_id,i)=>({user_id,email:'fixture'+i+'@example.invalid',password:'fixture-only-long',synthetic:true}));
- const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_WRITE_CONFIRM:'FRESH_SYNTHETIC_ACCOUNTS_ONLY',FF_STAGE_PUBLISHABLE_KEY:'sb_publishable_fixture',FF_STAGE_USERS_JSON:JSON.stringify(creds)};
+ const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_WRITE_CONFIRM:'FRESH_SYNTHETIC_ACCOUNTS_ONLY',FF_STAGE_PUBLISHABLE_KEY:stagingKey,FF_STAGE_USERS_JSON:JSON.stringify(creds)};
  assert.equal(validateAcceptanceConfig(env).creds.length,3);
  assert.throws(()=>validateAcceptanceConfig({...env,FF_STAGE_REF:safe,FF_STAGE_URL:'https://'+safe+'.supabase.co'}),/not designated/);
  assert.throws(()=>validateAcceptanceConfig({...env,FF_STAGE_USERS_JSON:JSON.stringify(creds.map(x=>({...x,synthetic:false})))}),/explicitly designated/);
@@ -62,8 +64,12 @@ import {validatePreflightConfig} from '../StagingAcceptanceCore.mjs';
 import {runAuthPreflight} from '../StagingAuthPreflight.mjs';
 const authFixtures=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'].map((user_id,i)=>({user_id,email:'fixture'+i+'@example.invalid',password:'fixture-only-long',synthetic:true}));
 test('read-only preflight has distinct confirmation and exact staging guard',()=>{
- const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_READ_CONFIRM:'SYNTHETIC_LOGIN_READ_ONLY',FF_STAGE_PUBLISHABLE_KEY:'sb_publishable_fixture',FF_STAGE_USERS_JSON:JSON.stringify(authFixtures)};
+ const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_READ_CONFIRM:'SYNTHETIC_LOGIN_READ_ONLY',FF_STAGE_PUBLISHABLE_KEY:stagingKey,FF_STAGE_USERS_JSON:JSON.stringify(authFixtures)};
  assert.equal(validatePreflightConfig(env).creds.length,3);
+ assert.throws(()=>validatePreflightConfig({...env,FF_STAGE_PUBLISHABLE_KEY:'sb_publishable_wrong'}),/publishable/);
+ for(const password of [' '.repeat(15),'fixture-only-long\n']){
+  assert.throws(()=>validatePreflightConfig({...env,FF_STAGE_PASSWORD_C:password}),/explicitly designated/);
+ }
  const configured={...env,FF_STAGE_PASSWORD_C:'separate-fixture-password',FF_STAGE_USERS_JSON:JSON.stringify([...authFixtures.slice(0,2),{...authFixtures[2],password:'short'}])};
  const expected=[...authFixtures.slice(0,2),{...authFixtures[2],password:configured.FF_STAGE_PASSWORD_C}];
  assert.deepEqual(validatePreflightConfig(configured).creds,expected);
@@ -78,7 +84,7 @@ function mockPreflight({foreignLeak=false,httpError=false,cleanupError=false,wro
  const logout=[];
  const clients=authFixtures.map((c,i)=>{
   const user={id:c.user_id,email:c.email,email_confirmed_at:'2026-12-05T00:00:00Z'};
-  return {auth:{
+  return {rpc:async name=>{assert.equal(name,"ff_staging_member_eligible");return {data:true,error:null};},auth:{
    signInWithPassword:async args=>{assert.deepEqual(args,{email:c.email,password:c.password});return {data:{user,session:{access_token:'fixture'}}};},
    getUser:async()=>({data:{user:wrongIdentity&&i===0?{...user,id:authFixtures[1].user_id}:user}}),
    signOut:async opts=>{assert.deepEqual(opts,{scope:'local'});logout.push(i);return {error:cleanupError&&i===0?Error():null};}
@@ -132,4 +138,41 @@ test('a fast overall average does not hide a slow or missing scenario',()=>{
  assert.equal(summarizeLoad(fast,{expectedScenarios:['events'],minimumPerScenario:101}).passed,false);
  assert.equal(summarizeLoad([{scenario:'events',status:302,elapsedMs:50}]).passed,false);
  assert.equal(summarizeLoad([{scenario:'events',status:200,elapsedMs:50}],{expectedScenarios:['events']}).passed,true);
+});
+
+import {spawnSync} from 'node:child_process';
+test('configuration check validates C without login or credential output',()=>{
+ const env={FF_STAGE_CONFIRM:'STAGING_ONLY',FF_STAGE_REF:ACCEPTANCE_PROJECT_REF,FF_STAGE_URL:'https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co',FF_STAGE_READ_CONFIRM:'SYNTHETIC_LOGIN_READ_ONLY',FF_STAGE_PUBLISHABLE_KEY:stagingKey,FF_STAGE_USERS_JSON:JSON.stringify(authFixtures)};
+ for(const password of ['short','synthetic-secret-only']){
+  const r=spawnSync(process.execPath,['scripts/staging-auth-preflight.mjs','--config-only'],{env:{...env,FF_STAGE_PASSWORD_C:password},encoding:'utf8'});
+  assert.equal(r.status,password==='short'?1:0);
+  assert.match(r.stdout+r.stderr,password==='short'?/account 3 password/:/No login attempted/);
+  for(const value of [password,stagingKey,authFixtures[0].email])assert.ok(!(r.stdout+r.stderr).includes(value));
+ }
+});
+
+test('staff and unconfirmed eligibility stop before member reads and sign out',async()=>{
+ for(const response of [{data:false},{data:null},{data:'true'},{data:true,error:Error()}]){
+  const {clients,logout}=mockPreflight();
+  clients[0].rpc=async()=>response;
+  clients[0].from=()=>assert.fail('No member read allowed');
+  await assert.rejects(runAuthPreflight({creds:authFixtures,clients}),/Non-staff beta account required/);
+  assert.deepEqual(logout,[0]);
+ }
+});
+
+import {assertEmailRegistration} from '../StagingAcceptanceCore.mjs';
+test('email registration check needs explicit positive settings before sign-in',async()=>{
+ const url='https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co';
+ await assertEmailRegistration(url,stagingKey,async(target,options)=>{
+  assert.equal(target,url+'/auth/v1/settings');assert.equal(options.redirect,'error');
+  return {ok:true,json:async()=>({disable_signup:false,external:{email:true},mailer_autoconfirm:false})};
+ });
+ for(const value of [true,null,undefined,'false']){
+  await assert.rejects(assertEmailRegistration(url,stagingKey,async()=>({ok:true,json:async()=>({disable_signup:value,external:{email:true},mailer_autoconfirm:false})})),/Email confirmation/);
+ }
+ for(const settings of [{disable_signup:false},{disable_signup:false,external:{email:true},mailer_autoconfirm:true},{disable_signup:false,external:{email:false},mailer_autoconfirm:false}]){
+  await assert.rejects(assertEmailRegistration(url,stagingKey,async()=>({ok:true,json:async()=>settings})),/Email confirmation/);
+ }
+ await assert.rejects(assertEmailRegistration(url,stagingKey,async()=>{throw Error('offline');}),/Email confirmation/);
 });

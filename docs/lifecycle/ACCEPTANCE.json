@@ -5,7 +5,7 @@
       "id": "M01",
       "title": "App-Login und Kontowechsel",
       "environment": "iOS und Android",
-      "procedure": "Mit A anmelden, persönliche Ansichten öffnen, abmelden; mit B auf demselben Gerät anmelden. Ungültiges Passwort prüfen.",
+      "procedure": "Mit neuer Testadresse Code anfordern. Externe Zustellung, falschen und abgelaufenen Code, Neuversand, Einfügen, Wechsel zur Mail-App, erfolgreiche Bestätigung und erneute Anmeldung prüfen. A abmelden und B auf demselben Gerät anmelden. Keine Codes als Nachweis speichern.",
       "expected": "Keine alte Sitzung/Inhalte/Fehler sichtbar; neue Sitzung korrekt; kein Login bei falschen Daten.",
       "requiredForPublicRelease": true
     },
@@ -13,7 +13,7 @@
       "id": "M02",
       "title": "Verifizierung und Sperrstatus",
       "environment": "Staging/API + Geräte",
-      "procedure": "Synthetische unverifizierte, aktive und suspendierte Konten vergleichen; Status nur über autorisierten Betreiber ändern.",
+      "procedure": "Vor und nach der Mailbestätigung Profilanlage prüfen. Unbestätigte, geprüfte und gesperrte Personen vergleichen. Freigabe nur durch die autorisierte Testleitung.",
       "expected": "Unverifizierte/suspendierte Konten können keine fremden geschützten Inhalte oder neuen Kontakte abrufen.",
       "requiredForPublicRelease": true
     },
@@ -101,7 +101,7 @@
       "id": "M13",
       "title": "Barrierefreiheit und echte Nutzer",
       "environment": "Geräte + mindestens fünf freiwillige erwachsene Testpersonen",
-      "procedure": "Kleine/große Displays, 100/150% Schrift, TalkBack/VoiceOver, Kernaufgaben ohne Anleitung; Aufgabenabschluss, Fehlklicks, Zeit und Rückmeldung dokumentieren.",
+      "procedure": "Kleine und große Displays, Schrift 100/150/200 %, reduzierte Bewegung, TalkBack und VoiceOver. Code per Mail, Hilfe, Zurück, Fehlermeldungen, Menü und alle Kernaufgaben ohne Hilfe ausführen. Fehler, Zeit und Rückmeldung dokumentieren.",
       "expected": "Keine abgeschnittenen Kernaktionen, keine unbedienbaren Pflichtschritte; mindestens 4/5 pro Kernaufgabe als vorgeschlagene Zielmarke.",
       "requiredForPublicRelease": true
     },

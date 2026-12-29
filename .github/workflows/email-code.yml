@@ -1,0 +1,48 @@
+name: E-Mail-Code und Kontofreigabe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/email-code.yml'
+      - 'EmailCode.js'
+      - 'scripts/email-code*'
+      - 'database/ff_confirmed_email_profile.sql'
+      - 'supabase/templates/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging-settings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Öffentliche Auth-Einstellungen im Testprojekt ohne Mailversand prüfen
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {assertEmailRegistration} from './StagingAcceptanceCore.mjs';
+          const env=JSON.parse(fs.readFileSync('eas.json')).build['mfa-staging'].env;
+          await assertEmailRegistration(env.EXPO_PUBLIC_SUPABASE_URL,env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,async(...args)=>{
+           const r=await fetch(...args),s=await r.clone().json();
+           console.log('Email',s.external?.email,'registration disabled',s.disable_signup,'autoconfirm',s.mailer_autoconfirm);
+           return r;
+          });
+          JS
+  mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+          cache: npm
+      - run: npm ci
+      - name: Registrierung, Zustellung im lokalen Postfach und erneute Anmeldung
+        run: bash scripts/email-code.sh

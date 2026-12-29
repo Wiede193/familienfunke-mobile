@@ -1,5 +1,6 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "npm:@supabase/server@^1";
+import {boundedJson} from "../_shared/bounded-json.mjs";
+import {clientOptions} from "../_shared/client-options.ts";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 // Record only token counts. Never log content or identities.
 async function trackAI(db:any,day:string,service:string,model:string,stage:"attempt"|"measured",usage?:any){
  try{
@@ -86,25 +87,8 @@ function validBounds(value: unknown){
   if(right-left<2||bottom-top<2)return null;
   return {left,top,right,bottom};
 }
-async function readLimited(req: Request): Promise<unknown> {
-  const reader=req.body?.getReader();
-  if(!reader)throw new Error("empty");
-  let size=0;const chunks:Uint8Array[]=[];
-  try {
-    while(true) {
-      const {done,value}=await reader.read();
-      if(done)break;
-      size+=value.byteLength;
-      if(size>MAX_BODY){await reader.cancel();throw new Error("large");}
-      chunks.push(value);
-    }
-  }finally{reader.releaseLock();}
-  const result=new Uint8Array(size);let offset=0;
-  for(const c of chunks){result.set(c,offset);offset+=c.byteLength;}
-  return JSON.parse(new TextDecoder().decode(result));
-}
 export default {
-  fetch: withSupabase({auth:"user"}, async(req,ctx)=>{
+  fetch: withSupabase({auth:"user", supabaseOptions: clientOptions}, async(req,ctx)=>{
     if(req.method!=="POST")return response({error:"method"},405);
    // Kein Foto darf in dieser Entwicklungsphase an ein kostenpflichtiges Modell gehen.
    if(true)return response({error:"Automatische Foto-KI deaktiviert. Bitte Artikel manuell erfassen."},503);
@@ -113,7 +97,7 @@ export default {
     // Authorize + enforce the quota with the same active-adult rule as existing marketplace.
     const db=ctx.supabaseAdmin;
     let body: unknown;
-    try{body=await readLimited(req);}catch{return response({error:"Ungültige oder zu große Fotoanfrage."},400);}
+    try{body=await boundedJson(req,MAX_BODY);}catch{return response({error:"Ungültige oder zu große Fotoanfrage."},400);}
     const mode=(body as {mode?:unknown})?.mode;
     if(mode!==undefined&&mode!=="box"&&mode!=="box_label")return response({error:"Unbekannter Erfassungsmodus."},400);
     const isBox=mode==="box";
@@ -154,7 +138,7 @@ export default {
         })
       });
       if(!result.ok)return response({error:"Die Foto-Erkennung ist vorübergehend nicht verfügbar."},503);
-      const json=await result.json();
+      const json=await boundedJson(result,262144);
       await trackAI(db,usageDay,"scan",usageModel,"measured",json.usage);
       const choice=json.choices?.[0];
       if(choice?.finish_reason!=="stop"||choice?.message?.refusal||typeof choice?.message?.content!=="string")

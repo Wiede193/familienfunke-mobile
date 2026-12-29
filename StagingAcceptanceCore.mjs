@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+const stagingKey=JSON.parse(readFileSync(new URL('./eas.json',import.meta.url),'utf8')).build['mfa-staging'].env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 import {requireStagingTarget} from './StagingLoadCore.mjs';
 // This destructive fixture runner is restricted to the currently designated staging project.
 export const ACCEPTANCE_PROJECT_REF='trzficaeaczqpizgydbz';
@@ -15,9 +17,9 @@ function validateDesignatedAccounts(env){
  const url=requireStagingTarget(env);
  if(env.FF_STAGE_REF!==ACCEPTANCE_PROJECT_REF)throw Error('Acceptance project is not designated staging');
  const key=String(env.FF_STAGE_PUBLISHABLE_KEY||'');
- if(!key.startsWith('sb_publishable_'))throw Error('Staging publishable key required');
+ if(!key.startsWith('sb_publishable_')||key!==stagingKey)throw Error('Staging publishable key required');
  const creds=readStagingAccounts(env);
- if(!Array.isArray(creds)||creds.length!==3||!creds.every(x=>x?.synthetic===true&&typeof x.email==='string'&&/^[^@\s]+@[^@\s]+$/.test(x.email)&&typeof x.password==='string'&&x.password.length>=12&&typeof x.user_id==='string'&&uuid.test(x.user_id)))throw Error('Three explicitly designated synthetic accounts with exact user IDs required');
+ if(!Array.isArray(creds)||creds.length!==3||!creds.every(x=>x?.synthetic===true&&typeof x.email==='string'&&/^[^@\s]+@[^@\s]+$/.test(x.email)&&typeof x.password==='string'&&x.password.trim().length>=12&&!/[\r\n]/.test(x.password)&&typeof x.user_id==='string'&&uuid.test(x.user_id)))throw Error('Three explicitly designated synthetic accounts with exact user IDs required');
  if(new Set(creds.map(x=>x.email.toLowerCase())).size!==3||new Set(creds.map(x=>x.user_id.toLowerCase())).size!==3)throw Error('Distinct test identities required');
  return {url,key,creds};
 }
@@ -37,4 +39,22 @@ export function assertSessionIdentity(auth,expected){
 export function storageDenied(result){
  const e=result?.error;
  return !!e&&[403,404].includes(Number(e.statusCode??e.status??result.status??0));
+}
+
+// Do not run member scenarios with owner, moderation or support privileges.
+export async function assertTestMember(client){
+ const {data,error}=await client.rpc('ff_staging_member_eligible');
+ if(error||data!==true)throw Error('Non-staff beta account required');
+}
+
+// CONFIG_ONLY stays offline. A live group run additionally needs confirmed email registration.
+export async function assertEmailRegistration(url,key,request=fetch){
+ if(url!=='https://'+ACCEPTANCE_PROJECT_REF+'.supabase.co'||key!==stagingKey)throw Error('Acceptance project is not designated staging');
+ try{
+  const response=await request(url+'/auth/v1/settings',{headers:{apikey:key},redirect:'error',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error();
+  const settings=await response.json();
+  if(settings?.disable_signup===false&&settings.external?.email===true&&settings.mailer_autoconfirm===false)return;
+ }catch{}
+ throw Error('Email confirmation settings not confirmed');
 }

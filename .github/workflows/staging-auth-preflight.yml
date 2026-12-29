@@ -3,14 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'Type SYNTHETIC_LOGIN_READ_ONLY'
+        description: 'CONFIG_ONLY checks settings offline. SYNTHETIC_LOGIN_READ_ONLY signs in.'
         required: true
         type: string
 permissions:
   contents: read
 jobs:
   preflight:
-    if: inputs.confirmation == 'SYNTHETIC_LOGIN_READ_ONLY'
+    if: inputs.confirmation == 'CONFIG_ONLY' || inputs.confirmation == 'SYNTHETIC_LOGIN_READ_ONLY'
     runs-on: ubuntu-latest
     environment: staging-qa
     timeout-minutes: 5
@@ -21,8 +21,9 @@ jobs:
           node-version: '22.13.1'
           cache: npm
       - run: npm ci
-      - name: Verify real staging authentication and read isolation
+      - name: Validate settings and only sign in when explicitly requested
         env:
+          PREFLIGHT_MODE: ${{ inputs.confirmation }}
           FF_STAGE_CONFIRM: STAGING_ONLY
           FF_STAGE_READ_CONFIRM: SYNTHETIC_LOGIN_READ_ONLY
           FF_STAGE_REF: ${{ vars.FF_STAGE_REF }}
@@ -30,4 +31,9 @@ jobs:
           FF_STAGE_PUBLISHABLE_KEY: ${{ secrets.FF_STAGE_PUBLISHABLE_KEY }}
           FF_STAGE_USERS_JSON: ${{ secrets.FF_STAGE_USERS_JSON }}
           FF_STAGE_PASSWORD_C: ${{ secrets.FF_STAGE_PASSWORD_C }}
-        run: node scripts/staging-auth-preflight.mjs
+        run: |
+          case "$PREFLIGHT_MODE" in
+            CONFIG_ONLY) node scripts/staging-auth-preflight.mjs --config-only ;;
+            SYNTHETIC_LOGIN_READ_ONLY) node scripts/staging-auth-preflight.mjs ;;
+            *) exit 1 ;;
+          esac

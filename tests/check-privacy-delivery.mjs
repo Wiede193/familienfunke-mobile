@@ -19,7 +19,7 @@ const nullable=fixture({mutate:d=>{for(const k of ['visibility','verification','
 for(const opts of [
  {firstOwner:'B'},{secondOwner:'B'},{firstToken:''},{secondToken:'token-new'},{rpcError:true},{sessionError:true},{expireOnRecheck:true},
  ...[
-  d=>d.request_id='request-B',d=>d.state='revoked',d=>d.complete_export=true,d=>d.expires_at='bad',d=>d.expires_at='2020-01-01T00:00:00Z',
+  d=>d.expires_at=new Date(Date.now()+25*3600000).toISOString(),d=>d.request_id='request-B',d=>d.state='revoked',d=>d.complete_export=true,d=>d.expires_at='bad',d=>d.expires_at='2020-01-01T00:00:00Z',
   d=>d.payload.account.user_id='B',d=>d.payload.schema_version=2,d=>d.payload.complete_export=true,d=>d.payload.scope='full',
   d=>d.payload.account.secret='not allowed',d=>d.payload.other_user='B',d=>d.extra='not allowed',
   d=>d.payload.notifications.notify_matches='true',d=>d.payload.membership={status:'active'},d=>d.payload.price_alerts={foreign:'B'},
@@ -30,4 +30,4 @@ const stage='https://trzficaeaczqpizgydbz.supabase.co';assert.equal(privacyDeliv
 assert.equal(privacyDeliveryEnabled(stage,'0'),false);assert.equal(privacyDeliveryEnabled('https://cycqdhjvbikrlzgliloo.supabase.co','1'),false);
 const ui=readFileSync(new URL('../PrivacyDeliveryPilot.jsx',import.meta.url),'utf8');
 assert.match(ui,/onAuthStateChange\(event=>/);assert.match(ui,/subscription\.unsubscribe\(\)/);assert.match(ui,/Date\.parse\(data\.expiresAt\)>Date\.now\(\)/);
-console.log('Privacy delivery: 2 positive fixtures, 23 rejection fixtures, staging and UI guards verified (no HTTP).');
+console.log('Privacy delivery: 2 positive fixtures, 24 rejection fixtures, staging and UI guards verified (no HTTP).');

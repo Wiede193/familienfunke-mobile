@@ -33,3 +33,11 @@ const manual=read('database/ff_market_zero_cost_manual_review.sql');
 assert.match(manual,/state='manual'/,'New listings go directly to manual review');
 assert.match(manual,/review_version=new\.review_version/,'Edits preserve version checks');
 console.log('Basar: HMAC-Cron, Admin-Prüfregeln und dauerhafte manuelle Warteschlange geprüft.');
+
+const staged=read('database/ff_admin_mfa_staged.sql');
+for(const sql of [admin,staged]){
+ const procedure=sql.split('public.familienfunke_admin_market_decide(')[1].split('insert into private.ff_market_manual_decisions')[0];
+ assert.ok(procedure.includes('l.seller_id=auth.uid()'));
+ assert.ok(procedure.includes('private.is_active_adult(l.seller_id) is not true'));
+}
+assert.match(staged,/v_photo_owner = v_actor THEN[\s\S]*?RAISE EXCEPTION[\s\S]*?UPDATE public.profile_photos/);

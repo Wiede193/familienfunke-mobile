@@ -39,3 +39,37 @@ assert.ok(recovery.includes('FF-UI-01'));
 assert.doesNotMatch(recovery,/fetch\(|\.rpc\(|console\.|error\.stack/,'No telemetry or raw error logging');
 assert.match(app,/if\(!me\|\|!connectionIssue\|\|loading\|\|busy\|\|profileDirty\|\|chatDraftDirty\|\|eventDraftDirty\|\|tab!=='home'\)return/);
 assert.match(app,/if\(state==='active'&&accountRef.current===me\)load\(true\)/);
+
+assert.match(market,/p_offset:searchPage\*40/);
+assert.match(market,/if\(searchPage===0\)setRemoteListings\(\[\]\)/);
+assert.match(market,/onPress=\{\(\)=>setSearchRetry\(n=>n\+1\)\}/);
+
+const {emailAddress,codeDigits,sendEmailCode,confirmEmailCode,emailCodeMessage}=await import('../EmailCode.js');
+assert.doesNotMatch(app,/signInWithPassword|updateUser\(\{password/);
+assert.match(login,/disabled=\{busy\|\|waiting\}/);
+assert.match(login,/Ich habe einen Code/);
+assert.match(login,/Adresse ändern/);
+assert.match(login,/accessibilityLiveRegion="polite"/);
+for(const value of ['','@','x@y','bad @test.de','a@@test.de','x@y..de'])assert.equal(emailAddress(value),'');
+assert.equal(codeDigits(' 00 12-34 '),'001234');
+for(const value of ['','1','0000zx','12345','01234567890','123456.'])assert.equal(codeDigits(value),'');
+const calls=[];
+const address='family+demo@example.invalid';
+const auth={
+ signInWithOtp:async args=>{calls.push(args);return {data:{session:null}}},
+ verifyOtp:async args=>{calls.push(args);return {data:{session:{user:{email_confirmed_at:'confirmed'}}}}}
+};
+await assert.rejects(sendEmailCode(auth,'bad'));
+await assert.rejects(confirmEmailCode(auth,address,'xx03'));
+assert.deepEqual(calls,[]);
+assert.equal(await sendEmailCode(auth,' '+address+' '),address);
+await confirmEmailCode(auth,address,' 00-12 3456 ');
+assert.deepEqual(calls,[{email:address,options:{shouldCreateUser:true}},{email:address,token:'00123456',type:'email'}]);
+await assert.rejects(confirmEmailCode({verifyOtp:async()=>({data:{session:null}})},address,'001234'));
+for(const method of ['signInWithOtp','verifyOtp']){
+ const fault={status:429,message:address};
+ const api={[method]:async()=>({error:fault})};
+ await assert.rejects(method==='verifyOtp'?confirmEmailCode(api,address,'991234'):sendEmailCode(api,address),e=>e===fault);
+ assert.match(emailCodeMessage(fault,true),/Zu viele/);
+ assert.equal(emailCodeMessage({message:address},false).includes(address),false);
+}

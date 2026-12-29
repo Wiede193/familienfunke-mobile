@@ -47,7 +47,10 @@ def build_manifest(root):
     require(root.is_dir() and not root.is_symlink())
     entries = {}
     dirs = set()
-    for parent, directories, names in os.walk(root, followlinks=False):
+    # os.walk otherwise silently skips unreadable subtrees.
+    def abort_scan(_error):
+        raise ValueError("Incomplete backup scan") from None
+    for parent, directories, names in os.walk(root, followlinks=False, onerror=abort_scan):
         for d in directories:
             p = Path(parent) / d
             require(not p.is_symlink())

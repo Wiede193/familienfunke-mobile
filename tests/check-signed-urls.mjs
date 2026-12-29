@@ -19,7 +19,7 @@ assert.equal(Object.keys(await signPhotoPaths(broken,'private',['x.jpg'],600)).l
 console.log('Signed URL batching tests passed');
 
 const path='00000000-0000-4000-8000-000000000001/test.jpg';
-const options={url:'https://exampleproject.supabase.co',key:'sb_publishable_fixture',accessToken:'test-user-jwt',nonce:'first'};
+const options={ownerId:path.split('/')[0],url:'https://exampleproject.supabase.co',key:'sb_publishable_fixture',accessToken:'test-user-jwt',nonce:'first'};
 const sources=authenticatedProfilePhotoSources([path,path,'../escape.jpg','https://evil.test/file.jpg'],options);
 assert.equal(Object.keys(sources).length,1);
 assert.equal(sources[path].uri,'https://exampleproject.supabase.co/storage/v1/object/authenticated/familienfunke-photos/'+path+'?ff_refresh=first');
@@ -36,3 +36,8 @@ assert.ok(app.includes("source={photosUrls[photo.id]}"));
 assert.ok(app.includes("source={photosUrls[p.id]}"));
 assert.ok(app.includes("photoSeq.current++;setPhotosUrls({})"));
 console.log('Authenticated profile photo source checks passed');
+
+for(const ownerId of [undefined,null,'00000000-0000-4000-8000-000000000002']){
+ assert.equal(Object.keys(authenticatedProfilePhotoSources([path],{...options,ownerId})).length,0);
+}
+assert.equal(app.match(/ownerId:photoTarget/g)?.length,2);

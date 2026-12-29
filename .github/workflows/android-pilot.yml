@@ -1,0 +1,73 @@
+name: Android-Pilot für Testgeräte
+on:
+  pull_request:
+    paths: ['.github/workflows/android-pilot.yml', 'scripts/android-pilot.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [test]
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_NO_DOTENV: '1'
+      FF_ANDROID_PILOT: ${{ matrix.mode }}
+      EXPO_PUBLIC_FF_PILOT: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Testversion bauen und Signatur prüfen
+        run: bash scripts/android-pilot.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Familienfunke-${{ matrix.mode }}
+          path: pilot-output/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Installierbare Einzeldatei vorbereiten
+        run: cp pilot-output/Familienfunke-test.apk Familienfunke-Beta.apk
+      - name: APK ohne ZIP bereitstellen
+        uses: actions/upload-artifact@v7
+        with:
+          path: Familienfunke-Beta.apk
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Installation und Start auf Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          script: bash scripts/pilot-launch.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Startbild-${{ matrix.mode }}
+          path: 'pilot-*.png'
+          retention-days: 7

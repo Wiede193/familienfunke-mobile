@@ -91,3 +91,16 @@ echo 'PASS read-only role cannot write'
 diff -qr "$work/input/storage" "$work/restored/storage" >/dev/null
 echo 'PASS both fixture files byte-identical'
 printf 'Synthetic restore rehearsal completed in %s seconds (not production RTO).\n' "$(( $(date +%s) - start ))"
+
+# Run the actual staged procedures with synthetic auth helpers, in a rolled-back transaction.
+python3 - <<'PY' | src psql -X -v ON_ERROR_STOP=1 -U ff_source_admin -d ff_fixture
+from pathlib import Path
+sql = Path('database/ff_admin_mfa_staged.sql').read_text()
+procedures = []
+for name in ['approve_photo', 'market_decide']:
+    start = sql.index('CREATE OR REPLACE FUNCTION public.familienfunke_admin_' + name + '(')
+    end = sql.index('$function$;', start) + len('$function$;')
+    procedures.append(sql[start:end])
+print(Path('tests/moderation-fixture.sql').read_text().replace('-- PROCEDURES', '\n'.join(procedures)))
+PY
+echo 'PASS isolated moderation decisions and audit records with simulated identity and MFA'

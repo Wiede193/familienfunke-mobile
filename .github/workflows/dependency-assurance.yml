@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
+      - name: Staging-Ziel vorab prüfen
+        run: node scripts/verify-staging-config.cjs
+      - name: APK- und IPA-Buildnachweis mit Testdateien prüfen
+        run: python3 tests/check-preview-build-evidence.py
       - name: Statische Schnittstelleninventur aus dem Quellcode
         run: node scripts/inventory-client-interfaces.mjs
       - name: Versioniertes Lizenzinventar gegen Lockfile prüfen
@@ -43,10 +47,44 @@ jobs:
           node-version: '22.13.1'
           cache: npm
       - run: npm ci --no-audit
+      - name: Xcode und XML-Plist lesen und schreiben
+        run: |
+          node - <<'JS'
+          const plist=require('simple-plist'),assert=require('node:assert/strict');
+          require('xcode');
+          const data={CFBundleIdentifier:'de.familienfunke.test',enabled:true,items:['a','b']};
+          assert.deepEqual(plist.parse(plist.stringify(data)),data);
+          JS
       - name: Versionsabgleich ohne Änderung
         run: npx --no-install expo install --check
         env:
           CI: '1'
+      - name: Expo-Fingerprint mit dem festgelegten minimatch prüfen
+        env:
+          EXPO_OFFLINE: '1'
+        run: |
+          npm ls minimatch
+          node --input-type=commonjs <<'JS'
+          const assert = require('node:assert/strict');
+          const fp = require('@expo/fingerprint');
+          fp.createFingerprintAsync(process.cwd(), {platforms:['android','ios']}).then(result => {
+            assert.ok(result.hash && result.sources.length > 0);
+            for (const id of ['expoAutolinkingConfig:android','expoAutolinkingConfig:ios','expoConfig']) {
+              assert.ok(result.sources.some(s => s.id === id), 'Missing fingerprint source ' + id);
+            }
+          }).catch(error => { console.error(error); process.exitCode = 1; });
+          JS
       - name: Paketmanifest und Lockfile unverändert
         if: always()
         run: git diff --exit-code HEAD -- package.json package-lock.json
+  edge:
+    name: Edge-Einstiegspunkte mit fixierten Abhängigkeiten laden
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - uses: actions/checkout@v5
+      - run: npx --yes --package deno@2.9.6 deno cache --frozen */index.ts
+      - run: npx --yes --package deno@2.9.6 deno test --no-check --frozen --allow-read --allow-env _shared/entrypoints_test.ts
