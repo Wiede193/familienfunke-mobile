@@ -5,25 +5,28 @@ import {createClient} from '@supabase/supabase-js';
 import {sendEmailCode,confirmEmailCode} from '../EmailCode.js';
 
 const api='http://127.0.0.1:54321',mail='http://127.0.0.1:54324';
-const {auth}=createClient(api,'synthetic-local-client',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const address='family@example.invalid';
+const newAuth=()=>createClient(api,'synthetic-local-client',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}).auth;
+const users=['family','family-b','family-c'].map(name=>({address:name+'@example.invalid',auth:newAuth()}));
+const {address,auth}=users[0];
 function state(){
  return execFileSync('docker',['exec',process.argv[2],'psql','-U','postgres','-d','postgres','-Atc',
-  "select count(*),count(p.user_id),count(m.user_id),count(v.user_id),count(u.email_confirmed_at),count(*) filter(where p.moderation_status='pending' and p.is_discoverable=false and m.status='beta' and v.status='unverified') from auth.users u left join public.profiles p on p.user_id=u.id left join public.memberships m on m.user_id=u.id left join public.verifications v on v.user_id=u.id where u.email='family@example.invalid'"],{encoding:'utf8'}).trim();
+  "select count(*),count(p.user_id),count(m.user_id),count(v.user_id),count(u.email_confirmed_at),count(*) filter(where p.moderation_status='pending' and p.is_discoverable=false and m.status='beta' and v.status='unverified') from auth.users u left join public.profiles p on p.user_id=u.id left join public.memberships m on m.user_id=u.id left join public.verifications v on v.user_id=u.id where u.email in ('family@example.invalid','family-b@example.invalid','family-c@example.invalid')"],{encoding:'utf8'}).trim();
 }
 const seen=new Set();
-async function receive(step){
+async function receive(step,recipient){
  for(let i=0;i<30;i++){
   const index=await fetch(mail+'/api/v1/messages');
   if(!index.ok)throw Error('Local Mailpit API unavailable');
   const messages=(await index.json()).messages;
-  const item=messages.find(m=>!seen.has(m.ID));
+  const item=messages.find(m=>!seen.has(m.ID)&&m.To.some(to=>to.Address===recipient));
   if(item){
    seen.add(item.ID);
    const detail=await (await fetch(mail+'/api/v1/message/'+item.ID)).json();
-   assert.equal(detail.To[0].Address,address);
+   assert.deepEqual(detail.To.map(to=>to.Address),[recipient]);
+   assert.equal(detail.Cc?.length||0,0);
+   assert.equal(detail.Bcc?.length||0,0);
    const kind=['confirmation','magic_link'].find(v=>detail.Subject==='Familienfunke '+v);
-   console.log('Local mail step',step,'template',kind||'other');
+   assert.equal(kind,step);
    const code=detail.HTML.match(/>\s*([0-9]{6,10})\s*<\//)?.[1];
    if(!code||!detail.HTML.includes('Gib den Code niemals weiter'))throw Error('Expected numerical code template missing');
    return code;
@@ -33,28 +36,46 @@ async function receive(step){
  throw Error('Expected local email missing: '+step);
 }
 assert.equal(state(),'0|0|0|0|0|0');
-await sendEmailCode(auth,address);
+await Promise.all(users.map(user=>sendEmailCode(user.auth,user.address)));
+for(const user of users){
+ assert.ok(!(await user.auth.getSession()).data.session);
+ user.code=await receive('confirmation',user.address);
+}
+assert.equal(state(),'3|0|0|0|0|0');
+assert.equal(new Set(users.map(u=>u.code)).size,users.length);
+assert.equal(seen.size,3);
+console.log('PASS three concurrent sign-ups, separate private messages with distinct codes, no profile or session');
+// Negative validation only in the isolated local emulator, with a synthetic invalid input.
+await assert.rejects(confirmEmailCode(auth,address,users[0].code==='00000000'?'11111111':'00000000'));
 assert.ok(!(await auth.getSession()).data.session);
-assert.equal(state(),'1|0|0|0|0|0');
-const first=await receive('confirmation');
-console.log('PASS registration mail delivered, no profile or session before confirmation');
-// One synthetic negative test in an isolated disposable project.
-await assert.rejects(confirmEmailCode(auth,address,first==='00000000'?'11111111':'00000000'));
-assert.ok(!(await auth.getSession()).data.session);
-assert.equal(state(),'1|0|0|0|0|0');
+assert.equal(state(),'3|0|0|0|0|0');
 console.log('PASS invalid code does not create session or profile');
-await confirmEmailCode(auth,address,first);
-const id=(await auth.getUser()).data.user?.id;
-assert.ok(id);
-assert.equal(state(),'1|1|1|1|1|1');
-assert.ok(!(await auth.signOut()).error);
-assert.ok(!(await auth.getSession()).data.session);
-console.log('PASS confirmation, private pending profile, sign-out');
+let confirmed=0;
+for(const user of [users[2],users[0],users[1]]){
+ await confirmEmailCode(user.auth,user.address,user.code);
+ delete user.code;
+ const account=(await user.auth.getUser()).data.user;
+ assert.ok(account?.id&&account.email===user.address&&account.email_confirmed_at);
+ user.id=account.id;
+ confirmed++;
+ assert.equal(state(),[3,...Array(5).fill(confirmed)].join('|'));
+ for(const pending of users.filter(u=>!u.id))assert.ok(!(await pending.auth.getSession()).data.session);
+}
+assert.equal(new Set(users.map(u=>u.id)).size,3);
+console.log('PASS out-of-order confirmations, three separate accounts and pending private profiles');
+for(const u of users){
+ assert.ok(!(await u.auth.signOut()).error);
+ assert.ok(!(await u.auth.getSession()).data.session);
+}
 await wait(2500);
-await sendEmailCode(auth,address);
-const next=await receive('magic_link');
-await confirmEmailCode(auth,address,next);
-assert.ok((await auth.getUser()).data.user?.id===id);
-assert.equal(state(),'1|1|1|1|1|1');
-assert.ok(!(await auth.signOut()).error);
-console.log('PASS repeat email, same user, no duplicate profile');
+await Promise.all(users.map(user=>sendEmailCode(user.auth,user.address)));
+for(const user of users){
+ const next=await receive('magic_link',user.address);
+ await confirmEmailCode(user.auth,user.address,next);
+ assert.ok((await user.auth.getUser()).data.user?.id===user.id);
+ assert.ok(!(await user.auth.signOut()).error);
+}
+assert.equal(state(),'3|3|3|3|3|3');
+assert.equal(seen.size,6);
+assert.equal((await (await fetch(mail+'/api/v1/messages')).json()).total,6);
+console.log('PASS each returning user gets a separate sign-in email, same identity, no duplicate profiles');
